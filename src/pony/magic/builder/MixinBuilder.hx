@@ -26,11 +26,9 @@ class MixinBuilder {
 		if (ready.indexOf(localName) != -1) return fields;
 		ready.push(localName);
 
-		for (i in local.get().interfaces) {
-			if (i.t.toString() == 'pony.magic.Mixin') {
-				trace(i.params[0].getParameters()[0]);
-				// todo
-			}
+		for (i in local.get().interfaces) if (i.t.toString() == 'pony.magic.Mixin') {
+			trace(i.params[0].getParameters()[0]);
+			// todo
 		}
 
 		return fields;

@@ -34,9 +34,9 @@ class StarlingProgressBar extends Sprite {
 
 	private function set_auto(f: Void -> Float): Void -> Float {
 		if (auto == f) return f;
-		if (f == null) {
+		if (f == null)
 			DeltaTime.fixedUpdate.remove(autoUpdate);
-		} else
+		else
 			DeltaTime.fixedUpdate.add(autoUpdate);
 		return auto = f;
 	}

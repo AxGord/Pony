@@ -39,7 +39,7 @@ class FLExtends {
 
 	public static inline function removeAllChild(d: DisplayObjectContainer): Void while (d.numChildren > 0) d.removeChildAt(0);
 
-	public static inline function getTyped<T:DisplayObject>(o: DisplayObjectContainer, name: String, cl: Class<T>): T
+	public static inline function getTyped<T: DisplayObject>(o: DisplayObjectContainer, name: String, cl: Class<T>): T
 		return cast get(o, name);
 
 	public static inline function get(o: DisplayObjectContainer, name: String): DisplayObject return untyped o[name];

@@ -19,15 +19,9 @@ typedef TplTag = {
 	content: TplData
 };
 
-typedef TplShortTag = {
-	name: TplTagName,
-	arg: TplData
-};
+typedef TplShortTag = { name: TplTagName, arg: TplData };
 
-typedef TplTagName = {
-	up: Int,
-	name: Array<String>
-};
+typedef TplTagName = { up: Int, name: Array<String> };
 
 typedef TplStyle = {
 	begin: String,

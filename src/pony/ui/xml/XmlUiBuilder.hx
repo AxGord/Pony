@@ -36,11 +36,11 @@ class XmlUiBuilder {
 		}
 
 		final types: haxe.ds.Map<String, haxe.macro.Expr.ComplexType> = switch typesExpr.expr {
-			case EObjectDecl(ts): [for (t in ts) t.field => exprToComplex(t.expr)];
+			case EObjectDecl(ts): [ for (t in ts) t.field => exprToComplex(t.expr) ];
 			case _: Context.error('Types list wrong type', typesExpr.pos);
 		}
 
-		types['tween'] = macro :pony.time.Tween;
+		types['tween'] = macro : pony.time.Tween;
 
 		if (cl.superClass != null) {
 			final submeta: Metadata = cl.superClass.t.get().meta.get();
@@ -64,14 +64,12 @@ class XmlUiBuilder {
 		final fields: Array<Field> = Context.getBuildFields();
 
 		final style: Style = [];
-		if (meta.checkMeta([':style'])) {
-			for (p in meta.getMeta(':style').params) switch p.expr {
-				case EConst(CString(styleFile)):
-					final s: pony.ui.xml.XmlUiBuilder.Style = getStyle(styleFile);
-					for (k => value in s) style[k] = value;
-				case _:
-					Context.error('Wrong style type', meta.getMeta(':style').params[0].pos);
-			}
+		if (meta.checkMeta([':style'])) for (p in meta.getMeta(':style').params) switch p.expr {
+			case EConst(CString(styleFile)):
+				final s: pony.ui.xml.XmlUiBuilder.Style = getStyle(styleFile);
+				for (k => value in s) style[k] = value;
+			case _:
+				Context.error('Wrong style type', meta.getMeta(':style').params[0].pos);
 		}
 
 		switch meta.getMeta(':ui').params[0].expr {
@@ -90,32 +88,49 @@ class XmlUiBuilder {
 					xml.x.remove('filters');
 				}
 
-				if (xml.has.style) {
-					for (f in parseAttr(xml.att.style)) {
-						final s: pony.ui.xml.XmlUiBuilder.Style = getStyle(joinPath(gpath, f));
-						for (k => value in s) style[k] = value;
-					}
+				if (xml.has.style) for (f in parseAttr(xml.att.style)) {
+					final s: pony.ui.xml.XmlUiBuilder.Style = getStyle(joinPath(gpath, f));
+					for (k => value in s) style[k] = value;
 				}
 
 				addId(fields, xml, style, types);
 
-				final obj: Expr = { expr: EObjectDecl([for (k in filters.keys()) { field: k, expr: mapToOExprObject(filters[k]) }]), pos: Context.currentPos() };
+				final obj: Expr = {
+					expr: EObjectDecl([ for (k in filters.keys()) { field: k, expr: mapToOExprObject(filters[k]) } ]),
+					pos: Context.currentPos()
+				};
 				toConsructor = [];
-				fields.push({ name: '_createUI', kind: FFun({ args: [], ret: null, expr: macro {
-					createFilters($obj);
-					var root = ${genExpr(xml, style)};
-					$a{toConsructor};
-					return root;
-				} }), pos: Context.currentPos(), access: [#if (haxe_ver < 4.2) AOverride, #end APrivate] });
+				fields.push({
+					name: '_createUI',
+					kind: FFun({
+						args: [],
+						ret: null,
+						expr: macro {
+							createFilters($obj);
+							var root = ${genExpr(xml, style)};
+							$a{toConsructor};
+							return root;
+						}
+					}),
+					pos: Context.currentPos(),
+					access: [#if (haxe_ver < 4.2) AOverride, #end APrivate]
+				});
 				toConsructor = [];
 				final pathes: Array<String> = [];
 				getPathes(pathes, xml, style);
 				final pts: Array<String> = [];
 				for (p in pathes) if (pts.indexOf(p) == -1) pts.push(p);
-				final ps: Array<Expr> = [for (p in pts) macro $v{p}];
-				fields.push({ name: 'loadUI', kind: FFun({ args: [{ name: 'cb', type: macro :Int -> Int -> Void }], ret: null, expr: macro ${assetManager}.load(
-					'', $a{ps}, cb
-				) }), pos: Context.currentPos(), access: [AStatic, APublic] });
+				final ps: Array<Expr> = [ for (p in pts) macro $v{p} ];
+				fields.push({
+					name: 'loadUI',
+					kind: FFun({
+						args: [{ name: 'cb', type: macro : Int -> Int -> Void }],
+						ret: null,
+						expr: macro ${assetManager}.load('', $a{ps}, cb)
+					}),
+					pos: Context.currentPos(),
+					access: [AStatic, APublic]
+				});
 			case _:
 				Context.error('Wrong ui type', meta.getMeta(':ui').params[0].pos);
 		}
@@ -131,39 +146,35 @@ class XmlUiBuilder {
 	}
 
 	private static function mapToOExprObject(map: Map<String, String>): Dynamic {
-		return { expr: EObjectDecl([for (k in map.keys()) { field: k, expr: macro $v{map[k]} }]), pos: Context.currentPos() };
+		return { expr: EObjectDecl([ for (k in map.keys()) { field: k, expr: macro $v{map[k]} } ]), pos: Context.currentPos() };
 	}
 
 	private static function getXml(file: String): Fast {
 		Context.registerModuleDependency(Context.getLocalModule(), file);
-		return
-			try new Fast(Xml.parse(File.getContent(file.trim()))).elements.next() catch (e: haxe.xml.Parser.XmlParserException) throw new Error(
-				e.message, Context.makePosition({ min: e.position, max: e.position + 1, file: file })
-			);
+		return try
+			new Fast(Xml.parse(File.getContent(file.trim()))).elements.next()
+		catch (e: haxe.xml.Parser.XmlParserException)
+			throw new Error(e.message, Context.makePosition({ min: e.position, max: e.position + 1, file: file }));
 	}
 
 	private static function getFilters(file: String): Style {
 		Context.registerModuleDependency(Context.getLocalModule(), file);
 		final xml: Fast = getXml(file);
 		var path: String = xml.has.path ? xml.att.path : '';
-		return [
-			for (x in xml.elements) x.name => [for (a in x.x.attributes()) a => x.att.resolve(a)]
-		];
+		return [ for (x in xml.elements) x.name => [ for (a in x.x.attributes()) a => x.att.resolve(a) ] ];
 	}
 
 	private static function getStyle(file: String): Style {
 		Context.registerModuleDependency(Context.getLocalModule(), file);
 		final xml: Fast = getXml(file);
 		final path: String = xml.has.path ? xml.att.path : '';
-		return [
-			for (x in xml.elements) x.name => [
-				for (a in x.x.attributes()) a => (a == 'src' ? joinPathA(path, x.att.resolve(a)) : x.att.resolve(a))
-			]
+		return [ for (x in xml.elements)
+			x.name => [ for (a in x.x.attributes()) a => (a == 'src' ? joinPathA(path, x.att.resolve(a)) : x.att.resolve(a)) ]
 		];
 	}
 
 	private static function parseAttr(attr: String): Array<String> {
-		return [for (s in attr.split(',')) StringTools.trim(s)];
+		return [ for (s in attr.split(',')) StringTools.trim(s) ];
 	}
 
 	private static function exprToTypeString(expr: Expr): String {
@@ -217,14 +228,15 @@ class XmlUiBuilder {
 		if (attrs.exists('path')) path = joinPath(path, attrs['path']);
 		if (attrs.exists('src')) attrs['src'] = joinPathA(path, attrs['src']);
 
-		final content: Array<Expr> = [
-			for (x in xml.elements) {
-				final e: Null<Expr> = genExpr(x, style, prefix + (xml.has.id ? xml.att.id + '_' : ''), path, repeat);
-				if (e != null) e;
-			}
-		];
+		final content: Array<Expr> = [ for (x in xml.elements) {
+			final e: Null<Expr> = genExpr(x, style, prefix + (xml.has.id ? xml.att.id + '_' : ''), path, repeat);
+			if (e != null) e;
+		} ];
 		final textContent: String = content.length == 0 && xml.x.firstChild() != null ? xml.innerData : '';
-		final obj: Expr = { expr: EObjectDecl([for (k in attrs.keys()) { field: k, expr: macro $v{attrs[k]} }]), pos: Context.currentPos() };
+		final obj: Expr = {
+			expr: EObjectDecl([ for (k in attrs.keys()) { field: k, expr: macro $v{attrs[k]} } ]),
+			pos: Context.currentPos()
+		};
 
 		if (name == 'tween') {
 			if (!xml.has.id) throw 'Not have id';
@@ -295,7 +307,7 @@ class XmlUiBuilder {
 	}
 
 	private static function joinPathA(a: String, b: String): String {
-		return [for (b in b.split(',')) joinPath(a, StringTools.trim(b))].join(', ');
+		return [ for (b in b.split(',')) joinPath(a, StringTools.trim(b)) ].join(', ');
 	}
 
 	private static function joinPath(a: String, b: String): String {

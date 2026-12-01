@@ -27,11 +27,10 @@ using pony.text.TextTools;
 		for (unit in cfg.units) {
 			final file: String = cfg.path + unit.a.split('/').pop();
 			var needDownload: Bool;
-			if (unit.b != null && FileSystem.exists(file)) {
+			if (unit.b != null && FileSystem.exists(file))
 				needDownload = sys.io.File.getContent(file).indexOf(unit.b) == -1;
-			} else {
+			else
 				needDownload = unit.c || !FileSystem.exists(file);
-			}
 			if (needDownload) downloadList.push(new Pair(file, unit.a));
 		}
 		for (file in downloadList) {

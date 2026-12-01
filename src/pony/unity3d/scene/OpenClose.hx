@@ -14,22 +14,17 @@ using hugs.HUGSWrapper;
  */
 @:nativeGen class OpenClose extends MonoBehaviour implements HasSignal {
 
-	@:meta(UnityEngine.HideInInspector)
-	public var open(default, set): Bool = false;
+	@:meta(UnityEngine.HideInInspector) public var open(default, set): Bool = false;
 
 	public var openPos: Vector3;
 	public var openRotation: Quaternion;
 	@:auto public var onOpen: Signal0;
 	@:auto public var onClose: Signal0;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var startPos: Vector3;
-	@:meta(UnityEngine.HideInInspector)
-	private var startRotation: Quaternion;
-	@:meta(UnityEngine.HideInInspector)
-	private var needChangePos: Bool;
-	@:meta(UnityEngine.HideInInspector)
-	private var needChangeRot: Bool;
+	@:meta(UnityEngine.HideInInspector) private var startPos: Vector3;
+	@:meta(UnityEngine.HideInInspector) private var startRotation: Quaternion;
+	@:meta(UnityEngine.HideInInspector) private var needChangePos: Bool;
+	@:meta(UnityEngine.HideInInspector) private var needChangeRot: Bool;
 
 	public function new() {
 		super();

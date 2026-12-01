@@ -16,7 +16,7 @@ using hugs.HUGSWrapper;
  */
 @:nativeGen class StaticAccess {
 
-	public static inline function component<T:Component>(gameObject: String, cl: Class<T>): T {
+	public static inline function component<T: Component>(gameObject: String, cl: Class<T>): T {
 		#if debug
 		var g: GameObject = GameObject.Find(gameObject);
 		if (g == null) {
@@ -34,4 +34,5 @@ using hugs.HUGSWrapper;
 
 	// inline static public function tintButton(gameObject:String):ButtonCore return component(gameObject, TintButton).core;
 	// inline static public function button(gameObject:String):ButtonCore return component(gameObject, Button).core;
+
 }

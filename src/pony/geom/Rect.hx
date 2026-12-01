@@ -6,14 +6,9 @@ import pony.geom.Point;
  * Rect / IntRect
  * @author AxGord <axgord@gmail.com>
  */
-typedef SimpleRect<T> = {
-	x: T,
-	y: T,
-	width: T,
-	height: T
-}
+typedef SimpleRect<T> = { x: T, y: T, width: T, height: T }
 
-abstract Rect<T:Float>(SimpleRect<T>) to SimpleRect<T> from SimpleRect<T> {
+abstract Rect<T: Float>(SimpleRect<T>) to SimpleRect<T> from SimpleRect<T> {
 
 	public var x(get, set): T;
 	public var y(get, set): T;

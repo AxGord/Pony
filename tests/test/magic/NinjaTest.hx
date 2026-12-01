@@ -6,8 +6,7 @@ import pony.magic.Ninja;
 
 class NinjaTest {
 
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		final n: NinjaClass = new NinjaClass(1);
 		Assert.areEqual(n._number, 0);
 		Assert.areEqual(n.def, 1);

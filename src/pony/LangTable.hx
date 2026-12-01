@@ -7,10 +7,7 @@ using Lambda;
 using pony.Tools;
 using pony.text.TextTools;
 
-typedef LangInfo = {
-	title: String,
-	author: String
-}
+typedef LangInfo = { title: String, author: String }
 
 /**
  * LangTable
@@ -41,7 +38,7 @@ class LangTable {
 						li = { title: f.shortName, author: null };
 						for (e in s.substr(1).split(',')) {
 							final aa: Array<String> = e.split(':').map(StringTools.trim);
-							switch (aa[0]) {
+							switch aa[0] {
 								case 'title': li.title = aa[1];
 								case 'author': li.author = aa[1];
 								case _: throw 'Unknown attr ${aa[0]}';
@@ -50,7 +47,6 @@ class LangTable {
 					}
 				}
 				a = a.concat(lines.map(TextTools.bigFirst));
-
 			}
 			h[f.shortName] = a;
 			langs[f.shortName] = li != null ? li : { title: f.shortName, author: null };

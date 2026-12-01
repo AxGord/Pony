@@ -16,9 +16,7 @@ class StarlingWindow extends Sprite implements IWindow {
 
 		transformationMatrix = source.transformationMatrix;
 
-		while (source.numChildren > 0) {
-			addChild(source.getChildAt(0));
-		}
+		while (source.numChildren > 0) addChild(source.getChildAt(0));
 
 		visible = false;
 	}

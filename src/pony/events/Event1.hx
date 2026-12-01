@@ -40,8 +40,7 @@ import pony.Priority;
 		return e;
 	}
 
-	@:op(A && B)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:op(A && B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function and(s: Event1<T1>): Event1<T1> {
 		final e: Event1<T1> = new Event1<T1>();
 		(e: Signal1<T1>) << self << s;
@@ -85,8 +84,7 @@ import pony.Priority;
 		this.lock = false;
 	}
 
-	@:op(A - B)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:op(A - B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function sub_op(a1: T1): Event0 {
 		return sub(a1);
 	}

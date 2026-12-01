@@ -46,15 +46,13 @@ abstract Dir(Unit) from Unit {
 	public function content(?filter: String, allowDir: Bool = false, sortByName: Bool = false): Array<Unit> {
 		final result: Map<String, Unit> = [];
 		final flt: Array<String> = filter == null ? null : filter.split(' ');
-		for (d in this) {
-			if (d.exists) for (e in FileSystem.readDirectory(d.first)) {
-				final np: String = d + '/' + e;
-				final isDir: Bool = try FileSystem.isDirectory(np) catch (_: Any) false;
-				if ((allowDir || !isDir) && (isDir || checkFilter(flt, e)) && !result.exists(e))
-					result[e] = [for (d in this.wayStringIterator()) d + '/$e'];
-			}
+		for (d in this) if (d.exists) for (e in FileSystem.readDirectory(d.first)) {
+			final np: String = d + '/' + e;
+			final isDir: Bool = try FileSystem.isDirectory(np) catch (_: Any) false;
+			if ((allowDir || !isDir) && (isDir || checkFilter(flt, e)) && !result.exists(e))
+				result[e] = [ for (d in this.wayStringIterator()) d + '/$e' ];
 		}
-		final r: Array<Unit> = [for (e in result) e];
+		final r: Array<Unit> = [ for (e in result) e ];
 		if (sortByName) r.sort(compareNames);
 		return r;
 	}
@@ -70,32 +68,28 @@ abstract Dir(Unit) from Unit {
 	}
 
 	public function files(?filter: String, sortByName: Bool = false): Array<File> {
-		return [for (u in content(filter, false, sortByName)) if (u.isFile) u];
+		return [ for (u in content(filter, false, sortByName)) if (u.isFile) u ];
 	}
 
 	public function dirs(?filter: String, sortByName: Bool = false): Array<Dir> {
-		return [for (u in content(filter, true, sortByName)) if (u.isDir) u];
+		return [ for (u in content(filter, true, sortByName)) if (u.isDir) u ];
 	}
 
 	public function contentRecursiveFiles(?filter: String, sortByName: Bool = false): Array<File> {
 		var result: Array<File> = [];
-		for (u in content(filter, true, sortByName)) {
-			if (u.isDir) {
+		for (u in content(filter, true, sortByName))
+			if (u.isDir)
 				result = result.concat(u.dir.contentRecursiveFiles(filter, sortByName));
-			} else {
+			else
 				result.push(u.file);
-			}
-		}
 		return result;
 	}
 
 	public function contentRecursiveDirs(?filter: String, sortByName: Bool = false): Array<Dir> {
 		var result: Array<Dir> = [];
-		for (u in content(filter, true, sortByName)) {
-			if (u.isDir) {
-				result = result.concat(u.dir.contentRecursiveDirs(filter, sortByName));
-				result.push(u.dir);
-			}
+		for (u in content(filter, true, sortByName)) if (u.isDir) {
+			result = result.concat(u.dir.contentRecursiveDirs(filter, sortByName));
+			result.push(u.dir);
 		}
 		return result;
 	}

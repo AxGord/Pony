@@ -7,16 +7,9 @@ final exept: Map<String, Array<String>> = [
 		'pony.ui.touch.lime',
 		'pony.ui.xml.OpenflXmlUi'
 	],
-	'flash' => [
-		'pony.flash',
-		'pony.ui.touch.flash'
-	],
+	'flash' => ['pony.flash', 'pony.ui.touch.flash'],
 	'starling' => ['pony.ui.touch.starling', 'pony.flash.starling'],
-	'pixi' => [
-		'pony.pixi',
-		'pony.ui.touch.pixi',
-		'pony.ui.xml.PixiXmlUi'
-	],
+	'pixi' => ['pony.pixi', 'pony.ui.touch.pixi', 'pony.ui.xml.PixiXmlUi'],
 	'heaps' => [
 		'pony.heaps',
 		'pony.ui.touch.heaps',
@@ -55,7 +48,7 @@ final exept: Map<String, Array<String>> = [
 	'nape' => ['pony.physics.nape']
 ];
 
-function include(exeptList: Array<String>) Compiler.include('pony', true, [for (e in exeptList) for (cl in exept[e]) cl]);
+function include(exeptList: Array<String>) Compiler.include('pony', true, [ for (e in exeptList) for (cl in exept[e]) cl ]);
 
 function cs() include([
 	'openfl',

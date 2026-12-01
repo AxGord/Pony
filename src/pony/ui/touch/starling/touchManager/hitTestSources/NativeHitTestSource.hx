@@ -59,8 +59,9 @@ class NativeHitTestSource implements IHitTestSource {
 				if (Std.is(child, DisplayObjectContainer)) {
 					final containerChild: Dynamic = childUnderPoint(x, y, cast child, testShape);
 					if (containerChild != null) return containerChild;
-				} else if (Std.is(child, InteractiveObject) && untyped child.mouseEnabled && !isStaticTextField(child))
+				} else if (Std.is(child, InteractiveObject) && untyped child.mouseEnabled && !isStaticTextField(child)) {
 					return child;
+				}
 			}
 			i--;
 		}

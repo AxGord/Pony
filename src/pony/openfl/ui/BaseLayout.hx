@@ -12,7 +12,7 @@ import pony.ui.gui.BaseLayoutCore;
  * BaseLayout
  * @author meerfolk<meerfolk@gmail.com>
  */
-class BaseLayout<T:BaseLayoutCore<DisplayObject>> extends Sprite implements IWH {
+class BaseLayout<T: BaseLayoutCore<DisplayObject>> extends Sprite implements IWH {
 
 	public var layout(default, null): T;
 

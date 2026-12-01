@@ -39,8 +39,9 @@ class CPQ implements Declarator {
 		if (template.exists('index')) {
 			query = u;
 			tpl('index');
-		} else
+		} else {
 			error('Not exists index.tpl');
+		}
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')

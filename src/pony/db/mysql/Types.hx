@@ -75,7 +75,7 @@ abstract Types(Int) to Int from Int {
 			CHAR => 'CHAR',
 			GEOMETRY => 'GEOMETRY'
 		];
-		fromStr = [for (k in toStr.keys()) toStr[k] => k];
+		fromStr = [ for (k in toStr.keys()) toStr[k] => k ];
 	}
 
 }

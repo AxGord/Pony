@@ -81,11 +81,10 @@ class Worker implements IWorkerGatePool implements HasSignal {
 		bgWorker.setSharedProperty('response2_$name', bgWorkerCommandChannel);
 
 		function cb(a: T2): Void {
-			if (MessageChannelState.OPEN == cast bgWorkerCommandChannel.state) {
+			if (MessageChannelState.OPEN == cast bgWorkerCommandChannel.state)
 				bgWorkerCommandChannel.send(a);
-			} else {
+			else
 				DeltaTime.fixedUpdate < cb.bind(a);
-			}
 		}
 		return cb;
 	}

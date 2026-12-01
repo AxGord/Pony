@@ -11,11 +11,7 @@ using pony.pixi.PixiExtends;
 class Slice4 extends Slice9 {
 
 	public function new(data: Array<String>, ?useSpriteSheet: String, creep: Float = 0) {
-		data = [
-			data[0], data[1], data[0],
-			data[2], data[3], data[2],
-			data[0], data[1], data[0]
-		];
+		data = [data[0], data[1], data[0], data[2], data[3], data[2], data[0], data[1], data[0]];
 		super(data, useSpriteSheet, creep);
 	}
 

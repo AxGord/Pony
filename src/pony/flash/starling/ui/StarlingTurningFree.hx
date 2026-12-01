@@ -42,9 +42,7 @@ class StarlingTurningFree extends Sprite {
 		lmax = _source.getChildByName('lmax');
 		button = cast _source.getChildByName('button');
 
-		while (_source.numChildren > 0) {
-			addChild(_source.getChildAt(0));
-		}
+		while (_source.numChildren > 0) addChild(_source.getChildAt(0));
 
 		handle.touchable = false;
 		button.touchable = true;

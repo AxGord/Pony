@@ -3,10 +3,7 @@ package pony.text;
 import pony.magic.Declarator;
 import pony.math.MathTools;
 
-typedef PosLen = {
-	pos: Int,
-	len: Int
-}
+typedef PosLen = { pos: Int, len: Int }
 
 /**
  * All for good parse.
@@ -62,8 +59,9 @@ class ParseBoy<T> implements Declarator {
 			} else if (c != ' ') {
 				i -= n;
 				lc = n = 0;
-			} else if (n != 0)
+			} else if (n != 0) {
 				lc++;
+			}
 			i++;
 		}
 		return null;
@@ -80,15 +78,11 @@ class ParseBoy<T> implements Declarator {
 		var r: Int = -1;
 		var ipos: Int = MathTools.MAX_INT;
 
-		if (nospace) {
-			for (i in pos ... t.length) {
-				if (t.charAt(i) != ' ') {
-					r = -2;
-					ipos = i;
-					lengthGoto = 0;
-					break;
-				}
-			}
+		if (nospace) for (i in pos ... t.length) if (t.charAt(i) != ' ') {
+			r = -2;
+			ipos = i;
+			lengthGoto = 0;
+			break;
 		}
 
 		for (n in 0...a.length) if (a[n] != null) {
@@ -139,9 +133,9 @@ class ParseBoy<T> implements Declarator {
 	}
 
 	public function gotoPushStr(search: String): Int {
-		return if (gt([search]) != -1)
+		return if (gt([search]) != -1) {
 			pushStr();
-		else {
+		} else {
 			pos = beforeGoto;
 			push(null);
 		}

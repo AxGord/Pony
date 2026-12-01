@@ -31,7 +31,7 @@ private typedef Lang = {
 					log('Check lang: ${lang.name}');
 					if (lang.percentage == 100 && cfg.list.exists(lang.code)) {
 						tasks.add();
-						try {
+						try
 							lang.export({ type: 'key_value_json' }).then(function(v) {
 								final file: String = cfg.path + cfg.list[lang.code] + '.json';
 								log('Update lang file: $file');
@@ -40,8 +40,8 @@ private typedef Lang = {
 									response.once('end', tasks.end);
 									response.pipe(f);
 								});
-							});
-						} catch (e: Any)
+							})
+						catch (e: Any)
 							error(e);
 					}
 				}

@@ -106,13 +106,14 @@ import pony.time.DeltaTime;
 
 	public function wait(cb: Void -> Void): Void {
 		if (objects == null) return;
-		if (ready)
+		if (ready) {
 			cb();
-		else if (tasks.ready) {
+		} else if (tasks.ready) {
 			tasksReady();
 			cb();
-		} else
+		} else {
 			onReady < cb;
+		}
 	}
 
 	public function update(): Void {}

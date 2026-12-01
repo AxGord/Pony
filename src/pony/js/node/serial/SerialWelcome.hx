@@ -39,20 +39,16 @@ class SerialWelcome implements Declarator implements HasSignal {
 	private function dataHandler(s: String): Void {
 		buf += s;
 		var needDestroy: Bool = false;
-		for (w in welcome) {
-			if (buf.length >= w.length) {
-				if (buf.indexOf(w) != -1) {
-					welcomeMessage = w;
-					if (delay != null)
-						delay.start();
-					else
-						connect();
-					return;
-				}
-				if (buf.length > maxLength) {
-					needDestroy = true;
-				}
+		for (w in welcome) if (buf.length >= w.length) {
+			if (buf.indexOf(w) != -1) {
+				welcomeMessage = w;
+				if (delay != null)
+					delay.start();
+				else
+					connect();
+				return;
 			}
+			if (buf.length > maxLength) needDestroy = true;
 		}
 		if (needDestroy) destroy();
 	}

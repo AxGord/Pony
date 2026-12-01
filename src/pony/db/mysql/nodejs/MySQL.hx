@@ -105,7 +105,6 @@ class MySQL extends SQLBase {
 		if (!@await prepareDatabase(db)) return;
 		log('Database $db ready');
 		connected.ready();
-
 	}
 
 	private function errorHandler(e: Dynamic): Void error(e);
@@ -120,9 +119,7 @@ class MySQL extends SQLBase {
 	}
 
 	private static function parseFields(a: Array<Dynamic>): Array<Field> {
-		return [for (e in a)
-			{ name: e.orgName, type: e.type, length: calcLen(e.type, e.length), flags: parseFlags(e.flags) }
-		];
+		return [ for (e in a) { name: e.orgName, type: e.type, length: calcLen(e.type, e.length), flags: parseFlags(e.flags) } ];
 	}
 
 	private static function calcLen(type: Types, length: Int): Int {
@@ -133,7 +130,7 @@ class MySQL extends SQLBase {
 	}
 
 	private static function parseFlags(f: Int): Array<Flags> {
-		return [for (k in Flags.toStr.keys()) if (f & k != 0) k];
+		return [ for (k in Flags.toStr.keys()) if (f & k != 0) k ];
 	}
 
 }

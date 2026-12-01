@@ -8,11 +8,7 @@ import pony.magic.HasSignal;
 import pony.time.DeltaTime;
 import pony.Tools.ArrayTools;
 
-private typedef MouseEvent = {
-	x: Float,
-	y: Float,
-	b: MouseButton
-}
+private typedef MouseEvent = { x: Float, y: Float, b: MouseButton }
 
 /**
  * Mouse
@@ -46,11 +42,15 @@ class Mouse implements Declarator implements HasSignal {
 	public static inline function init(): Void pony.ui.touch.pixi.Mouse.init();
 	#elseif flash
 	public static inline function init(): Void pony.ui.touch.flash.Mouse.init();
+
 	public static inline function enableStd(): Void pony.ui.touch.flash.Mouse.enableStd();
+
 	public static inline function disableStd(): Void pony.ui.touch.flash.Mouse.disableStd();
 	#elseif lime
 	public static inline function init(): Void pony.ui.touch.lime.Mouse.init();
+
 	public static inline function enableStd(): Void pony.ui.touch.lime.Mouse.enableStd();
+
 	public static inline function disableStd(): Void pony.ui.touch.lime.Mouse.disableStd();
 	#end
 
@@ -70,12 +70,10 @@ class Mouse implements Declarator implements HasSignal {
 	}
 
 	private static function downDispatch(): Void {
-		for (e in downStack) {
-			switch e.b {
-				case MouseButton.LEFT: eLeftDown.dispatch(e.x, e.y);
-				case MouseButton.MIDDLE: eMiddleDown.dispatch(e.x, e.y);
-				case MouseButton.RIGHT: eRightDown.dispatch(e.x, e.y);
-			}
+		for (e in downStack) switch e.b {
+			case MouseButton.LEFT: eLeftDown.dispatch(e.x, e.y);
+			case MouseButton.MIDDLE: eMiddleDown.dispatch(e.x, e.y);
+			case MouseButton.RIGHT: eRightDown.dispatch(e.x, e.y);
 		}
 		downStack = [];
 	}

@@ -27,9 +27,9 @@ using hugs.HUGSWrapper;
 
 	private function Start(): Void {
 		final a: NativeArrayIterator<TintButton> = getComponentsInChildrenOfType(TintButton);
-		names = [for (e in a) e.name];
+		names = [ for (e in a) e.name ];
 		a.i = 0;
-		core = new SwitchableList([for (e in a) e.core], 0, 1);
+		core = new SwitchableList([ for (e in a) e.core ], 0, 1);
 		core.change.add(sw);
 	}
 

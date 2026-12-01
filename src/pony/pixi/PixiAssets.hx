@@ -50,18 +50,14 @@ class PixiAssets {
 			}
 		} else if (['frag', '.txt', '.cdb'].indexOf(asset.substr(-4)) != -1) {
 			asset = linuxReplace(asset);
-			if (!texts.exists(asset)) {
-				loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
-					texts[asset] = r.data;
-				});
-			}
+			if (!texts.exists(asset)) loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
+				texts[asset] = r.data;
+			});
 		} else if (['json', '.img'].indexOf(asset.substr(-4)) != -1) {
 			asset = webpReplace(asset);
-			if (!jsons.exists(asset)) {
-				loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
-					jsons[asset] = asset.substr(-4) == 'json' ? r.data : Json.parse(r.data);
-				});
-			}
+			if (!jsons.exists(asset)) loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
+				jsons[asset] = asset.substr(-4) == 'json' ? r.data : Json.parse(r.data);
+			});
 		} else {
 			asset = webpReplace(asset);
 			loader.add(asset, AssetManager.getPath(asset));

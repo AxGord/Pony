@@ -52,22 +52,18 @@ import pony.ui.touch.Touchable;
 			addChild(node);
 		}
 		first.visible = true;
-		if (anim != null) {
-			switch nodes.length {
-				case 1:
-					tween.onUpdate << tweenUpdateHandler;
-					core.onVisual << animVisual1Handler;
-				case _:
-					throw 'Not supported';
-			}
-		} else {
-			switch nodes.length {
-				case 0: throw 'Not supported';
-				case 1: core.onVisual << visual1Handler;
-				case 2: core.onVisual << visual2Handler;
-				case 3: core.onVisual << visual3Handler;
-				case _: core.onVisual << visualNHandler;
-			}
+		if (anim != null) switch nodes.length {
+			case 1:
+				tween.onUpdate << tweenUpdateHandler;
+				core.onVisual << animVisual1Handler;
+			case _:
+				throw 'Not supported';
+		} else switch nodes.length {
+			case 0: throw 'Not supported';
+			case 1: core.onVisual << visual1Handler;
+			case 2: core.onVisual << visual2Handler;
+			case 3: core.onVisual << visual3Handler;
+			case _: core.onVisual << visualNHandler;
 		}
 	}
 

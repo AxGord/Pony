@@ -12,15 +12,12 @@ using hugs.HUGSWrapper;
  */
 class PercentPos extends MonoBehaviour implements IPercent {
 
-	@:meta(UnityEngine.HideInInspector)
-	public var percent(default, set): Float = 1;
+	@:meta(UnityEngine.HideInInspector) public var percent(default, set): Float = 1;
 
 	public var nullPos: Float;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var initPos: Float;
-	@:meta(UnityEngine.HideInInspector)
-	private var size: Float;
+	@:meta(UnityEngine.HideInInspector) private var initPos: Float;
+	@:meta(UnityEngine.HideInInspector) private var size: Float;
 
 	public function set_percent(v: Float): Float {
 		if (v > 1) v = 1;

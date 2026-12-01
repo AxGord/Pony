@@ -16,6 +16,7 @@ class RPCLog extends RPCUnit<RPCLog> #if !macro implements pony.ILogable #end im
 
 	#if !macro
 	public inline function error(s: String, ?p: PosInfos): Void errorRemote(s, p);
+
 	public inline function log(s: String, ?p: PosInfos): Void logRemote(s, p);
 	#end
 

@@ -18,10 +18,7 @@ enum Listener2Type<T1, T2> {
 	LNot2(s: Event2<T1, T2>, v: T2);
 }
 
-typedef Listener2Impl<T1, T2> = {
-	once: Bool,
-	listener: Listener2Type<T1, T2>
-}
+typedef Listener2Impl<T1, T2> = { once: Bool, listener: Listener2Type<T1, T2> }
 
 /**
  * Listener2

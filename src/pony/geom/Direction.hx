@@ -47,9 +47,4 @@ abstract Directions(UInt) from UInt to UInt {
  * DirectionContainer
  * @author AxGord <axgord@gmail.com>
  */
-typedef DirectionContainer<T> = {
-	left: T,
-	right: T,
-	up: T,
-	down: T
-}
+typedef DirectionContainer<T> = { left: T, right: T, up: T, down: T }

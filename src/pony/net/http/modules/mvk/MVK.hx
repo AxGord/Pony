@@ -50,9 +50,8 @@ final class MVK implements IModule {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MVKPrePut extends TplPut<Int, {}> {
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		switch name {
 			case 'appid': return '$a';
 			case _: return @await super.shortTag(name, arg, kid);
 		}

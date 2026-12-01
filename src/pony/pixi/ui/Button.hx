@@ -49,12 +49,10 @@ class Button extends Sprite implements IWH {
 			if (imgs[i + 2] == null) imgs[i + 2] = imgs[i + 1];
 			i += 3;
 		}
-		list = [for (img in imgs) img == null ? null : getImg(img, useSpriteSheet)];
-		if (offset != null) {
-			for (e in list) if (e != null) {
-				e.x = -offset.x;
-				e.y = -offset.y;
-			}
+		list = [ for (img in imgs) img == null ? null : getImg(img, useSpriteSheet) ];
+		if (offset != null) for (e in list) if (e != null) {
+			e.x = -offset.x;
+			e.y = -offset.y;
 		}
 		super();
 		zone = getInteractiveImg(z, useSpriteSheet);

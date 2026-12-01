@@ -49,9 +49,7 @@ class InputMode {
 
 	private static function touchEnds(_): Void {
 		_activeTouchesCounter--;
-		if (_activeTouchesCounter == 0) {
-			_ignoreMouseMoveUntil = Timer.stamp() * 1000 + _ignoreMouseMoveTimeMills;
-		}
+		if (_activeTouchesCounter == 0) _ignoreMouseMoveUntil = Timer.stamp() * 1000 + _ignoreMouseMoveTimeMills;
 	}
 
 	private static function checkInitialized(): Void {

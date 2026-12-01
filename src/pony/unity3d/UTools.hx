@@ -16,19 +16,18 @@ import unityengine.Screen;
 	public static function init(
 		key: String = '', camera: String = '/Camera', defWidth: Int = 800, defHeight: Int = 600, fs: Bool = true
 	): Bool {
-		var args: {
-			reg: Bool,
-			quality: String,
-			width: String,
-			height: String
-		} = getArgs(['quality', 'width', 'height'], key == '' ? {} : { reg: key });
+		var args: { reg: Bool, quality: String, width: String, height: String } = getArgs(
+			['quality', 'width', 'height'], key == '' ? {} : { reg: key }
+		);
 		if (key.length > 0 && !args.reg) {
 			// Application.Quit();
 			return false;
 		}
-		var cfg: { quality: Int, width: Int, height: Int } = { quality: Std.parseInt(args.quality), width: Std.parseInt(args.width), height: Std.parseInt(
-			args.height
-		) };
+		var cfg: { quality: Int, width: Int, height: Int } = {
+			quality: Std.parseInt(args.quality),
+			width: Std.parseInt(args.width),
+			height: Std.parseInt(args.height)
+		};
 		QualitySettings.SetQualityLevel(cfg.quality);
 
 		if (cfg.width > 0 && cfg.height > 0)
@@ -63,24 +62,21 @@ import unityengine.Screen;
 			vls['-${Reflect.field(ks, f)}'] = f;
 		}
 		final pvs: Array<String> = [];
-		if (vs != null) {
-			for (v in vs) {
-				Reflect.setField(r, v, null);
-				pvs.push('-$v');
-			}
+		if (vs != null) for (v in vs) {
+			Reflect.setField(r, v, null);
+			pvs.push('-$v');
 		}
 		final a: NativeArray<String> = cs.system.Environment.GetCommandLineArgs();
 		var skip: Bool = true;
-		for (i in 0...a.Length) if (skip)
-			skip = false;
-		else {
-			if (Lambda.indexOf(pvs, a[i]) != -1) {
+		for (i in 0...a.Length)
+			if (skip) {
+				skip = false;
+			} else if (Lambda.indexOf(pvs, a[i]) != -1) {
 				Reflect.setField(r, a[i].substr(1), a[i + 1]);
 				skip = true;
 			} else if (vls.exists(a[i])) {
 				Reflect.setField(r, vls[a[i]], true);
 			}
-		}
 		return r;
 	}
 

@@ -7,7 +7,8 @@ import hl.Bytes;
  * Native
  * @author AxGord <axgord@gmail.com>
  */
-#if mobile @:hlNative('pony') #end final class Native {
+#if mobile @:hlNative('pony') #end
+final class Native {
 
 	#if mobile
 	public static inline var BUFFER_SIZE: Int = 1024 * 1000;
@@ -17,7 +18,9 @@ import hl.Bytes;
 	public static var assetBytesAvailable(default, null): Int = 0;
 
 	private static function get_asset(name: Bytes): Int return 0;
+
 	private static function get_asset_bytes(len: Int): Bytes return null;
+
 	private static function finish_get_asset(): Void {}
 
 	@SuppressWarnings('checkstyle:MagicNumber')

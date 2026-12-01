@@ -62,9 +62,7 @@ class SocketServer extends SocketServerBase {
 		server.Bind(ep);
 		server.Listen(1000);
 		isRunning = true;
-		for (i in 0...1) {
-			server.BeginAccept(new AsyncCallback(acceptCallback), server);
-		}
+		for (i in 0...1) server.BeginAccept(new AsyncCallback(acceptCallback), server);
 	}
 
 	override public function destroy(): Void {

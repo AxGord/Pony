@@ -32,11 +32,21 @@ final class Clean extends CfgModule<CleanConfig> {
 	}
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new CleanReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, dirs: [], empty: [], units: [], keepFiles: [], allowCfg: true, rimraf: false, md: false, keepHashed: false, cordova: false },
-			configHandler
-		);
+		new CleanReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			dirs: [],
+			empty: [],
+			units: [],
+			keepFiles: [],
+			allowCfg: true,
+			rimraf: false,
+			md: false,
+			keepHashed: false,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: CleanConfig): Void {
@@ -65,11 +75,10 @@ final class Clean extends CfgModule<CleanConfig> {
 				continue;
 			}
 			log('Clean directory: $d');
-			if (rimraf) {
+			if (rimraf)
 				Utils.command('rimraf', [d]);
-			} else {
+			else
 				dir.deleteContent(keepFiles);
-			}
 		}
 	}
 

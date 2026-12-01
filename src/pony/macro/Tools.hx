@@ -33,15 +33,21 @@ using Lambda;
 	}
 
 	public static function createInit(): Field {
-		return
-			{ name: '__init__', access: [AStatic, APrivate], kind: FFun(
-				{ args: [], ret: ComplexType.TPath({ pack: [], name: 'Void' }), expr: null }
-			), pos: Context.currentPos() };
+		return {
+			name: '__init__',
+			access: [AStatic, APrivate],
+			kind: FFun({ args: [], ret: ComplexType.TPath({ pack: [], name: 'Void' }), expr: null }),
+			pos: Context.currentPos()
+		};
 	}
 
 	public static function createNew(): Field {
-		return
-			{ name: 'new', access: [APublic], kind: FFun({ args: [], ret: ComplexType.TPath({ pack: [], name: 'Void' }), expr: null }), pos: Context.currentPos() };
+		return {
+			name: 'new',
+			access: [APublic],
+			kind: FFun({ args: [], ret: ComplexType.TPath({ pack: [], name: 'Void' }), expr: null }),
+			pos: Context.currentPos()
+		};
 	}
 
 	public static function patch(?newFields: ComplexType, ?methods: Map<String, Expr>, ?addToEnd: Map<String, Expr>): Array<Field> {
@@ -49,25 +55,21 @@ using Lambda;
 		if (methods != null || addToEnd != null) for (field in fields) {
 			if (methods != null) {
 				final ex: Null<Expr> = methods[field.name];
-				if (ex != null) {
-					switch field.kind {
-						case FFun(f): f.expr = ex;
-						case _: Context.error('This is not method', field.pos);
-					}
+				if (ex != null) switch field.kind {
+					case FFun(f): f.expr = ex;
+					case _: Context.error('This is not method', field.pos);
 				}
 			}
 			if (addToEnd != null) {
 				final ex: Null<Expr> = addToEnd[field.name];
-				if (ex != null) {
-					switch field.kind {
-						case FFun(f):
-							switch f.expr.expr {
-								case EBlock(exprs): exprs.push(ex);
-								case _: Context.error('This is not block method', f.expr.pos);
-							}
-						case _:
-							Context.error('This is not method', field.pos);
-					}
+				if (ex != null) switch field.kind {
+					case FFun(f):
+						switch f.expr.expr {
+							case EBlock(exprs): exprs.push(ex);
+							case _: Context.error('This is not block method', f.expr.pos);
+						}
+					case _:
+						Context.error('This is not method', field.pos);
 				}
 			}
 		}

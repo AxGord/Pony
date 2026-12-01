@@ -46,11 +46,10 @@ class Move extends CfgModule<MoveConfig> {
 		for (p in data) {
 			final unit: Unit = p.a;
 			log('Move file: $unit');
-			if (unit.isFile) {
+			if (unit.isFile)
 				(unit: File).moveToDir(to, Utils.replaceBuildDateIfNotNull(p.b));
-			} else {
+			else
 				error('Is not file!');
-			}
 		}
 	}
 

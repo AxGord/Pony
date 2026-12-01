@@ -10,8 +10,7 @@ class Waiter {
 
 	private var f: List<Void -> Void> = new List<Void -> Void>();
 
-	@:deprecated('Please use WairReady')
-	public function new() {}
+	@:deprecated('Please use WairReady') public function new() {}
 
 	public function wait(cb: Void -> Void): Void {
 		if (ready)

@@ -17,11 +17,9 @@ class ChainBuilder {
 		final fields: Array<Field> = Context.getBuildFields();
 		final ch: String = Type.getClassName(Chain);
 		var cl: String = null;
-		for (i in Context.getLocalClass().get().interfaces) {
-			if (i.t.toString() == ch) {
-				cl = i.params[0].getParameters()[0].toString();
-				break;
-			}
+		for (i in Context.getLocalClass().get().interfaces) if (i.t.toString() == ch) {
+			cl = i.params[0].getParameters()[0].toString();
+			break;
 		}
 		if (cl == null) throw "Can't find type T (Chain<T>)";
 		#if display
@@ -30,9 +28,14 @@ class ChainBuilder {
 		final a: Array<String> = cl.split('.');
 		final name: Null<String> = a.pop();
 
-		fields.push({ pos: Context.currentPos(), name: 'list', meta: [], doc: null, access: [APublic], kind: FVar(
-			TPath({ name: 'Array', pack: [], params: [TPType(TPath({ name: name, pack: a, params: [] }))] })
-		) });
+		fields.push({
+			pos: Context.currentPos(),
+			name: 'list',
+			meta: [],
+			doc: null,
+			access: [APublic],
+			kind: FVar(TPath({ name: 'Array', pack: [], params: [TPType(TPath({ name: name, pack: a, params: [] }))] }))
+		});
 
 		final exprs: Array<Expr> = [Context.parse('list = new Array<$cl>()', Context.currentPos())];
 		final list: Array<String> = [];
@@ -56,12 +59,16 @@ class ChainBuilder {
 		}
 		// trace(exprs);
 
-		fields.push({ pos: Context.currentPos(), name: 'createChain', meta: [], doc: null, access: [APublic], kind: FFun(
-			{ ret: null, params: [], args: [], expr: { expr: EBlock(exprs), pos: Context.currentPos() } }
-		) });
+		fields.push({
+			pos: Context.currentPos(),
+			name: 'createChain',
+			meta: [],
+			doc: null,
+			access: [APublic],
+			kind: FFun({ ret: null, params: [], args: [], expr: { expr: EBlock(exprs), pos: Context.currentPos() } })
+		});
 		#if display
-		} catch (_:Dynamic) {
-		}
+		} catch (_:Dynamic) {}
 		#end
 		return fields;
 	}

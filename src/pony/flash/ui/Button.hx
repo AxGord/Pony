@@ -57,8 +57,11 @@ class Button extends MovieClip {
 
 	#if swc
 	private inline function addClickListener(fn: Void -> Void, priority: Int = 0): Void core.onClick.add(fn, priority);
+
 	private inline function addOnceClickListener(fn: Void -> Void, priority: Int = 0): Void core.onClick.once(fn, priority);
+
 	private inline function removeClickListener(fn: Void -> Void): Void core.onClick.remove(fn);
+
 	@:setter(bMode) private function setBMode(value: Bool): Void bMode = value;
 	#end
 
@@ -79,12 +82,14 @@ class Button extends MovieClip {
 	}
 
 	public inline function switchMap(a: Array<Int>): Void core.switchMap(a);
+
 	public inline function bswitch(): Void core.bswitch();
 	#else
 	private var _sw: Array<Int>;
 	private var _bsw: Bool = false;
 
 	public inline function switchMap(v: Array<Int>): Void _sw = v;
+
 	public inline function bswitch(): Void _bsw = true;
 	#end
 

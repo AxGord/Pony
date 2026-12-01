@@ -6,8 +6,7 @@ import pony.ui.Presser;
 
 class PresserTest {
 
-	@Test
-	public function delta(): Void {
+	@Test public function delta(): Void {
 		var c: Int = 0;
 		final p: Presser = new Presser(() -> c++);
 		Assert.areEqual(c, 0);

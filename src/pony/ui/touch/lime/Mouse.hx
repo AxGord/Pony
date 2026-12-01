@@ -23,8 +23,7 @@ class Mouse {
 		DeltaTime.fixedUpdate.once(initNow, -2);
 	}
 
-	@:access(pony.ui.touch.Mouse)
-	public static function initNow(): Void {
+	@:access(pony.ui.touch.Mouse) public static function initNow(): Void {
 		hackMove();
 		hackDown();
 		hackUp();
@@ -93,10 +92,15 @@ class Mouse {
 
 	#if !notouch
 	private static function leftDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.LEFT);
+
 	private static function rightDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.RIGHT);
+
 	private static function middleDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.MIDDLE);
+
 	private static function leftUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.LEFT);
+
 	private static function rightUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.RIGHT);
+
 	private static function middleUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.MIDDLE);
 	#end
 

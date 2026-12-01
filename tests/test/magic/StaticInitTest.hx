@@ -6,8 +6,7 @@ import pony.magic.StaticInit;
 class StaticInitTest {
 
 	/** #if !flash //problem with __init__ in flash/munit */
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		Assert.areEqual(SimpleStaticClass.someField, 'Hello');
 		Assert.areEqual(SimpleStaticClass.fromGet, 'world');
 
@@ -18,6 +17,7 @@ class StaticInitTest {
 	}
 
 	// #end
+
 }
 
 class SimpleStaticClass implements StaticInit {

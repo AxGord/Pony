@@ -14,10 +14,13 @@ abstract Orientation(UInt) to UInt {
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	public var None = 0x0000;
+
 	@SuppressWarnings('checkstyle:MagicNumber')
 	public var Horizontal = 0x0011;
+
 	@SuppressWarnings('checkstyle:MagicNumber')
 	public var Vertical = 0x1100;
+
 	@SuppressWarnings('checkstyle:MagicNumber')
 	public var Any = 0x1111;
 

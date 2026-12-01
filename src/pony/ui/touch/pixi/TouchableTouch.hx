@@ -10,8 +10,7 @@ import pony.ui.touch.pixi.Touch;
  * PixiJS TouchableTouch
  * @author AxGord <axgord@gmail.com>
  */
-@:access(pony.ui.touch.TouchableBase)
-class TouchableTouch {
+@:access(pony.ui.touch.TouchableBase) class TouchableTouch {
 
 	private static var inited: Bool = false;
 

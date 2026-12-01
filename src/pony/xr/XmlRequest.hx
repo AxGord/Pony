@@ -18,9 +18,7 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 	public var modules: Map<String, IXRModule>;
 
 	public function new(modules: Array<IXRModule>) {
-		this.modules = [
-			for (m in modules) Type.getClassName(Type.getClass(m)).split('.').last().toLowerCase() => m
-		];
+		this.modules = [ for (m in modules) Type.getClassName(Type.getClass(m)).split('.').last().toLowerCase() => m ];
 		super();
 	}
 
@@ -35,18 +33,17 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 			_error('Empty');
 			return;
 		}
-		function next(v: Dynamic): Void if (it.hasNext())
-			xr._run(it.next(), next)
-		else
-			result(v);
+		function next(v: Dynamic): Void
+			if (it.hasNext())
+				xr._run(it.next(), next)
+			else
+				result(v);
 		xr._run(it.next(), next);
 	}
 
 	public function copy(): XmlRequest {
 		final o: XmlRequest = new XmlRequest([]);
-		o.modules = [
-			for (m in modules.mkv()) m.key => (Std.is(m.value, ICanBeCopied) ? untyped m.value.copy() : m.value)
-		];
+		o.modules = [ for (m in modules.mkv()) m.key => (Std.is(m.value, ICanBeCopied) ? untyped m.value.copy() : m.value) ];
 		o.error.add(error, 1);
 		o.log.add(log);
 		return o;
@@ -55,9 +52,8 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 	public function _run(x: Fast, result: Dynamic -> Void): Void {
 		if (modules.exists(x.name))
 			modules[x.name].run(this, x, result);
-		else {
+		else
 			_error('Unknown module: ${x.name}');
-		}
 	}
 
 	public function rf(x: Fast, result: Dynamic -> Void): Void {
@@ -71,18 +67,22 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 		} else {
 			final d: String = try {
 				x.innerData;
-			} catch (_: Dynamic) null;
+			} catch (_: Dynamic) {
+				null;
+			};
 			try {
-				if (d == null)
+				if (d == null) {
 					result(null);
-				else if (d.charAt(0) == '%' && d.last() == '%') {
+				} else if (d.charAt(0) == '%' && d.last() == '%') {
 					final d: String = d.substr(1, d.length - 2);
 					final m: V = cast modules['v'];
 					result(m.values[d]);
-				} else
+				} else {
 					result(d);
-			} catch (e: Dynamic)
+				}
+			} catch (e: Dynamic) {
 				_error(e);
+			}
 		}
 	}
 
@@ -95,9 +95,9 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 				return;
 			}
 			final e2: Access = it.next();
-			if (it.hasNext())
+			if (it.hasNext()) {
 				_error('Not two node');
-			else {
+			} else {
 				var ready: Bool = false;
 				var r: Dynamic = null;
 				_run(e, (d: Dynamic) -> {

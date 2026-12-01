@@ -49,19 +49,18 @@ class Model implements SuperPuper {
 
 		final o = untyped cl.__methoPathes__;
 		final o2 = untyped cl.__methoActivePathes__;
-		pathes = [for (f in Reflect.fields(o)) f => Reflect.field(o, f)];
-		activePathes = [for (f in Reflect.fields(o2)) f => Reflect.field(o2, f)];
+		pathes = [ for (f in Reflect.fields(o)) f => Reflect.field(o, f) ];
+		activePathes = [ for (f in Reflect.fields(o2)) f => Reflect.field(o2, f) ];
 
 		final o = untyped cl.__methoAccess__;
-		access = [for (f in Reflect.fields(o)) f => Reflect.field(o, f)];
+		access = [ for (f in Reflect.fields(o)) f => Reflect.field(o, f) ];
 
 		actions = [];
 		final fields: Dynamic = Meta.getFields(cl);
 		for (f in Reflect.fields(fields)) {
 			final ff: Dynamic = Reflect.field(fields, f);
-			for (sf in Reflect.fields(ff)) if (sf == 'action') {
+			for (sf in Reflect.fields(ff)) if (sf == 'action')
 				actions[f] = Type.createInstance(actionsClasses[Reflect.field(ff, sf)[0]], [this, f, Reflect.field(ma, f)]);
-			}
 		}
 		columns = [];
 		columns['id'] = new FInt(10, true);
@@ -79,11 +78,12 @@ class Model implements SuperPuper {
 		init();
 	}
 
-	@:async @:puper
-	public function prepare(): Bool {
-		final a: Array<Field> = [
-			{ name: 'id', type: Types.INT, flags: [Flags.UNSIGNED, Flags.NOT_NULL, Flags.PRI_KEY, Flags.AUTO_INCREMENT] }
-		];
+	@:async @:puper public function prepare(): Bool {
+		final a: Array<Field> = [{
+			name: 'id',
+			type: Types.INT,
+			flags: [Flags.UNSIGNED, Flags.NOT_NULL, Flags.PRI_KEY, Flags.AUTO_INCREMENT]
+		}];
 		for (c in columns.kv()) if (c.key != 'id') a.push(c.value.create());
 		return @await db.prepare(a);
 	}

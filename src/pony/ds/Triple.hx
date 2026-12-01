@@ -1,10 +1,6 @@
 package pony.ds;
 
-typedef TripleImpl<A, B, C> = {
-	a: A,
-	b: B,
-	c: C
-}
+typedef TripleImpl<A, B, C> = { a: A, b: B, c: C }
 
 /**
  * Triple

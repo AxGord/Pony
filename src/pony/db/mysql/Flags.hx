@@ -46,7 +46,7 @@ abstract Flags(Int) to Int from Int {
 			UNSIGNED => 'UNSIGNED',
 			AUTO_INCREMENT => 'AUTO_INCREMENT'
 		];
-		fromStr = [for (k in toStr.keys()) toStr[k] => k];
+		fromStr = [ for (k in toStr.keys()) toStr[k] => k ];
 	}
 
 }

@@ -8,8 +8,7 @@ using hugs.HUGSWrapper;
  */
 @:nativeGen class Door extends OpenClose {
 
-	@:meta(UnityEngine.HideInInspector)
-	private var mh: MouseHelper;
+	@:meta(UnityEngine.HideInInspector) private var mh: MouseHelper;
 
 	override private function Start(): Void {
 		super.Start();

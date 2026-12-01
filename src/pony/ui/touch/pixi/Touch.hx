@@ -8,11 +8,7 @@ import pony.magic.Declarator;
 import pony.magic.HasSignal;
 import pony.time.DeltaTime;
 
-typedef TouchObj = {
-	x: Float,
-	y: Float,
-	id: UInt
-}
+typedef TouchObj = { x: Float, y: Float, id: UInt }
 
 /**
  * PixiJS Touch

@@ -47,8 +47,7 @@ class SocketClient extends SocketClientBase {
 		DeltaTime.fixedUpdate << updateHandler;
 	}
 
-	@:allow(pony.net.neko.SocketServer)
-	private function nekoInit(client: Socket): Void {
+	@:allow(pony.net.neko.SocketServer) private function nekoInit(client: Socket): Void {
 		socket = client;
 		_init();
 	}

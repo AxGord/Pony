@@ -31,7 +31,7 @@ class AsyncTests extends TestCase {
 		if (testCount != 0) throw 'Second init';
 		Log.trace('$dec Begin tests ($count) $dec');
 		testCount = count;
-		isRead = [for (i in 0...count) i => false];
+		isRead = [ for (i in 0...count) i => false ];
 	}
 
 	public static inline function equals<T>(a: T, b: T, ?infos: PosInfos): Void {
@@ -72,18 +72,17 @@ class AsyncTests extends TestCase {
 
 	public static function finish(?infos: PosInfos): Void {
 		if (!complite) throw 'Tests not complited: ' + {
-			final a: Array<Int> = [for (k in isRead.keys()) if (!isRead[k]) k];
+			final a: Array<Int> = [ for (k in isRead.keys()) if (!isRead[k]) k ];
 			a;
 		};
 		Log.trace('$dec All tests finished $dec', infos);
 	}
 
 	public static function wait(it: IntIterator, cb: Void -> Void): Void {
-		if (checkWait(it)) {
+		if (checkWait(it))
 			cb();
-		} else {
+		else
 			waitList.push({ it: it, cb: cb });
-		}
 	}
 
 	private static function checkWait(it: IntIterator): Bool {

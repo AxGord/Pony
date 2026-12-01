@@ -192,7 +192,7 @@ abstract AnsiForeground(UInt) to UInt {
 	public static function explode(s: String, delimiters: Array<String>): Array<String> {
 		var r: Array<String> = [s];
 		for (d in delimiters) {
-			final sr: Array<String> = [for (e in r) for (se in e.split(d)) if (se != '') se];
+			final sr: Array<String> = [ for (e in r) for (se in e.split(d)) if (se != '') se ];
 			r = sr;
 		}
 		return r;
@@ -338,9 +338,7 @@ abstract AnsiForeground(UInt) to UInt {
 		} else {
 			var l: Int = len;
 			while (len > 0) {
-				if (text.charAt(l) == ' ') {
-					return '${text.substr(0, l)}\n${text.substr(l + 1)}';
-				}
+				if (text.charAt(l) == ' ') return '${text.substr(0, l)}\n${text.substr(l + 1)}';
 				l--;
 			}
 			return '${text.substr(0, len)}\n${text.substr(len)}';
@@ -352,9 +350,9 @@ abstract AnsiForeground(UInt) to UInt {
 		return i == -1 ? new SPair(s, null) : new SPair(s.substr(0, i), s.substr(i + 1));
 	}
 
-	public static function addToStringsEnd(s: Array<String>, v: String): Array<String> return [for (e in s) e + v];
+	public static function addToStringsEnd(s: Array<String>, v: String): Array<String> return [ for (e in s) e + v ];
 
-	public static function addToStringsBegin(s: Array<String>, v: String): Array<String> return [for (e in s) v + e];
+	public static function addToStringsBegin(s: Array<String>, v: String): Array<String> return [ for (e in s) v + e ];
 
 	public static inline function quote(s: String, q: String = '"'): String return q + s + q;
 
@@ -448,6 +446,11 @@ abstract AnsiForeground(UInt) to UInt {
 			exists += char;
 		}
 		return true;
+	}
+
+	/** Three-way exact order, to hand to `Array.sort` bare: a typed static, so hxcpp does not compare through `Dynamic`. */
+	public static function compare(a: String, b: String): Int {
+		return a < b ? -1 : a > b ? 1 : 0;
 	}
 
 }

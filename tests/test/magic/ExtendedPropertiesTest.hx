@@ -7,13 +7,11 @@ class ExtendedPropertiesTest {
 
 	private var o: ExtendedPropertiesTestHelper;
 
-	@Before
-	public function setup(): Void {
+	@Before public function setup(): Void {
 		o = new ExtendedPropertiesTestHelper();
 	}
 
-	@Test
-	public function hidden(): Void {
+	@Test public function hidden(): Void {
 		Assert.areEqual(o.p, 7);
 		Assert.areEqual(o.tget(), 4);
 		Assert.areEqual(o.vget(), 3);
@@ -24,8 +22,7 @@ class ExtendedPropertiesTest {
 		Assert.areEqual(o.g, 4);
 	}
 
-	@Test
-	public inline function prop(): Void {
+	@Test public inline function prop(): Void {
 		Assert.areEqual(o.value, 3);
 	}
 

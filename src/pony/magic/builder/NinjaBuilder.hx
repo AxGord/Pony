@@ -24,12 +24,10 @@ class NinjaBuilder {
 		final vars: Array<String> = [];
 		var ninjaCreate: Bool = false;
 
-		for (field in fields) {
-			switch field.kind {
-				case FVar(_): vars.push(field.name);
-				case FFun(_) if (field.name == 'ninjaCreate'): ninjaCreate = true;
-				case _:
-			}
+		for (field in fields) switch field.kind {
+			case FVar(_): vars.push(field.name);
+			case FFun(_) if (field.name == 'ninjaCreate'): ninjaCreate = true;
+			case _:
 		}
 
 		final used: Array<String> = [];
@@ -52,9 +50,10 @@ class NinjaBuilder {
 						final na = [];
 						for (e in a) switch e.expr {
 							case EBinop(OpAssign, { expr: EConst(CIdent(s)), pos: _ }, e2) if (used.indexOf(s) != -1):
-								final e1: { pos: Position, expr: ExprDef } = { expr: EField(
-									{ expr: EConst(CIdent('__obj__')), pos: e2.pos }, s
-								), pos: e2.pos };
+								final e1: { pos: Position, expr: ExprDef } = {
+									expr: EField({ expr: EConst(CIdent('__obj__')), pos: e2.pos }, s),
+									pos: e2.pos
+								};
 								na.push(macro $e1 = $e2);
 								nowUsed.push(s);
 							case _:
@@ -65,12 +64,14 @@ class NinjaBuilder {
 						else
 							macro var __obj__ = new $p());
 						for (u in used) if (nowUsed.indexOf(u) == -1) {
-							final e1: { pos: Position, expr: ExprDef } = { expr: EField(
-								{ expr: EConst(CIdent('__obj__')), pos: field.pos }, u
-							), pos: field.pos };
-							final e2: { pos: Position, expr: ExprDef } = { expr: EField(
-								{ expr: EConst(CIdent('this')), pos: field.pos }, u
-							), pos: field.pos };
+							final e1: { pos: Position, expr: ExprDef } = {
+								expr: EField({ expr: EConst(CIdent('__obj__')), pos: field.pos }, u),
+								pos: field.pos
+							};
+							final e2: { pos: Position, expr: ExprDef } = {
+								expr: EField({ expr: EConst(CIdent('this')), pos: field.pos }, u),
+								pos: field.pos
+							};
 							na.push(macro $e1 = $e2);
 						}
 						na.push(macro return __obj__);
@@ -87,6 +88,7 @@ class NinjaBuilder {
 
 	#if macro
 	private static function check(field: Field): Bool return Tools.checkMeta(field.meta, [':n', 'n', ':ninja', 'ninja']);
+
 	private static function extract(e: Expr): Array<Expr> return switch e.expr {
 		case EBlock(a): a;
 		case _: [e];

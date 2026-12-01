@@ -34,7 +34,6 @@ class MySQL extends SQLBase {
 			{ host: config.host, port: config.port, user: config.user, pass: config.password, database: config.database }
 		);
 		action('SET NAMES utf8', (b: Bool) -> if (b) action(Const.createDB + config.database, 'create database', init));
-
 	}
 
 	private function init(r: Bool): Void if (r) connected.ready();
@@ -51,7 +50,6 @@ class MySQL extends SQLBase {
 			error(actName == null ? '$err' : 'Can\'t $actName: $err', p);
 			result(false);
 		}
-
 	}
 
 	/**
@@ -76,9 +74,7 @@ class MySQL extends SQLBase {
 	}
 
 	private static function parseFields(a: Array<Dynamic>): Array<Field> {
-		return [for (e in a)
-			{ name: e.Field, type: parseType(e.Type), length: parseLen(e.Type), flags: parseFlags(e) }
-		];
+		return [ for (e in a) { name: e.Field, type: parseType(e.Type), length: parseLen(e.Type), flags: parseFlags(e) } ];
 	}
 
 	private static inline function parseLen(s: String): Int return Std.parseInt(s.split('(')[1].substr(0, -1));
@@ -87,14 +83,12 @@ class MySQL extends SQLBase {
 
 	private static inline function parseFlags(o: Dynamic<String>): Array<Flags> {
 		final flags: Array<Flags> = [];
-		for (f in Reflect.fields(o)) {
-			switch [f, Reflect.field(o, f)] {
-				case ['Key', 'PRI']: flags.push(Flags.PRI_KEY);
-				case ['Extra', 'auto_increment']: flags.push(Flags.AUTO_INCREMENT);
-				case ['Null', 'NO']: flags.push(Flags.NOT_NULL);
-				case ['Type', v]: if (v.split(' ')[1] == 'unsigned') flags.push(Flags.UNSIGNED);
-				case [_, _]:
-			}
+		for (f in Reflect.fields(o)) switch [f, Reflect.field(o, f)] {
+			case ['Key', 'PRI']: flags.push(Flags.PRI_KEY);
+			case ['Extra', 'auto_increment']: flags.push(Flags.AUTO_INCREMENT);
+			case ['Null', 'NO']: flags.push(Flags.NOT_NULL);
+			case ['Type', v]: if (v.split(' ')[1] == 'unsigned') flags.push(Flags.UNSIGNED);
+			case [_, _]:
 		}
 		return flags;
 	}
@@ -106,11 +100,10 @@ class MySQL extends SQLBase {
 	public function stream(q: String, ?p: PosInfos): Stream<Dynamic> {
 		log(q, p);
 		final s = new Stream();
-		try {
-			s.putIterable(connection.request(q).results());
-		} catch (err: Dynamic) {
+		try
+			s.putIterable(connection.request(q).results())
+		catch (err: Dynamic)
 			s.errorListener(err);
-		}
 		return s;
 	}
 

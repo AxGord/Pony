@@ -31,19 +31,17 @@ import pony.geom.Point;
 		if (vert) {
 			_w = 0;
 			pos = border.top;
-			final sizes: Array<Float> = [
-				for (obj in objects) {
-					final objSize: Point<Float> = getObjSize(obj);
-					if (objSize != null) {
-						setYpos(obj, Std.int(pos));
-						pos += objSize.y + interval;
-						if (objSize.x > _w) _w = objSize.x;
-						objSize.x;
-					} else {
-						0;
-					}
+			final sizes: Array<Float> = [ for (obj in objects) {
+				final objSize: Point<Float> = getObjSize(obj);
+				if (objSize != null) {
+					setYpos(obj, Std.int(pos));
+					pos += objSize.y + interval;
+					if (objSize.x > _w) _w = objSize.x;
+					objSize.x;
+				} else {
+					0;
 				}
-			];
+			} ];
 			if (objects.length > 0) pos -= interval;
 			_h = pos;
 			final hlist: Array<Float> = GeomTools.halign(_align, _w, sizes);

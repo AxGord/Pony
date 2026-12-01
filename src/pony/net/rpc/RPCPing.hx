@@ -30,8 +30,7 @@ class RPCPing extends RPCUnit<RPCPing> implements IRPC {
 
 }
 
-@:access(pony.net.rpc.RPCPing)
-@:nullSafety(Strict)
+@:access(pony.net.rpc.RPCPing) @:nullSafety(Strict)
 #if (haxe_ver >= 4.2) final #else @:final #end
 class Watch implements HasListener {
 
@@ -55,16 +54,14 @@ class Watch implements HasListener {
 		rpc.eLostConnection.dispatch();
 	}
 
-	@:listen(rpc.onPong)
-	public function activity(): Void {
+	@:listen(rpc.onPong) public function activity(): Void {
 		timer.reset();
 		if (silent && !ping) rpc.eRestore.dispatch();
 		silent = false;
 		ping = true;
 	}
 
-	@:listen(rpc.onPong)
-	private function pongHandler(): Void {
+	@:listen(rpc.onPong) private function pongHandler(): Void {
 		timer.update >> timerUpdateHandler;
 		if (!rpc.eDelayInfo.empty) rpc.eDelayInfo.dispatch(now() - startTime);
 	}

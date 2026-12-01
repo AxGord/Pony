@@ -28,8 +28,7 @@ using pony.text.TextTools;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:nullSafety(Strict)
-class AssetManager implements HasLink {
+@:nullSafety(Strict) class AssetManager implements HasLink {
 
 	public static inline final MAX_ASSET_PROGRESS: Int = 10;
 
@@ -111,13 +110,13 @@ class AssetManager implements HasLink {
 			return;
 		} else if (pathes.length == 1) {
 			if (pathes[0] != '')
-				load([for (a in assets) pathes[0] + '/' + a], cb);
+				load([ for (a in assets) pathes[0] + '/' + a ], cb);
 			else
 				load(assets, cb);
 			return;
 		}
-		final loaded: Array<Int> = [for (_ in 0...pathes.length) 0];
-		final totals: Array<Int> = [for (_ in 0...pathes.length) MAX_ASSET_PROGRESS];
+		final loaded: Array<Int> = [ for (_ in 0...pathes.length) 0 ];
+		final totals: Array<Int> = [ for (_ in 0...pathes.length) MAX_ASSET_PROGRESS ];
 		var i: Int = 0;
 		var prevLoaded: Int = 0;
 		var prevTotals: Int = 0;
@@ -171,8 +170,8 @@ class AssetManager implements HasLink {
 					if (!called) cb(0, MAX_ASSET_PROGRESS);
 				}
 			case OrState.B(assets):
-				final loaded: Array<Int> = [for (_ in 0...assets.length) 0];
-				final totals: Array<Int> = [for (_ in 0...assets.length) MAX_ASSET_PROGRESS];
+				final loaded: Array<Int> = [ for (_ in 0...assets.length) 0 ];
+				final totals: Array<Int> = [ for (_ in 0...assets.length) MAX_ASSET_PROGRESS ];
 				var i: Int = 0;
 				var prevLoaded: Int = 0;
 				var prevTotals: Int = 0;
@@ -267,9 +266,7 @@ class AssetManager implements HasLink {
 
 	public static function allCountWithChilds(cl: String, pathes: Array<String>, assets: Array<String>): Int {
 		final chs = Meta.getType(Type.resolveClass(cl)).assets_childs;
-		if (chs == null) {
-			return allCount(pathes, assets);
-		}
+		if (chs == null) return allCount(pathes, assets);
 		return allCount(pathes, assets) + allCountChilds(chs);
 	}
 
@@ -288,7 +285,7 @@ class AssetManager implements HasLink {
 
 	public static function loadComplete(source: (Int -> Int -> Void) -> Void, cb: Void -> Void): Void {
 		var last: Bool = true;
-		var check: (c:Int, t:Int) -> Void = function(c: Int, t: Int) last = c == t;
+		var check: (c: Int, t: Int) -> Void = function(c: Int, t: Int) last = c == t;
 		source((c: Int, t: Int) -> check(c, t));
 		DeltaTime.fixedUpdate < function() {
 			if (last)
@@ -299,10 +296,10 @@ class AssetManager implements HasLink {
 	}
 
 	public static function loadList(count: Int, cb: Int -> Int -> Void): Array<Int -> Int -> Void> {
-		final totals: Array<Int> = [for (_ in 0...count) 1];
-		final currents: Array<Int> = [for (_ in 0...count) 0];
-		return [
-			for (i in 0...count) function(c: Int, t: Int) {
+		final totals: Array<Int> = [ for (_ in 0...count) 1 ];
+		final currents: Array<Int> = [ for (_ in 0...count) 0 ];
+		return [ for (i in 0...count)
+			function(c: Int, t: Int) {
 				currents[i] = c;
 				totals[i] = t;
 				cb(MathTools.arraySum(currents), MathTools.arraySum(totals));
@@ -310,8 +307,7 @@ class AssetManager implements HasLink {
 		];
 	}
 
-	@:nullSafety(Off)
-	public static function parseInterval(asset: String): Array<String> {
+	@:nullSafety(Off) public static function parseInterval(asset: String): Array<String> {
 		final a: Array<String> = asset.split('...');
 		if (a.length != 2) return [asset];
 		final right: Array<String> = a.pop().split('}');
@@ -320,7 +316,7 @@ class AssetManager implements HasLink {
 		final sBegin: String = left.pop();
 		final sEnd: String = right.pop();
 		final end: Int = Std.parseInt(right.pop());
-		return [for (i in begin ... end) sBegin + i + sEnd];
+		return [ for (i in begin ... end) sBegin + i + sEnd ];
 	}
 
 	public static inline function removeBase(path: String): String {

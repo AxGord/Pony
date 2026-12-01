@@ -33,6 +33,7 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	#else
 	private var nodes(get, never): List<Fast>;
 	#end
+
 	private var _xml: Null<Fast>;
 
 	public var xname(default, null): Null<String>;

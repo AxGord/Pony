@@ -42,24 +42,26 @@ class ServersideStorageDB implements Declarator {
 		client = [];
 		orig = [];
 		table.select('key', 'value').where(client == $key).get(function(d) {
-			client = [for (e in d) e.key => Unserializer.run(e.value)];
-			orig = [for (e in d) e.key => e.value];
+			client = [ for (e in d) e.key => Unserializer.run(e.value) ];
+			orig = [ for (e in d) e.key => e.value ];
 		}); // Works only for sync
 		return client;
 	}
 
 	public function save(): Void {
-		for (k => value1 in client) if (orig.exists(k)) {
-			final s: String = Serializer.run(value1);
-			if (s != orig[k]) table.where(client == $key && key == $k).update(['value' => (s: DBV)], function(r) if (!r) throw 'Can\'t '
-			+ 'save ' + 'storage');
-		} else {
-			table.insert([
-				'client' => (key: DBV),
-				'key' => (k: DBV),
-				'value' => (Serializer.run(value1): DBV)
-			], function(r) if (!r) throw 'Can\'t save storage');
-		}
+		for (k => value1 in client)
+			if (orig.exists(k)) {
+				final s: String = Serializer.run(value1);
+				if (s != orig[k])
+					table.where(client == $key && key == $k)
+						.update(['value' => (s: DBV)], function(r) if (!r) throw 'Can\'t ' + 'save ' + 'storage');
+			} else {
+				table.insert([
+					'client' => (key: DBV),
+					'key' => (k: DBV),
+					'value' => (Serializer.run(value1): DBV)
+				], function(r) if (!r) throw 'Can\'t save storage');
+			}
 	}
 
 }

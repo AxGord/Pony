@@ -17,11 +17,10 @@ class SmoothBarCore extends BarCore {
 		super(size, isVertical, invert);
 		changeSmooth - true << enableSmoothPercent;
 		changeSmooth - false << disableSmoothPercent;
-		if (isVertical) {
+		if (isVertical)
 			changeSmoothPos << function(v) smoothChangeY(inv(v));
-		} else {
+		else
 			changeSmoothPos << function(v) smoothChangeX(inv(v));
-		}
 	}
 
 	/**

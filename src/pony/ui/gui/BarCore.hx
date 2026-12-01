@@ -23,11 +23,10 @@ import pony.magic.HasSignal;
 	public function new() {
 		changePercent << changePercentHandler;
 		changePos << changePosHandler;
-		if (isVertical) {
+		if (isVertical)
 			changePos << function(v) changeY(inv(v));
-		} else {
+		else
 			changePos << function(v) changeX(inv(v));
-		}
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')

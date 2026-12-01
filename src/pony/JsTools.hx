@@ -48,11 +48,7 @@ enum ISA {
 	Unknown;
 }
 
-typedef JsMap<K, V> = {
-	set: K -> V -> Void,
-	get: K -> V,
-	keys: Void -> Array<K>
-}
+typedef JsMap<K, V> = { set: K -> V -> Void, get: K -> V, keys: Void -> Array<K> }
 
 /**
  * JsTools
@@ -117,19 +113,10 @@ class JsTools implements HasSignal {
 		} else if (ua.indexOf('linux') != -1) {
 			_os = ua.indexOf('ubuntu') != -1 ? Linux(Ubuntu) : Linux(Other);
 		} else {
-			final iDevices: Array<String> = [
-				'iPad Simulator',
-				'iPhone Simulator',
-				'iPod Simulator',
-				'iPad',
-				'iPhone',
-				'iPod'
-			];
-			if (Browser.navigator.platform != null) while (iDevices.length > 0) {
-				if (Browser.navigator.platform == iDevices.pop()) {
-					_os = OS.IOS;
-					return _os;
-				}
+			final iDevices: Array<String> = ['iPad Simulator', 'iPhone Simulator', 'iPod Simulator', 'iPad', 'iPhone', 'iPod'];
+			if (Browser.navigator.platform != null) while (iDevices.length > 0) if (Browser.navigator.platform == iDevices.pop()) {
+				_os = OS.IOS;
+				return _os;
 			}
 			_os = OS.Unknown;
 		}
@@ -238,12 +225,12 @@ class JsTools implements HasSignal {
 		return n;
 	}
 
-	public static function stringJSMapToMap<K:String, V:Any>(map: JsMap<K, V>): Map<K, V> {
-		return [for (k in map.keys()) k => map.get(k)];
+	public static function stringJSMapToMap<K: String, V: Any>(map: JsMap<K, V>): Map<K, V> {
+		return [ for (k in map.keys()) k => map.get(k) ];
 	}
 
-	public static function intJSMapToMap<K:Int, V:Any>(map: JsMap<K, V>): Map<K, V> {
-		return [for (k in map.keys()) k => map.get(k)];
+	public static function intJSMapToMap<K: Int, V: Any>(map: JsMap<K, V>): Map<K, V> {
+		return [ for (k in map.keys()) k => map.get(k) ];
 	}
 
 	private static function __init__(): Void {

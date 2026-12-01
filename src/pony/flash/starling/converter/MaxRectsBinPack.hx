@@ -46,7 +46,7 @@ class MaxRectsBinPack {
 		var newNode: Rectangle = new Rectangle();
 		score1 = 0;
 		score2 = 0;
-		switch (method) {
+		switch method {
 			case FreeRectangleChoiceHeuristic.BestShortSideFit:
 				newNode = findPositionForNewNodeBestShortSideFit(width, height);
 			case FreeRectangleChoiceHeuristic.BottomLeftRule:
@@ -134,7 +134,7 @@ class MaxRectsBinPack {
 		var newNode: Rectangle = new Rectangle();
 		score1 = MAX_VALUE;
 		score2 = MAX_VALUE;
-		switch (method) {
+		switch method {
 			case FreeRectangleChoiceHeuristic.BestShortSideFit:
 				newNode = findPositionForNewNodeBestShortSideFit(width, height);
 			case FreeRectangleChoiceHeuristic.BottomLeftRule:
@@ -472,9 +472,7 @@ class MaxRectsBinPack {
 					freeRectangles.splice(i, 1);
 					break;
 				}
-				if (isContainedIn(freeRectangles[j], freeRectangles[i])) {
-					freeRectangles.splice(j, 1);
-				}
+				if (isContainedIn(freeRectangles[j], freeRectangles[i])) freeRectangles.splice(j, 1);
 				j++;
 			}
 			i++;

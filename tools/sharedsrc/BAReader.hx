@@ -11,7 +11,7 @@ import types.BASection;
  */
 @:nullSafety(Strict)
 #if (haxe_ver >= 4.2) abstract #end
-class BAReader<T:BAConfig> extends XmlConfigReader<T> implements HasAbstract {
+class BAReader<T: BAConfig> extends XmlConfigReader<T> implements HasAbstract {
 
 	override private function readNode(xml: Fast): Void {
 		switch xml.name {

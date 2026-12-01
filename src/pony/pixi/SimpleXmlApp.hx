@@ -14,8 +14,7 @@ import pony.ui.xml.PixiXmlUi;
  * Simple Xml Pixi.js Application
  * @author AxGord <axgord@gmail.com>
  */
-@:ui('app.xml')
-class SimpleXmlApp extends PixiXmlUi {
+@:ui('app.xml') class SimpleXmlApp extends PixiXmlUi {
 
 	private static final assetsForLoadPath: String = '';
 

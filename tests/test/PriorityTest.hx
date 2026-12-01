@@ -12,8 +12,7 @@ class PriorityTest {
 	private var p2: Priority<Int>;
 	private var p3: Priority<Int>;
 
-	@Before
-	public function setup(): Void {
+	@Before public function setup(): Void {
 		p1 = new Priority<Int>();
 		p2 = new Priority<Int>();
 		p2.add(3, 0);
@@ -27,62 +26,50 @@ class PriorityTest {
 	}
 
 
-	@Test
-	public function lenght(): Void {
+	@Test public function lenght(): Void {
 		Assert.areEqual(0, p1.length);
 		Assert.areEqual(6, p2.length);
 		Assert.areEqual(1, p3.length);
 	}
 
-	@Test
-	public function empty(): Void {
+	@Test public function empty(): Void {
 		for (e in p1) Assert.fail('empty?');
 		Assert.isTrue(p1.empty);
 		Assert.isFalse(p2.empty);
 		Assert.isFalse(p3.empty);
 	}
 
-	@Test
-	public function sort(): Void {
+	@Test public function sort(): Void {
 		var i: Int = 1;
-		for (e in p2) {
-			Assert.areEqual(i++, e);
-		}
+		for (e in p2) Assert.areEqual(i++, e);
 	}
 
-	@Test
-	public function linean(): Void {
+	@Test public function linean(): Void {
 		final p: Priority<Int> = new Priority<Int>();
-		for (i in -50...50) {
-			p.add(i, i);
-		}
+		for (i in -50...50) p.add(i, i);
 		var prev: Null<Int> = null;
-		for (e in p) {
+		for (e in p)
 			if (prev != null && prev > e)
 				Assert.fail('Prev > now: $prev, $e');
 			else
 				prev = e;
-		}
 	}
 
-	@Test
-	public function random(): Void {
+	@Test public function random(): Void {
 		final p: Priority<Int> = new Priority<Int>();
 		for (i in 0...100) {
 			final r: Int = Math.round(Math.random() * 10) - 5;
 			p.add(r, r);
 		}
 		var prev: Null<Int> = null;
-		for (e in p) {
+		for (e in p)
 			if (prev != null && prev > e)
 				Assert.fail('Prev > now: $prev, $e');
 			else
 				prev = e;
-		}
 	}
 
-	@Test
-	public function remove(): Void {
+	@Test public function remove(): Void {
 		p2.remove(5);
 		Assert.areEqual(5, p2.length);
 		var i: Int = 1;
@@ -92,33 +79,28 @@ class PriorityTest {
 		}
 	}
 
-	@Test
-	public function exists(): Void {
+	@Test public function exists(): Void {
 		Assert.isTrue(p2.exists(5));
 		Assert.isFalse(p2.exists(9));
 	}
 
-	@Test
-	public function clear(): Void {
+	@Test public function clear(): Void {
 		p2.clear();
 		Assert.areEqual(0, p2.length);
 		for (e in p2) Assert.fail('empty?');
 	}
 
-	@Test
-	public function search(): Void {
+	@Test public function search(): Void {
 		Assert.isTrue(p2.existsFunction((o: Int) -> o == 2));
 		Assert.isFalse(p2.existsFunction((o: Int) -> o == -8));
 	}
 
-	@Test
-	public function first(): Void {
+	@Test public function first(): Void {
 		Assert.areEqual(1, p2.first);
 		Assert.areEqual(99, p3.first);
 	}
 
-	@Test
-	public function loop(): Void {
+	@Test public function loop(): Void {
 		Assert.areEqual(1, p2.loop());
 		Assert.areEqual(2, p2.loop());
 		Assert.areEqual(3, p2.loop());
@@ -130,8 +112,7 @@ class PriorityTest {
 		Assert.areEqual(3, p2.loop());
 	}
 
-	@Test
-	public function loop_add(): Void {
+	@Test public function loop_add(): Void {
 		Assert.areEqual(1, p2.loop());
 		Assert.areEqual(2, p2.loop());
 		p2.add(9, -1);
@@ -147,8 +128,7 @@ class PriorityTest {
 		Assert.areEqual(9, p2.loop());
 	}
 
-	@Test
-	public function loop_remove(): Void {
+	@Test public function loop_remove(): Void {
 		Assert.areEqual(1, p2.loop());
 		Assert.areEqual(2, p2.loop());
 		p2.remove(3);
@@ -160,13 +140,11 @@ class PriorityTest {
 		Assert.areEqual(4, p2.loop());
 	}
 
-	@Test
-	public function extrem(): Void {
-
+	@Test public function extrem(): Void {
 		var i: Int = 1;
 		for (e in p2) {
 			// trace(i + ' ' + e);
-			switch (i++) {
+			switch i++ {
 				case 1:
 					p2.remove(1);
 				case 2:
@@ -181,20 +159,17 @@ class PriorityTest {
 		Assert.areEqual(6, i - 1);
 	}
 
-	@Test
-	public function addToBegin(): Void {
+	@Test public function addToBegin(): Void {
 		p2.addToBegin(78);
 		Assert.areEqual(78, p2.first);
 	}
 
-	@Test
-	public function addToEnd(): Void {
+	@Test public function addToEnd(): Void {
 		p2.addToEnd(45);
 		Assert.areEqual(45, p2.last);
 	}
 
-	@Test
-	public function addArray(): Void {
+	@Test public function addArray(): Void {
 		final p: Priority<Int> = new Priority<Int>();
 		p.addArray([4, 5, 6]);
 		p.addArray([1, 2, 3], -4);
@@ -203,14 +178,12 @@ class PriorityTest {
 		Assert.areEqual(i, 7);
 	}
 
-	@Test
-	public function existsArray(): Void {
+	@Test public function existsArray(): Void {
 		Assert.isTrue(p2.existsArray([10, 6]));
 		Assert.isFalse(p2.existsArray([10, 11]));
 	}
 
-	@Test
-	public function loopTest(): Void {
+	@Test public function loopTest(): Void {
 		final p: Priority<Int> = new Priority<Int>([3]);
 		Assert.areEqual(p.loop(), 3);
 		Assert.areEqual(p.loop(), 3);
@@ -218,8 +191,7 @@ class PriorityTest {
 		Assert.areEqual(p.loop(), 3);
 	}
 
-	@Test
-	public function addBigp(): Void {
+	@Test public function addBigp(): Void {
 		final p: Priority<Int> = new Priority<Int>();
 		p.add(4, 1005001005);
 		p.add(6);
@@ -227,16 +199,14 @@ class PriorityTest {
 		Assert.areEqual(p.last, 4);
 	}
 
-	@Test
-	public function many(): Void {
+	@Test public function many(): Void {
 		final p: Priority<Int> = new Priority<Int>();
 		for (i in 0...500) p.add(i, 10000 + i);
 		var i: Int = 0;
 		for (e in p) Assert.areEqual(e, i++);
 	}
 
-	@Test
-	public function getPriority(): Void {
+	@Test public function getPriority(): Void {
 		Assert.areEqual(p2.getPriority(3), 0);
 		Assert.areEqual(p2.getPriority(4), 0);
 		Assert.areEqual(p2.getPriority(5), 1);
@@ -245,8 +215,7 @@ class PriorityTest {
 		Assert.areEqual(p2.getPriority(2), -1);
 	}
 
-	@Test
-	public function brkInsideIteration(): Void {
+	@Test public function brkInsideIteration(): Void {
 		final visited: Array<Int> = [];
 		for (e in p2) {
 			visited.push(e);
@@ -259,8 +228,7 @@ class PriorityTest {
 		Assert.areEqual(1, p2.counters.length);
 	}
 
-	@Test
-	public function brkKeepsLoopCursor(): Void {
+	@Test public function brkKeepsLoopCursor(): Void {
 		Assert.areEqual(1, p2.loop());
 		Assert.areEqual(2, p2.loop());
 		for (e in p2) {
@@ -270,8 +238,7 @@ class PriorityTest {
 		Assert.areEqual(3, p2.loop());
 	}
 
-	@Test
-	public function someProblemWithRemoveElementFromHash(): Void {
+	@Test public function someProblemWithRemoveElementFromHash(): Void {
 		final p: Priority<String> = new Priority<String>();
 		p.add('E', 50);
 		p.add('P', 29);

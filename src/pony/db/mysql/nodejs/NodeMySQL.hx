@@ -8,9 +8,7 @@ import js.node.events.EventEmitter;
  * NodeMySQL api
  * @author AxGord <axgord@gmail.com>
  */
-typedef NodeMySQL = {
-	createConnection: Dynamic -> NodeMySQL_Connection
-}
+typedef NodeMySQL = { createConnection: Dynamic -> NodeMySQL_Connection }
 
 typedef NodeMySQL_Connection = {
 	connect: (Dynamic -> Void) -> Void,

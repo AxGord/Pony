@@ -55,10 +55,23 @@ using pony.text.TextTools;
  * @author AxGord <axgord@gmail.com>
  */
 #if !macro
-@:autoBuild(pony.ui.xml.XmlUiBuilder.build(
-	pony.ui.AssetManager,
-	{ node: h2d.Drawable, rect: pony.heaps.ui.gui.NodeRect, sw: pony.heaps.ui.gui.Switch, line: h2d.Graphics, circle: h2d.Graphics, text: pony.heaps.ui.gui.DText, simpleText: h2d.Text, input: pony.heaps.ui.gui.ExtendedTextInput, repeat: pony.heaps.ui.gui.Repeat, image: pony.heaps.ui.gui.Node, layout: pony.heaps.ui.gui.layout.TLayout, button: pony.heaps.ui.gui.Button, lightButton: pony.heaps.ui.gui.LightButton, scrollBox: pony.heaps.ui.gui.ScrollBox, slider: pony.heaps.ui.gui.StepSlider }
-))
+@:autoBuild(pony.ui.xml.XmlUiBuilder.build(pony.ui.AssetManager, {
+	node: h2d.Drawable,
+	rect: pony.heaps.ui.gui.NodeRect,
+	sw: pony.heaps.ui.gui.Switch,
+	line: h2d.Graphics,
+	circle: h2d.Graphics,
+	text: pony.heaps.ui.gui.DText,
+	simpleText: h2d.Text,
+	input: pony.heaps.ui.gui.ExtendedTextInput,
+	repeat: pony.heaps.ui.gui.Repeat,
+	image: pony.heaps.ui.gui.Node,
+	layout: pony.heaps.ui.gui.layout.TLayout,
+	button: pony.heaps.ui.gui.Button,
+	lightButton: pony.heaps.ui.gui.LightButton,
+	scrollBox: pony.heaps.ui.gui.ScrollBox,
+	slider: pony.heaps.ui.gui.StepSlider
+}))
 #end
 @:nullSafety(Strict)
 #if (haxe_ver >= 4.2) abstract #end
@@ -232,12 +245,11 @@ class HeapsXmlUi extends Object implements HasAbstract {
 		if (attrs.tween != null) {
 			final a: Array<String> = attrs.tween.trim().split(' ');
 			if (a[1] != 'pos') throw 'Not supported';
-			tweens.pushToMap(
-				a[0],
-				{ target: obj, startPos: new Point<Float>(
-					obj.x, obj.y
-				), endPos: new Point<Float>(parseAndScale(a[2]), parseAndScale(a[3])) }
-			);
+			tweens.pushToMap(a[0], {
+				target: obj,
+				startPos: new Point<Float>(obj.x, obj.y),
+				endPos: new Point<Float>(parseAndScale(a[2]), parseAndScale(a[3]))
+			});
 		}
 		setWatchers(obj, attrs);
 		return obj;
@@ -337,19 +349,18 @@ class HeapsXmlUi extends Object implements HasAbstract {
 			final a: Array<String> = attrs.inputCursor.trim().split(' ');
 			var color: Null<UColor> = null;
 			final ia: Array<Null<Int>> = [];
-			for (e in a) {
+			for (e in a)
 				if (e.startsWith('#'))
 					color = e;
 				else
 					ia.push(Std.parseInt(e));
-			}
 			@:nullSafety(Off) t.setCursorParams(ia[0] != null ? ia[0] : t.cursorTile.dy, ia[1] != null ? ia[1] : 0, color);
 		}
 		if (attrs.maxChars != null) @:nullSafety(Off) t.maxChars = Std.parseInt(attrs.maxChars);
 		return t;
 	}
 
-	private function createTextBase<T:Text>(t: T, attrs: Dynamic<String>, content: String): T {
+	private function createTextBase<T: Text>(t: T, attrs: Dynamic<String>, content: String): T {
 		t.maxWidth = parseAndScaleWithNull(attrs.maxWidth);
 		t.lineSpacing = cast parseAndScaleWithNull(attrs.lineSpacing);
 		t.letterSpacing = cast parseAndScaleWithNull(attrs.letterSpacing);
@@ -582,9 +593,7 @@ class HeapsXmlUi extends Object implements HasAbstract {
 				founded = true;
 			}
 		}
-		if (founded) {
-			watchList.push(new Pair(obj, na));
-		}
+		if (founded) watchList.push(new Pair(obj, na));
 	}
 
 	private static inline function checkInDyns(v: String): Bool return DYNS.indexOf(v) != -1;
@@ -609,62 +618,59 @@ class HeapsXmlUi extends Object implements HasAbstract {
 
 	private function dynStageHandler(r: Rect<Float>): Void {
 		watchList = watchList.filter(watchFilter);
-		for (e in watchList) {
-			for (f in Reflect.fields(e.b)) {
-				final a = Reflect.field(e.b, f);
-				switch [a, f] {
-					case [dyn, 'wh']:
-						final p: Point<Float> = new Point(r.width, r.height);
-						if (isLayout(e.a)) {
-							final o: TLayout = cast e.a;
-							o.wh = p;
-						} else if (isNode(e.a)) {
-							final o: Node = cast e.a;
-							o.wh = p;
-						} else {
-							Reflect.setProperty(e.a, f, p);
-						}
-					case [dynWidth, 'w']:
-						if (isLayout(e.a)) {
-							final o: TLayout = cast e.a;
-							o.w = r.width;
-						} else if (isNode(e.a)) {
-							final o: Node = cast e.a;
-							o.w = r.width;
-						} else {
-							Reflect.setProperty(e.a, f, r.width);
-						}
-					case [dynWidth, 'x']:
-						if (isLayout(e.a)) {
-							final o: TLayout = cast e.a;
-							o.x = r.width;
-						} else {
-							Reflect.setProperty(e.a, f, r.width);
-						}
-					case [dynHeight, 'h']:
-						if (isLayout(e.a)) {
-							final o: TLayout = cast e.a;
-							o.h = r.height;
-						} else if (isNode(e.a)) {
-							final o: Node = cast e.a;
-							o.h = r.height;
-						} else {
-							Reflect.setProperty(e.a, f, r.height);
-						}
-					case [dynHeight, 'y']:
-						if (isLayout(e.a)) {
-							final o: TLayout = cast e.a;
-							o.y = r.height;
-						} else {
-							Reflect.setProperty(e.a, f, r.height);
-						}
-					case [dynX, _]:
-						Reflect.setProperty(e.a, f, r.x);
-					case [dynY, _]:
-						Reflect.setProperty(e.a, f, r.y);
-					case _:
-				}
-
+		for (e in watchList) for (f in Reflect.fields(e.b)) {
+			final a = Reflect.field(e.b, f);
+			switch [a, f] {
+				case [dyn, 'wh']:
+					final p: Point<Float> = new Point(r.width, r.height);
+					if (isLayout(e.a)) {
+						final o: TLayout = cast e.a;
+						o.wh = p;
+					} else if (isNode(e.a)) {
+						final o: Node = cast e.a;
+						o.wh = p;
+					} else {
+						Reflect.setProperty(e.a, f, p);
+					}
+				case [dynWidth, 'w']:
+					if (isLayout(e.a)) {
+						final o: TLayout = cast e.a;
+						o.w = r.width;
+					} else if (isNode(e.a)) {
+						final o: Node = cast e.a;
+						o.w = r.width;
+					} else {
+						Reflect.setProperty(e.a, f, r.width);
+					}
+				case [dynWidth, 'x']:
+					if (isLayout(e.a)) {
+						final o: TLayout = cast e.a;
+						o.x = r.width;
+					} else {
+						Reflect.setProperty(e.a, f, r.width);
+					}
+				case [dynHeight, 'h']:
+					if (isLayout(e.a)) {
+						final o: TLayout = cast e.a;
+						o.h = r.height;
+					} else if (isNode(e.a)) {
+						final o: Node = cast e.a;
+						o.h = r.height;
+					} else {
+						Reflect.setProperty(e.a, f, r.height);
+					}
+				case [dynHeight, 'y']:
+					if (isLayout(e.a)) {
+						final o: TLayout = cast e.a;
+						o.y = r.height;
+					} else {
+						Reflect.setProperty(e.a, f, r.height);
+					}
+				case [dynX, _]:
+					Reflect.setProperty(e.a, f, r.x);
+				case [dynY, _]:
+					Reflect.setProperty(e.a, f, r.y);
+				case _:
 			}
 		}
 	}

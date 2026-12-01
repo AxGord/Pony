@@ -25,7 +25,16 @@ class Download extends NModule<DownloadConfig> {
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
 		new DownloadReader(
 			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Prepare, path: '', units: [], allowCfg: true, cordova: false },
+			{
+				debug: ac.debug,
+				app: ac.app,
+				before: false,
+				section: BASection.Prepare,
+				path: '',
+				units: [],
+				allowCfg: true,
+				cordova: false
+			},
 			configHandler
 		);
 	}

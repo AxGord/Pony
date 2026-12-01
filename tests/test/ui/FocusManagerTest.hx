@@ -9,9 +9,8 @@ import ui.FocusManagerTest.Element;
 
 class FocusManagerTest {
 
-	@Test
-	public function test(): Void {
-		final elements: Array<Element> = [for (_ in 0...5) new Element()];
+	@Test public function test(): Void {
+		final elements: Array<Element> = [ for (_ in 0...5) new Element() ];
 		elements[0].focus();
 		Assert.areEqual(elements[0], FocusManager.current);
 		elements[2].focus();

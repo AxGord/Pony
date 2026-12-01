@@ -11,8 +11,7 @@ import pony.text.tpl.TplPut;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MKeyAuthPutSub extends TplPut<MKeyAuthConnect, ITplPut> {
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		if (name == 'logout') {
 			final url: String = '?${MKeyAuth.PARAM}';
 			if (arg == 'a') {
@@ -24,11 +23,10 @@ final class MKeyAuthPutSub extends TplPut<MKeyAuthConnect, ITplPut> {
 				return url;
 			}
 		} else {
-			if (b != null) {
+			if (b != null)
 				return @await b.shortTag(name, arg, kid);
-			} else {
+			else
 				return @await super.shortTag(name, arg, kid);
-			}
 		}
 	}
 

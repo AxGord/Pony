@@ -68,11 +68,19 @@ class Cordova extends CfgModule<CordovaConfig> {
 	}
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new CordovaReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Cordova, name: null, desc: null, id: null, versionBuildDate: false, incrementAndroidVersionCode: false, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new CordovaReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Cordova,
+			name: null,
+			desc: null,
+			id: null,
+			versionBuildDate: false,
+			incrementAndroidVersionCode: false,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: CordovaConfig): Void {

@@ -69,7 +69,6 @@ class StarlingBar extends StarlingProgressBar implements HasSignal {
 		else if (p.x > total)
 			p.x = total;
 		value = p.x / total;
-
 	}
 
 }

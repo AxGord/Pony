@@ -34,8 +34,7 @@ class FDate extends Field {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 @:keep class CDatePut extends pony.text.tpl.TplPut<FDate, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		final v = Date.fromTime(Std.int(Reflect.field(b, name)) * 1000);
 		if (content.length == 1)
 			switch content[0] {
@@ -46,13 +45,11 @@ class FDate extends Field {
 			return v.toString();
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return @await tag(name, [], arg, new Map(), kid);
 	}
 
-	@:async
-	public function html(f: String): String {
+	@:async public function html(f: String): String {
 		final v = Date.fromTime(Std.int(Reflect.field(b, f)) * 1000);
 		return v.toString();
 	}

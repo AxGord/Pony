@@ -46,7 +46,7 @@ final class MModels implements IModule {
 
 		final connectList: Map<String, ModelConnect> = [];
 
-		for (k in list.keys()) switch (list[k].connect(cpq)) {
+		for (k in list.keys()) switch list[k].connect(cpq) {
 			case BREAK: return BREAK;
 			case REG(obj): connectList[k] = cast obj;
 			case NOTREG:
@@ -62,7 +62,9 @@ final class MModels implements IModule {
 				h.get(a[0]).get(a[1]).set(a[2], post[k]);
 			}
 		}
-		for (k in h.keys()) if (list.exists(k)) if (connectList[k].action(h.get(k))) return BREAK;
+		for (k in h.keys()) if (list.exists(k)) {
+			if (connectList[k].action(h.get(k))) return BREAK;
+		}
 		return REG(cast new MModelsConnect(this, cpq, connectList));
 	}
 
@@ -71,8 +73,7 @@ final class MModels implements IModule {
 		prepare(function() trace('created'));
 	}
 
-	@:async
-	private function prepare(): Void {
+	@:async private function prepare(): Void {
 		for (m in list) @await m.prepare();
 	}
 

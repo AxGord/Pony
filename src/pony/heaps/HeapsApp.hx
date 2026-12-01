@@ -231,8 +231,7 @@ import pony.js.SmartCanvas;
 	 */
 	private static function suppressTouchDefaults(canvas: CanvasElement): Void {
 		canvas.style.touchAction = 'none';
-		for (name in ['touchstart', 'touchmove', 'touchend'])
-			canvas.addEventListener(name, preventHandler, { passive: false });
+		for (name in ['touchstart', 'touchmove', 'touchend']) canvas.addEventListener(name, preventHandler, { passive: false });
 	}
 
 	private static function preventHandler(event: Event): Void event.preventDefault();

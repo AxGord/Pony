@@ -112,9 +112,9 @@ final class DIBuilder {
 		final ownNonDIVars: Map<String, { varName: String, typeNames: Array<String> }> = [];
 		final ownStaticDIVars: Map<String, { varName: String, typeNames: Array<String> }> = [];
 		for (field in fields) switch field.kind {
-			case FVar(t, { expr: ENew(
-				tp, _
-			) }) if (t != null && field.meta.getMeta(OWN) != null && field.meta.getMeta(SHARE) == null && field.meta.getMeta(USE) == null):
+			case FVar(t, { expr: ENew(tp, _) }) if (
+				t != null && field.meta.getMeta(OWN) != null && field.meta.getMeta(SHARE) == null && field.meta.getMeta(USE) == null
+			):
 				switch TPath(tp).toType() {
 					case TInst(inst, _) if (!checkDI(inst)):
 						ownNonDIVars[field.name] = { varName: '_di_${field.name}', typeNames: collectAssignableTypeNames(inst) };
@@ -213,10 +213,13 @@ final class DIBuilder {
 								case TInst(inst, _) if (checkDI(inst)): typeNameOf(inst.get());
 								case _: null;
 							};
-							DIVerifier.addProducer(
-								diSummary,
-								{ fieldName: field.name, producerTypeNames: producerTypeNames, childDITypeName: childDITypeName, kind: kind, pos: field.pos }
-							);
+							DIVerifier.addProducer(diSummary, {
+								fieldName: field.name,
+								producerTypeNames: producerTypeNames,
+								childDITypeName: childDITypeName,
+								kind: kind,
+								pos: field.pos
+							});
 							function checkExpr(expr: Expr): Expr {
 								return importService ? macro if (!provider.existsInParents(
 									$v{primaryTypeName}, $v{field.name}
@@ -234,13 +237,19 @@ final class DIBuilder {
 									final staticDIVar: Null<{ varName: String, typeNames: Array<String> }> = ownStaticDIVars[field.name];
 									loads.push(
 										if (staticDIVar != null)
-											{ expr: EVars([
-												{ name: staticDIVar.varName, type: TPath({ pack: [], name: 'Null', params: [TPType(t)] }), expr: macro null, isFinal: false }
-											]), pos: Context.currentPos() }
+											{
+												expr: EVars([{
+													name: staticDIVar.varName,
+													type: TPath({ pack: [], name: 'Null', params: [TPType(t)] }),
+													expr: macro null,
+													isFinal: false
+												}]),
+												pos: Context.currentPos()
+											}
 										else
 											checkExpr(macro provider.load($v{producerTypeNames}, $v{field.name}, $v{exportService}))
 									);
-									if (childIsAsync) {
+									if (childIsAsync)
 										destroysAsync.unshift(importService && exportService
 											? macro if (provider.isExported($v{primaryTypeName}, $v{field.name})) {
 												tasks.add();
@@ -250,12 +259,11 @@ final class DIBuilder {
 												tasks.add();
 												$i{field.name}.destroyAsync(function(): Void tasks.end());
 											});
-									} else {
+									else
 										destroys.unshift(importService && exportService ? macro if (provider.isExported(
 											$v{primaryTypeName}, $v{field.name}
 										))
 											$i{field.name}.destroy() : macro $i{field.name}.destroy());
-									}
 									final childExprs: Array<Expr> = [checkExpr(macro tasks.add())];
 									final childDeps: Array<String> = [];
 									// L3: for static-eligible DI children, store instance in local var.
@@ -313,15 +321,16 @@ final class DIBuilder {
 								case _:
 									final localVar: Null<{ varName: String, typeNames: Array<String> }> = ownNonDIVars[field.name];
 									if (localVar != null) {
-										loads.push({ expr: EVars([{ name: localVar.varName, type: t, expr: e, isFinal: true }]), pos: Context.currentPos() });
+										loads.push({
+											expr: EVars([{ name: localVar.varName, type: t, expr: e, isFinal: true }]),
+											pos: Context.currentPos()
+										});
 										loads.push(checkExpr(macro provider.register(
 											$v{producerTypeNames}, $v{field.name}, $i{localVar.varName}, $v{exportService}
 										)));
 									} else {
 										loads.push(
-											checkExpr(
-												macro provider.register($v{producerTypeNames}, $v{field.name}, $e, $v{exportService})
-											)
+											checkExpr(macro provider.register($v{producerTypeNames}, $v{field.name}, $e, $v{exportService}))
 										);
 									}
 							}
@@ -342,12 +351,10 @@ final class DIBuilder {
 			case FFun(fun):
 				fun.expr = fun.expr.replaceToBlock();
 
-				if (isExt) {
-					loads.push(macro {
-						tasks.add();
-						$i{localClass.superClass.t.toString()}.load(provider, tasks.end);
-					});
-				}
+				if (isExt) loads.push(macro {
+					tasks.add();
+					$i{localClass.superClass.t.toString()}.load(provider, tasks.end);
+				});
 
 				final nw: Expr = macro new $ctp(provider);
 				switch nw.expr {
@@ -406,8 +413,9 @@ final class DIBuilder {
 								throw UNEXPECTED_ERROR;
 						}
 						e;
-					} else
-						macro null; // unused
+					} else {
+						macro null;
+					}; // unused
 					// L3-stage3+4: static-eligible classes skip provider.sub() and inline load
 					// body into createFast so @:own static local vars are in scope for nwFast.
 					// Loads (var declarations) go before Tasks so closures can capture them.
@@ -541,7 +549,7 @@ final class DIBuilder {
 		// check would see the flag set and early-return, skipping parent's cleanup.
 		final guardFieldName: String = '__diDestroyed_' + localClass.name;
 		if (needsGuard)
-			fields.push({ name: guardFieldName, access: [APrivate], kind: FVar(macro :Bool, macro false), pos: Context.currentPos() });
+			fields.push({ name: guardFieldName, access: [APrivate], kind: FVar(macro : Bool, macro false), pos: Context.currentPos() });
 		// Framework-owned idempotency: user can write `if (something) return;` freely, the guard
 		// ensures teardown runs exactly once regardless. This makes user-written `_destroyed`
 		// flags redundant — their branch will never fire because the guard short-circuits first.
@@ -559,9 +567,10 @@ final class DIBuilder {
 					if ($i{guardFieldName}) return;
 					$i{guardFieldName} = true;
 				};
-		} else
+		} else {
 			macro {};
-		if (destructor != null)
+		};
+		if (destructor != null) {
 			switch destructor.kind {
 				case FFun(fun):
 					if (isAsync && !hasChildren) {
@@ -590,7 +599,7 @@ final class DIBuilder {
 				case _:
 					throw UNEXPECTED_ERROR;
 			}
-		else if (isAsync) {
+		} else if (isAsync) {
 			fields.push(isExt
 				? (macro class {
 					override public function destroyAsync(cb: () -> Void): Void {
@@ -604,14 +613,14 @@ final class DIBuilder {
 						$teardownExpr;
 					}
 				}).fields.pop());
-		} else if (isExt)
+		} else if (isExt) {
 			fields.push((macro class {
 				override public function destroy(): Void {
 					$guardPrefix;
 					$teardownExpr;
 				}
 			}).fields.pop());
-		else {
+		} else {
 			final destructorField: Field = (macro class {
 				public function destroy(): Void {
 					$guardPrefix;
@@ -722,14 +731,11 @@ final class DIBuilder {
 	}
 
 	private static function visitChild(
-		group: ChildCreate, byField: Map<String, ChildCreate>, ordered: Array<ChildCreate>, done: Array<String>,
-		path: Array<String>
+		group: ChildCreate, byField: Map<String, ChildCreate>, ordered: Array<ChildCreate>, done: Array<String>, path: Array<String>
 	): Void {
 		if (done.contains(group.field)) return;
 		if (path.contains(group.field)) {
-			Context.error(
-				'DI: circular dependency between owned services: ${path.join(' -> ')} -> ${group.field}', group.pos
-			);
+			Context.error('DI: circular dependency between owned services: ${path.join(' -> ')} -> ${group.field}', group.pos);
 			return;
 		}
 		path.push(group.field);

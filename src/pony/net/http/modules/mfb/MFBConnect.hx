@@ -21,11 +21,11 @@ final class MFBConnect extends ModuleConnect<MFB> {
 	public function tpl(parent: ITplPut): ITplPut return new MFBPut(this, null, parent);
 
 	public function getBaseData(cb: FBData -> Void): Void {
-		if (data != null) {
+		if (data != null)
 			cb(data);
-		} else if (token == null) {
+		else if (token == null)
 			cb(null);
-		} else
+		else
 			base.fb.me(token, function(d: FBData) {
 				if (d == null) {
 					token = null;

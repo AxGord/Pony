@@ -65,7 +65,6 @@ class UserpathInstall extends BaseInstall {
 			} else {
 				Sys.println('ERROR');
 			}
-
 		} else if (envPath != BIN) {
 			setx(ENVKEY, BIN);
 		}
@@ -78,16 +77,15 @@ class UserpathInstall extends BaseInstall {
 
 		if (installNodePath && Utils.nodeExists) {
 			final line: String = 'export NODE_PATH=${Utils.npmPath}';
-			if (installPonyPath) {
+			if (installPonyPath)
 				data.unshift(line);
-			} else {
+			else
 				saveNpmLine(line, pFiles);
-			}
 		}
 
 		if (!installPonyPath) return;
 
-		for (pFile in pFiles) {
+		for (pFile in pFiles)
 			if (FileSystem.exists(pFile)) {
 				final c: String = File.getContent(pFile);
 				if (c.indexOf(ENVKEY) == -1) {
@@ -102,20 +100,16 @@ class UserpathInstall extends BaseInstall {
 			} else {
 				File.saveContent(pFile, data.join('\n'));
 			}
-		}
 	}
 
 	public static function saveNpmLine(line: String, pFiles: Array<String>): Void {
-		for (pFile in pFiles) {
+		for (pFile in pFiles)
 			if (FileSystem.exists(pFile)) {
 				final c: String = File.getContent(pFile);
-				if (c.indexOf(line) == -1) {
-					File.saveContent(pFile, '$c\n$line\n');
-				}
+				if (c.indexOf(line) == -1) File.saveContent(pFile, '$c\n$line\n');
 			} else {
 				File.saveContent(pFile, '$line\n');
 			}
-		}
 	}
 
 }

@@ -47,11 +47,7 @@ typedef IMovieClip = {
 	// function addChild(child:IDisplayObject):Void;
 }
 
-typedef ITextField = {
-	> IDisplayObject,
-	var border: Bool;
-	var text: String;
-}
+typedef ITextField = { > IDisplayObject, var border: Bool; var text: String; }
 
 /**
  * DisplayFactory

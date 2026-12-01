@@ -38,11 +38,10 @@ import pony.ui.gui.SliderCore;
 		this.scrollPanelSize = scrollPanelSize;
 		this.totalA = totalA;
 		this.totalB = totalB;
-		if (vert) {
+		if (vert)
 			slider.changeY = posHandler;
-		} else {
+		else
 			slider.changeX = posHandler;
-		}
 		slider.changeValue << valueHandler;
 	}
 

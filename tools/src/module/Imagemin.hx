@@ -20,11 +20,24 @@ class Imagemin extends NModule<ImageminConfig> {
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ImageminReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Prepare, from: '', to: '', recursive: false, jpgq: 85, webpq: 50, webpfrompng: false, jpgfrompng: false, fast: false, checkHash: false, ignore: [], allowCfg: false, cordova: false },
-			configHandler
-		);
+		new ImageminReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Prepare,
+			from: '',
+			to: '',
+			recursive: false,
+			jpgq: 85,
+			webpq: 50,
+			webpfrompng: false,
+			jpgfrompng: false,
+			fast: false,
+			checkHash: false,
+			ignore: [],
+			allowCfg: false,
+			cordova: false
+		}, configHandler);
 	}
 
 	#if (haxe_ver < 4.2) override #end

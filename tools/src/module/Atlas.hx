@@ -35,15 +35,22 @@ private typedef AtlasConfig = {
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new AtlasReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, units: [], from: '.', filter: '.atlas', deleteSource: true, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new AtlasReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			units: [],
+			from: '.',
+			filter: '.atlas',
+			deleteSource: true,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: AtlasConfig): Void {
-		for (unit in cfg.units) {
+		for (unit in cfg.units)
 			if (unit.isFile) {
 				final file: File = unit;
 				convert(file, '$file.bin');
@@ -54,7 +61,6 @@ private typedef AtlasConfig = {
 					if (cfg.deleteSource) file.delete();
 				}
 			}
-		}
 	}
 
 	private function convert(from: File, to: File): Void {

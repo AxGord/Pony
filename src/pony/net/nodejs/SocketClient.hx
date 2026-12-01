@@ -44,8 +44,7 @@ using pony.js.node.NodeJSUtils;
 		nodejsInit(s);
 	}
 
-	@:allow(pony.net.nodejs.SocketServer)
-	private function nodejsInit(s: Socket): Void {
+	@:allow(pony.net.nodejs.SocketServer) private function nodejsInit(s: Socket): Void {
 		q = new Queue(_send);
 		socket = s;
 		host = s.remoteAddress;

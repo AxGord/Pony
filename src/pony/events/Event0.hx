@@ -26,16 +26,14 @@ import pony.Priority;
 
 	public inline function saveDispatch(): Void dispatchWithFlag(true);
 
-	@:op(A && B)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:op(A && B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function and(s: Event0): Event0 {
 		final e: Event0 = new Event0();
 		(e: Signal0) << self << s;
 		return e;
 	}
 
-	@:op(A & B)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:op(A & B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function andOnce(s: Event0): Event0 {
 		final e: Event0 = new Event0();
 		(e: Signal0) << self << s << (e: Signal0).clear;

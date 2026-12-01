@@ -11,8 +11,7 @@ import pony.events.Listener0;
  */
 @SuppressWarnings('checkstyle:MagicNumber')
 @:forward(empty, min, max, change, getPriority, exists, existsArray)
-@:access(pony.events.Listener0)
-@:nullSafety(Strict) abstract Signal0(Priority<Listener0>) from Event0 from Priority<Listener0> {
+@:access(pony.events.Listener0) @:nullSafety(Strict) abstract Signal0(Priority<Listener0>) from Event0 from Priority<Listener0> {
 
 	public inline function clear(): Signal0 {
 		for (e in this.data) unlistenSubChange(e);

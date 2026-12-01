@@ -15,8 +15,7 @@ import unityengine.Vector3;
 
 	public var panel: Bool = false;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var prevState: Bool = false;
+	@:meta(UnityEngine.HideInInspector) private var prevState: Bool = false;
 
 	private function Update(): Void {
 		final h = !panel

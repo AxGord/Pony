@@ -31,18 +31,15 @@ class FText extends Field {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 @:keep class CTextPut extends pony.text.tpl.TplPut<FText, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return args.exists('noesc') ? Reflect.field(b, name) : @await html(name);
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return @await tag(name, [], arg, new Map(), kid);
 	}
 
-	@:async
-	public function html(f: String): String {
+	@:async public function html(f: String): String {
 		return StringTools.replace(StringTools.htmlEscape('${Reflect.field(b, f)}'), '\r\n', '<br/>');
 	}
 

@@ -36,7 +36,7 @@ class NapeGroupView extends Sprite {
 		for (o in objects.copy()) o.destroy();
 	}
 
-	public function reg<S:BodyBase, T:BodyBaseView<S>>(obj: T): T {
+	public function reg<S: BodyBase, T: BodyBaseView<S>>(obj: T): T {
 		obj.debugLines = debugLines;
 		addChild(obj);
 		objects.push(cast obj);

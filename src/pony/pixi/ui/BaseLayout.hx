@@ -15,7 +15,7 @@ using pony.pixi.PixiExtends;
  * BaseLayout
  * @author AxGord <axgord@gmail.com>
  */
-class BaseLayout<T:BaseLayoutCore<Container>> extends Sprite implements IWH {
+class BaseLayout<T: BaseLayoutCore<Container>> extends Sprite implements IWH {
 
 	public var layout(default, null): T;
 

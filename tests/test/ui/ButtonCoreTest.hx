@@ -7,8 +7,7 @@ class ButtonCoreTest {
 
 	private var instance: ButtonCore;
 
-	@Before
-	public inline function setup(): Void {
+	@Before public inline function setup(): Void {
 		// todo: need toucheble test object
 		// instance = new ButtonCore();
 	}
@@ -44,4 +43,5 @@ class ButtonCoreTest {
 		areEqual(instance.visualState, Default);	
 	}
 	 */
+
 }

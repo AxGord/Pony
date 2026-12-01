@@ -241,7 +241,13 @@ using pony.text.TextTools;
 	public static inline function addToPosInfosFileName(v: String, p: Null<PosInfos>): Null<PosInfos> {
 		return p == null
 			? null
-			: { fileName: '$v ${p.fileName}', customParams: p.customParams, methodName: p.methodName, className: p.className, lineNumber: p.lineNumber };
+			: {
+				fileName: '$v ${p.fileName}',
+				customParams: p.customParams,
+				methodName: p.methodName,
+				className: p.className,
+				lineNumber: p.lineNumber
+			};
 	}
 
 	public static inline function formatPos(p: Null<PosInfos>): String return p != null ? '${p.fileName}:${p.lineNumber}:' : '';
@@ -312,13 +318,17 @@ using pony.text.TextTools;
 	}
 
 	private static inline function l_patchFileName(p: Null<PosInfos>): Null<PosInfos> {
-		return if (p == null)
-			null
-		else {
+		return if (p == null) {
+			null;
+		} else {
 			final r: SPair<String> = p.fileName.lastSplit(' ');
-			{ fileName: r.b != ''
-				? r.a + ' ' + l_replaceLibPath(r.b)
-				: l_replaceLibPath(r.a), customParams: p.customParams, methodName: p.methodName, className: p.className, lineNumber: p.lineNumber }
+			{
+				fileName: r.b != '' ? r.a + ' ' + l_replaceLibPath(r.b) : l_replaceLibPath(r.a),
+				customParams: p.customParams,
+				methodName: p.methodName,
+				className: p.className,
+				lineNumber: p.lineNumber
+			}
 		};
 	}
 

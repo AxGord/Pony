@@ -81,9 +81,7 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 	private inline function eq3<T>(a: T, b: T, c: T): Bool return a == b && b == c;
 
 	private function stopListenDownTouch(): Void {
-		if (downPointTouch != null) {
-			stopListenDown(downPointTouch);
-		}
+		if (downPointTouch != null) stopListenDown(downPointTouch);
 	}
 
 	private function addStartListeners(): Void {
@@ -186,7 +184,6 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 		var psh: IntPoint;
 		var sh: IntPoint;
 		if (shape.length > 1) {
-
 			if (shape.length > 2 && shape[0].x == targetPointData.col && shape[0].y == targetPointData.row) {
 				ePathDrawRemove.dispatch();
 				eStoreClear.dispatch();

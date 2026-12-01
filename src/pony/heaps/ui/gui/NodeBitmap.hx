@@ -15,17 +15,14 @@ import pony.geom.Point;
  * NodeBitmap
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-final class NodeBitmap extends Node {
+@:nullSafety(Strict) final class NodeBitmap extends Node {
 
 	public var bitmap(default, null): Bitmap;
 
 	public function new(tile: Tile, ?size: Point<Int>, ?border: Border<Int>, ?parent: Object) {
 		super(size != null ? size : new Point(tile.width, tile.height), border, parent);
 		bitmap = new Bitmap(tile, this);
-		if (size != null) {
-			bitmap.setPosition((size.x - tile.width) / 2, (size.y - tile.height) / 2);
-		}
+		if (size != null) bitmap.setPosition((size.x - tile.width) / 2, (size.y - tile.height) / 2);
 		if (border != null) {
 			bitmap.x += border.left;
 			bitmap.y += border.top;

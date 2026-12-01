@@ -15,11 +15,7 @@ import pony.net.http.modules.mvk.MVK;
 import pony.net.http.WebServer;
 import pony.Pair;
 
-typedef SiteConfig = {
-	> pony.db.mysql.Config,
-	httpport: Int,
-	?vk: Pair<Int, String>
-}
+typedef SiteConfig = { > pony.db.mysql.Config, httpport: Int, ?vk: Pair<Int, String> }
 
 class SimpleWeb {
 
@@ -37,9 +33,16 @@ class SimpleWeb {
 		if (json != null && json.exists) config = Json.parse(json.content);
 
 		var db: MySQL = null;
-		if (config == null && Config.mysql != null && !Lambda.empty(Config.mysql)) {
-			config = { host: Config.mysql['host'], port: Std.parseInt(Config.mysql['port']), user: Config.mysql['user'], password: Config.mysql['password'], database: Config.mysql['database'], httpport: Config.port, vk: getVKPair() };
-		}
+		if (config == null && Config.mysql != null && !Lambda.empty(Config.mysql))
+			config = {
+				host: Config.mysql['host'],
+				port: Std.parseInt(Config.mysql['port']),
+				user: Config.mysql['user'],
+				password: Config.mysql['password'],
+				database: Config.mysql['database'],
+				httpport: Config.port,
+				vk: getVKPair()
+			};
 
 		if (config != null) {
 			db = new MySQL(config);

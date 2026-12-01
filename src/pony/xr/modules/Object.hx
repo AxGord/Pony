@@ -14,7 +14,7 @@ class Object implements IXRModule {
 	public function new() {}
 
 	public function run(xr: XmlRequest, x: Fast, result: Dynamic -> Void): Void {
-		final a: Array<Access> = [for (e in x.elements) e];
+		final a: Array<Access> = [ for (e in x.elements) e ];
 		var counter: Int = 0;
 		final r: Dynamic = {};
 		for (i in 0...a.length) {
@@ -24,9 +24,7 @@ class Object implements IXRModule {
 			}
 			xr.rf(a[i], (v: Dynamic) -> {
 				r.setField(a[i].att.n, v);
-				if (++counter == a.length) {
-					result(r);
-				}
+				if (++counter == a.length) result(r);
 			});
 		}
 	}

@@ -10,13 +10,7 @@ import types.BASection;
 
 using StringTools;
 
-private typedef TPConfig = {
-	> BAConfig,
-	> TPUnit,
-	from: String,
-	to: String,
-	clean: Bool
-}
+private typedef TPConfig = { > BAConfig, > TPUnit, from: String, to: String, clean: Bool }
 
 private typedef TPUnit = {
 	format: String,
@@ -58,11 +52,32 @@ private typedef TPUnit = {
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new Path(
-			xml,
-			{ app: ac.app, debug: ac.debug, before: false, section: BASection.Prepare, format: 'json png', scale: 1, scaleMode: 'Smooth', quality: 1, from: '', to: '', rotation: true, input: [], output: null, allowCfg: false, forceSquared: false, extrude: 0, padding: 0, alpha: true, multipack: false, basicSortBy: null, size: null, pot: false, clean: false, cordova: false },
-			configHandler
-		);
+		new Path(xml, {
+			app: ac.app,
+			debug: ac.debug,
+			before: false,
+			section: BASection.Prepare,
+			format: 'json png',
+			scale: 1,
+			scaleMode: 'Smooth',
+			quality: 1,
+			from: '',
+			to: '',
+			rotation: true,
+			input: [],
+			output: null,
+			allowCfg: false,
+			forceSquared: false,
+			extrude: 0,
+			padding: 0,
+			alpha: true,
+			multipack: false,
+			basicSortBy: null,
+			size: null,
+			pot: false,
+			clean: false,
+			cordova: false
+		}, configHandler);
 	}
 
 	private function notChanged(key: String, dirs: Array<String>): Bool {
@@ -73,7 +88,7 @@ private typedef TPUnit = {
 
 	override private function runNode(cfg: TPConfig): Void {
 		final unit: TPUnit = cfg;
-		unit.input = [for (e in cfg.input) cfg.from + e];
+		unit.input = [ for (e in cfg.input) cfg.from + e ];
 		unit.output = cfg.to + cfg.output;
 		if (notChanged('${cfg.output}.${cfg.ext}', unit.input)) return;
 		if (cfg.clean) haveClean = true;
@@ -187,7 +202,6 @@ private typedef TPUnit = {
 				command.push('Basic');
 				command.push('--basic-sort-by');
 				command.push(unit.basicSortBy);
-
 			} else {
 				command.push('--algorithm');
 				command.push('MaxRects');
@@ -252,22 +266,16 @@ private typedef TPUnit = {
 	private function clean(): Void {
 		if (!haveClean) return;
 		final remList: Array<String> = toList.copy();
-		for (a in toList) {
-			for (b in toList) {
-				if (a.length > b.length && a.indexOf(b) == 0) remList.remove(a);
-			}
-		}
+		for (a in toList) for (b in toList) if (a.length > b.length && a.indexOf(b) == 0) remList.remove(a);
 
 		log('Clean pathes: ${remList.join(', ')}');
 		log('Ignores: ${ignoreList.join(', ')}');
 
 		for (p in remList) {
 			final d: Dir = p;
-			for (f in d.contentRecursiveFiles()) {
-				if (ignoreList.indexOf(f.first) == -1) {
-					log('Delete file: ' + f.first);
-					f.delete();
-				}
+			for (f in d.contentRecursiveFiles()) if (ignoreList.indexOf(f.first) == -1) {
+				log('Delete file: ' + f.first);
+				f.delete();
 			}
 		}
 	}
@@ -298,7 +306,7 @@ private class Path extends BAReader<TPConfig> {
 	}
 
 	override private function readXml(xml: Fast): Void {
-		final variants: Array<TPConfig> = [for (node in xml.nodes.variant) cast(selfCreate(node), Path).cfg];
+		final variants: Array<TPConfig> = [ for (node in xml.nodes.variant) cast(selfCreate(node), Path).cfg ];
 		if (variants.length > 0) {
 			for (v in variants) {
 				cfg = v;
@@ -370,9 +378,7 @@ private class Unit extends Path {
 		switch xml.name {
 			case 'path':
 				final from = normalize(xml.att.from);
-				for (node in xml.nodes.input) {
-					cfg.input.push(from + normalize(node.innerData));
-				}
+				for (node in xml.nodes.input) cfg.input.push(from + normalize(node.innerData));
 			case 'input':
 				cfg.input.push(normalize(xml.innerData));
 			case 'output':

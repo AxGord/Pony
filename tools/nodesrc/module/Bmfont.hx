@@ -41,9 +41,23 @@ import types.BmfontConfig;
 		log('Begin generation: $output');
 		NPM.msdf_bmfont_xml(
 			font.fullPath.first,
-			{ filename: ofn, charset: charset, smartSize: true, pot: false, square: true, fontSize: size, fieldType: type, outputType: format, distanceRange: distance, texturePadding: padding, textureSize: [2048, 2048] },
-			function(err: Any, textures: Array<{ filename: String, texture: Dynamic }>,
-				font: { filename: String, data: String, options: Dynamic }): Void {
+			{
+				filename: ofn,
+				charset: charset,
+				smartSize: true,
+				pot: false,
+				square: true,
+				fontSize: size,
+				fieldType: type,
+				outputType: format,
+				distanceRange: distance,
+				texturePadding: padding,
+				textureSize: [2048, 2048]
+			},
+			function(
+				err: Any, textures: Array<{ filename: String, texture: Dynamic }>,
+				font: { filename: String, data: String, options: Dynamic }
+			): Void {
 				log('End generation: $output');
 				if (err != null) {
 					error(err);
@@ -76,11 +90,11 @@ import types.BmfontConfig;
 	}
 
 	private static function printNodes(x: Fast, name: String): String {
-		return [for (n in x.nodes.resolve(name)) '$name ${printAttrs(n)}'].join('\n');
+		return [ for (n in x.nodes.resolve(name)) '$name ${printAttrs(n)}' ].join('\n');
 	}
 
 	private static function printAttrs(x: Fast): String {
-		return [for (a in x.x.attributes()) if (a != 'charset' && a != 'char') a + '=' + x.att.resolve(a)].join(' ');
+		return [ for (a in x.x.attributes()) if (a != 'charset' && a != 'char') a + '=' + x.att.resolve(a) ].join(' ');
 	}
 
 }

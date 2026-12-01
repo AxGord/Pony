@@ -5,12 +5,7 @@ package pony.geom;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-abstract Border<T:Float>({
-	top: T,
-	left: T,
-	right: T,
-	bottom: T
-}) {
+abstract Border<T: Float>({ top: T, left: T, right: T, bottom: T }) {
 
 	public var top(get, never): T;
 	public var left(get, never): T;
@@ -51,7 +46,7 @@ abstract Border<T:Float>({
 		return v == null || v == '' ? new Border<Float>(0) : fromArray(v.split(' ').map(Std.parseFloat));
 	}
 
-	@:from public static function fromArray<T:Float>(v: Array<T>): Border<T> {
+	@:from public static function fromArray<T: Float>(v: Array<T>): Border<T> {
 		return switch v.length {
 			case 0: cast new Border(0);
 			case 1: new Border(v[0]);
@@ -63,6 +58,6 @@ abstract Border<T:Float>({
 	}
 
 	@:from #if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function fromNumber<T:Float>(v: T): Border<T> return new Border(v);
+	private static inline function fromNumber<T: Float>(v: T): Border<T> return new Border(v);
 
 }

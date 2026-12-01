@@ -16,8 +16,7 @@ private typedef SliderType = {
  * Slider
  * @author AxGord <axgord@gmail.com>
  */
-@:generic
-class Slider<T:SliderType> extends Sprite {
+@:generic class Slider<T: SliderType> extends Sprite {
 
 	public var core(default, null): T;
 

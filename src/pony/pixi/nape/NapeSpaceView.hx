@@ -18,8 +18,7 @@ import pony.ui.touch.Touchable;
  * NapeSpaceView
  * @author AxGord <axgord@gmail.com>
  */
-@:forward()
-abstract NapeSpaceView(NapeSpaceViewBase) from NapeSpaceViewBase to NapeSpaceViewBase {
+@:forward() abstract NapeSpaceView(NapeSpaceViewBase) from NapeSpaceViewBase to NapeSpaceViewBase {
 
 	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
 		this = new NapeSpaceViewBase(w, h, gravity);
@@ -101,7 +100,7 @@ class NapeSpaceViewBase extends Sprite implements pony.magic.HasLink {
 		return g;
 	}
 
-	public function reg<S:BodyBase, T:BodyBaseView<S>>(obj: T): T {
+	public function reg<S: BodyBase, T: BodyBaseView<S>>(obj: T): T {
 		obj.debugLines = debugLines;
 		addChild(obj);
 		objects.push(cast obj);

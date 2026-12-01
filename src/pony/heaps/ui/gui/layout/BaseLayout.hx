@@ -16,8 +16,7 @@ import pony.ui.gui.BaseLayoutCore;
  * BaseLayout
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class BaseLayout<T:BaseLayoutCore<Object>> extends Object implements IWH implements HasLink implements HasSignal {
+@:nullSafety(Strict) class BaseLayout<T: BaseLayoutCore<Object>> extends Object implements IWH implements HasLink implements HasSignal {
 
 	@:bindable public var wh: Point<Float> = new Point<Float>(0, 0);
 	@:bindable public var flipx: Bool = false;

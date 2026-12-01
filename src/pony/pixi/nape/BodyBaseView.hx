@@ -17,7 +17,7 @@ import pony.pixi.App;
  * BodyBaseView
  * @author AxGord <axgord@gmail.com>
  */
-@:abstract class BodyBaseView<T:BodyBase> extends Sprite implements pony.magic.HasAbstract implements pony.magic.HasSignal {
+@:abstract class BodyBaseView<T: BodyBase> extends Sprite implements pony.magic.HasAbstract implements pony.magic.HasSignal {
 
 	public static var DEBUG_CACHE(default, null): Map<String, Pair<Point<Float>, RenderTexture>> = [];
 	public static var LIST(default, null): Map<Int, BodyBaseView<T>> = [];

@@ -32,21 +32,26 @@ class ConfigBuilder {
 			final xcfg: Fast = xml.node.config;
 			if (xcfg.has.dep) for (f in xcfg.att.dep.split(','))
 				Context.registerModuleDependency(Context.getLocalModule(), StringTools.trim(f));
-			final cfg: PConfig = { app: haxe.macro.Context.definedValue('app'), debug: #if debug true #else false #end, cordova: #if cordova true #else false #end, path: '' };
+			final cfg: PConfig = {
+				app: haxe.macro.Context.definedValue('app'),
+				debug: #if debug true #else false #end,
+				cordova: #if cordova true #else false #end,
+				path: ''
+			};
 			final addedConfig: Array<String> = []; // Filter added configs because app define not set for completion server
 			new ReadXmlConfig(xcfg, cfg, (cfg: PConfig) -> {
 				final type: ComplexType = switch cfg.type {
-					case CString: macro :String;
-					case CInt: macro :Int;
-					case CFloat: macro :Float;
-					case CBool: macro :Bool;
-					case CColor: macro :pony.color.Color;
-					case CPoint: macro :pony.geom.Point<Int>;
-					case CStringMap: macro :Map<String, String>;
-					case CIntMap: macro :Map<String, Int>;
-					case CFloatMap: macro :Map<String, Float>;
-					case CBoolMap: macro :Map<String, Bool>;
-					case CColorMap, CPointMap: macro :Map<String, pony.color.Color>;
+					case CString: macro : String;
+					case CInt: macro : Int;
+					case CFloat: macro : Float;
+					case CBool: macro : Bool;
+					case CColor: macro : pony.color.Color;
+					case CPoint: macro : pony.geom.Point<Int>;
+					case CStringMap: macro : Map<String, String>;
+					case CIntMap: macro : Map<String, Int>;
+					case CFloatMap: macro : Map<String, Float>;
+					case CBoolMap: macro : Map<String, Bool>;
+					case CColorMap, CPointMap: macro : Map<String, pony.color.Color>;
 					case _: throw 'Error';
 				}
 
@@ -63,16 +68,12 @@ class ConfigBuilder {
 
 				final map: Array<Expr> = switch cfg.type {
 					case CString, CInt, CFloat, CBool, CColor, CPoint: null;
-					case CStringMap: [for (k in cfg.map.keys()) macro $v{k} => $v{cfg.map[k]}];
-					case CIntMap: [for (k in cfg.map.keys()) macro $v{k} => $v{Std.parseInt(cfg.map[k])}];
-					case CFloatMap: [for (k in cfg.map.keys()) macro $v{k} => $v{Std.parseFloat(cfg.map[k])}];
-					case CBoolMap: [for (k in cfg.map.keys()) macro $v{k} => $v{TextTools.isTrue(cfg.map[k])}];
-					case CColorMap: [
-						for (k in cfg.map.keys()) macro $v{k} => $v{(pony.color.Color.fromString(cfg.value): Int)}
-					];
-					case CPointMap: [
-						for (k in cfg.map.keys()) macro $v{k} => $v{(pony.geom.Point.fromString(cfg.value))}
-					];
+					case CStringMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{cfg.map[k]} ];
+					case CIntMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{Std.parseInt(cfg.map[k])} ];
+					case CFloatMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{Std.parseFloat(cfg.map[k])} ];
+					case CBoolMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{TextTools.isTrue(cfg.map[k])} ];
+					case CColorMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{(pony.color.Color.fromString(cfg.value): Int)} ];
+					case CPointMap: [ for (k in cfg.map.keys()) macro $v{k} => $v{(pony.geom.Point.fromString(cfg.value))} ];
 					case t: throw 'Error $t';
 				}
 
@@ -223,7 +224,6 @@ private class ReadXmlConfig extends XmlConfigReader<PConfig> {
 			case CVars:
 				new ReadXmlConfig(xml, { app: cfg.app, debug: cfg.debug, cordova: cfg.cordova, path: cfg.path + xml.name + '_' }, onConfig);
 		}
-
 	}
 
 	private function isPoint(s: String): Bool {

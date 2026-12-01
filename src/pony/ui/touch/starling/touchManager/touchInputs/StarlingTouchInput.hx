@@ -34,13 +34,9 @@ class StarlingTouchInput {
 
 			if (touch == null) return;
 
-			if (touch.phase == TouchPhase.BEGAN) {
-				TouchManager.down(touch.globalX, touch.globalY, InputMode.touchMode(), touch.id);
-			}
+			if (touch.phase == TouchPhase.BEGAN) TouchManager.down(touch.globalX, touch.globalY, InputMode.touchMode(), touch.id);
 
-			if (touch.phase == TouchPhase.ENDED) {
-				TouchManager.up(touch.globalX, touch.globalY, InputMode.touchMode(), touch.id);
-			}
+			if (touch.phase == TouchPhase.ENDED) TouchManager.up(touch.globalX, touch.globalY, InputMode.touchMode(), touch.id);
 
 			if (touch.phase != TouchPhase.MOVED && (touch.phase != TouchPhase.HOVER || InputMode.touchMode())) continue;
 			TouchManager.move(touch.globalX, touch.globalY, InputMode.touchMode(), touch.id);

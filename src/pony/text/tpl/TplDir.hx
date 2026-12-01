@@ -14,22 +14,20 @@ class TplDir {
 	private final h: Map<String, Tpl> = [];
 
 	public function new(dir: Dir, ?c: Class<ITplPut>, o: Dynamic, ?s: TplStyle) {
-		for (f in dir.contentRecursiveFiles('.tpl')) {
-			for (e in f.fullDir) {
-				var brk: Bool = false;
-				for (d in dir) {
-					final l: Int = d.toString().length;
-					if (e.toString().substr(0, l) != d.toString()) continue;
-					var k: String = e.toString().substr(l + 1);
-					if (k.length > 0) k += '/';
-					final n: String = f.shortName;
-					if (n == '') break; // skip empty name
-					h[k + n] = new Tpl(c, o, f.content);
-					brk = true;
-					break;
-				}
-				if (brk) break;
+		for (f in dir.contentRecursiveFiles('.tpl')) for (e in f.fullDir) {
+			var brk: Bool = false;
+			for (d in dir) {
+				final l: Int = d.toString().length;
+				if (e.toString().substr(0, l) != d.toString()) continue;
+				var k: String = e.toString().substr(l + 1);
+				if (k.length > 0) k += '/';
+				final n: String = f.shortName;
+				if (n == '') break; // skip empty name
+				h[k + n] = new Tpl(c, o, f.content);
+				brk = true;
+				break;
 			}
+			if (brk) break;
 		}
 	}
 

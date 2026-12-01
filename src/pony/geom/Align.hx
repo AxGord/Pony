@@ -5,8 +5,7 @@ package pony.geom;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:nullSafety(Strict)
-abstract Align(AlignType) from AlignType to AlignType {
+@:nullSafety(Strict) abstract Align(AlignType) from AlignType to AlignType {
 
 	public var vertical(get, never): VAlign;
 	public var horizontal(get, never): HAlign;
@@ -51,16 +50,14 @@ abstract Align(AlignType) from AlignType to AlignType {
 		if (s == null) return null;
 		var hor: Null<HAlign> = null;
 		var vert: Null<VAlign> = null;
-		for (v in s.split(' ')) if (v != '') {
-			switch v.toLowerCase() {
-				case 'left': hor = HAlign.Left;
-				case 'center': hor = HAlign.Center;
-				case 'right': hor = HAlign.Right;
-				case 'top': vert = VAlign.Top;
-				case 'middle': vert = VAlign.Middle;
-				case 'bottom': vert = VAlign.Bottom;
-				case _: throw 'error';
-			}
+		for (v in s.split(' ')) if (v != '') switch v.toLowerCase() {
+			case 'left': hor = HAlign.Left;
+			case 'center': hor = HAlign.Center;
+			case 'right': hor = HAlign.Right;
+			case 'top': vert = VAlign.Top;
+			case 'middle': vert = VAlign.Middle;
+			case 'bottom': vert = VAlign.Bottom;
+			case _: throw 'error';
 		}
 		return new Pair(vert, hor);
 	}

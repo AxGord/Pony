@@ -158,7 +158,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		_sleep();
 	}
 
-	public function groupCollision<T:NapeGroup>(with: T): Signal1<Int> {
+	public function groupCollision<T: NapeGroup>(with: T): Signal1<Int> {
 		final e: Event1<Int> = createEvent1();
 		body.space.listeners.add(new InteractionListener(
 			CbEvent.BEGIN, with.sensor ? InteractionType.SENSOR : InteractionType.COLLISION, cbt, with.cbt,
@@ -167,7 +167,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		return e;
 	}
 
-	public function groupCollisionLost<T:NapeGroup>(with: T): Signal1<Int> {
+	public function groupCollisionLost<T: NapeGroup>(with: T): Signal1<Int> {
 		final e: Event1<Int> = createEvent1();
 		body.space.listeners.add(new InteractionListener(
 			CbEvent.END, with.sensor ? InteractionType.SENSOR : InteractionType.COLLISION, cbt, with.cbt,
@@ -176,7 +176,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		return e;
 	}
 
-	public function collision<T:BodyBase>(with: T): Signal0 {
+	public function collision<T: BodyBase>(with: T): Signal0 {
 		final e: Event0 = createEvent0();
 		body.space.listeners.add(new InteractionListener(
 			CbEvent.BEGIN, body.isBullet ? InteractionType.SENSOR : InteractionType.COLLISION, cbt, with.cbt, function(_) e.dispatch()
@@ -184,7 +184,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		return e;
 	}
 
-	public function collisionLost<T:BodyBase>(with: T): Signal0 {
+	public function collisionLost<T: BodyBase>(with: T): Signal0 {
 		final e: Event0 = new Event0();
 		addListener(new InteractionListener(
 			CbEvent.END, body.isBullet ? InteractionType.SENSOR : InteractionType.COLLISION, cbt, with.cbt, function(_) e.dispatch()
@@ -222,7 +222,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		}
 	}
 
-	private function addListener<T:Listener>(l: T): Void {
+	private function addListener<T: Listener>(l: T): Void {
 		addedListeners.push(l);
 		body.space.listeners.add(l);
 	}

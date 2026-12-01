@@ -4,30 +4,19 @@ import pony.ds.UHPair;
 
 using StringTools;
 
-typedef PointImpl<T> = {
-	x: T,
-	y: T
-}
+typedef PointImpl<T> = { x: T, y: T }
 
-typedef ObjWithPoint = {
-	var x(default, never): Float;
-	var y(default, never): Float;
-}
+typedef ObjWithPoint = { var x(default, never): Float; var y(default, never): Float; }
 
-typedef ObjWithPointForSet = {
-	var x: Float;
-	var y: Float;
-}
+typedef ObjWithPointForSet = { var x: Float; var y: Float; }
 
-typedef ObjWithSetPosition = {
-	function setPosition(x: Float, y: Float): Void;
-}
+typedef ObjWithSetPosition = { function setPosition(x: Float, y: Float): Void; }
 
 /**
  * Point / IntPoint
  * @author AxGord <axgord@gmail.com>
  */
-abstract Point<T:Float>(PointImpl<T>) from PointImpl<T> to PointImpl<T> {
+abstract Point<T: Float>(PointImpl<T>) from PointImpl<T> to PointImpl<T> {
 
 	public var x(get, set): T;
 	public var y(get, set): T;
@@ -86,39 +75,39 @@ abstract Point<T:Float>(PointImpl<T>) from PointImpl<T> to PointImpl<T> {
 
 	@:from public static inline function fromUHPair(p: UHPair): Point<UInt> return new Point<UInt>(p.a, p.b);
 
-	@:op(A / B) public static inline function div2<T:Float>(lhs: Point<T>, rhs: Point<T>): Point<Float>
+	@:op(A / B) public static inline function div2<T: Float>(lhs: Point<T>, rhs: Point<T>): Point<Float>
 		return { x: lhs.x / rhs.x, y: lhs.y / rhs.y };
 
-	@:op(A / B) public static inline function div1<T:Float>(lhs: Point<T>, rhs: T): Point<Float> return { x: lhs.x / rhs, y: lhs.y / rhs };
+	@:op(A / B) public static inline function div1<T: Float>(lhs: Point<T>, rhs: T): Point<Float> return { x: lhs.x / rhs, y: lhs.y / rhs };
 
-	@:op(A / B) public static inline function div2i<T:Int>(lhs: Point<T>, rhs: Point<T>): Point<Float>
+	@:op(A / B) public static inline function div2i<T: Int>(lhs: Point<T>, rhs: Point<T>): Point<Float>
 		return { x: lhs.x / rhs.x, y: lhs.y / rhs.y };
 
-	@:op(A / B) public static inline function div1i<T:Int>(lhs: Point<T>, rhs: T): Point<Float> return { x: lhs.x / rhs, y: lhs.y / rhs };
+	@:op(A / B) public static inline function div1i<T: Int>(lhs: Point<T>, rhs: T): Point<Float> return { x: lhs.x / rhs, y: lhs.y / rhs };
 
-	@:op(A / B) public static inline function div2if<T:Int>(lhs: Point<T>, rhs: Point<Float>): Point<Float>
+	@:op(A / B) public static inline function div2if<T: Int>(lhs: Point<T>, rhs: Point<Float>): Point<Float>
 		return { x: lhs.x / rhs.x, y: lhs.y / rhs.y };
 
-	@:op(A / B) public static inline function div2fi<T:Float>(lhs: Point<T>, rhs: Point<Int>): Point<Float>
+	@:op(A / B) public static inline function div2fi<T: Float>(lhs: Point<T>, rhs: Point<Int>): Point<Float>
 		return { x: lhs.x / rhs.x, y: lhs.y / rhs.y };
 
-	@:op(A / B) public static inline function div1if<T:Int>(lhs: Point<T>, rhs: Float): Point<Float>
+	@:op(A / B) public static inline function div1if<T: Int>(lhs: Point<T>, rhs: Float): Point<Float>
 		return { x: lhs.x / rhs, y: lhs.y / rhs };
 
-	@:op(A * B) public static inline function mul2<T:Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
+	@:op(A * B) public static inline function mul2<T: Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
 		return { x: lhs.x * rhs.x, y: lhs.y * rhs.y };
 
-	@:op(A * B) public static inline function mul1<T:Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x * rhs, y: lhs.y * rhs };
+	@:op(A * B) public static inline function mul1<T: Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x * rhs, y: lhs.y * rhs };
 
-	@:op(A + B) public static inline function add2<T:Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
+	@:op(A + B) public static inline function add2<T: Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
 		return { x: lhs.x + rhs.x, y: lhs.y + rhs.y };
 
-	@:op(A + B) public static inline function add1<T:Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x + rhs, y: lhs.y + rhs };
+	@:op(A + B) public static inline function add1<T: Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x + rhs, y: lhs.y + rhs };
 
-	@:op(A - B) public static inline function sub2<T:Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
+	@:op(A - B) public static inline function sub2<T: Float>(lhs: Point<T>, rhs: Point<T>): Point<T>
 		return { x: lhs.x - rhs.x, y: lhs.y - rhs.y };
 
-	@:op(A - B) public static inline function sub1<T:Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x - rhs, y: lhs.y - rhs };
+	@:op(A - B) public static inline function sub1<T: Float>(lhs: Point<T>, rhs: T): Point<T> return { x: lhs.x - rhs, y: lhs.y - rhs };
 
 	public static inline function random(): Point<Float> return new Point<Float>(Math.random(), Math.random());
 
@@ -148,8 +137,7 @@ abstract Point<T:Float>(PointImpl<T>) from PointImpl<T> to PointImpl<T> {
 
 }
 
-@:transitive
-abstract IntPoint(PointImpl<Int>) to PointImpl<Int> from PointImpl<Int> {
+@:transitive abstract IntPoint(PointImpl<Int>) to PointImpl<Int> from PointImpl<Int> {
 
 	public static var OneUp: IntPoint = new IntPoint(0, -1);
 	public static var OneDown: IntPoint = new IntPoint(0, 1);

@@ -37,11 +37,7 @@ class Test extends CfgModule<TestConfig> {
 
 }
 
-private typedef TestConfig = {
-	> types.BAConfig,
-	path: String,
-	test: Array<String>
-}
+private typedef TestConfig = { > types.BAConfig, path: String, test: Array<String> }
 
 private class TestReader extends BAReader<TestConfig> {
 

@@ -21,11 +21,10 @@ class PopupManager<Popup> {
 	public inline function clearList(): Void list = [];
 
 	public function showPopup(type: Popup): Void {
-		if (current == null && !wantFromList) {
+		if (current == null && !wantFromList)
 			_showPopup(type);
-		} else {
+		else
 			list.push(type);
-		}
 	}
 
 	public function hardPopup(type: Popup): Void {

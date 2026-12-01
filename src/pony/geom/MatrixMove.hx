@@ -8,10 +8,7 @@ import pony.ui.keyboard.Keyboard;
 
 typedef Matrix = Array<Array<Null<Int>>>;
 
-typedef MatrixIndex = {
-	r: Int,
-	c: Int
-}
+typedef MatrixIndex = { r: Int, c: Int }
 
 /**
  * CameraMove
@@ -66,8 +63,9 @@ class MatrixMove {
 	}
 
 	private function getIndex(): MatrixIndex {
-		for (r in 0...moveMatrix.length) for (c in 0...moveMatrix[r].length) if (Reflect.field(wards, 'currentPos') + 1 == moveMatrix[r][c])
-			return { r: r, c: c };
+		for (r in 0...moveMatrix.length)
+			for (c in 0...moveMatrix[r].length)
+				if (Reflect.field(wards, 'currentPos') + 1 == moveMatrix[r][c]) return { r: r, c: c };
 		return null;
 	}
 

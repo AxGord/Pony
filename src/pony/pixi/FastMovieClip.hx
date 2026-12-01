@@ -37,7 +37,7 @@ class FastMovieClip extends AnimTextureCore {
 			0, (smooth: Int) + additionalSrc + (additionalSrc == 1 && smooth == AnimSmoothMode.Simple && data.length % 2 == 1 ? 1 : 0)
 		);
 		this.crop = crop;
-		this.data = [for (t in texture) new Pair(t.trim, t.frame)];
+		this.data = [ for (t in texture) new Pair(t.trim, t.frame) ];
 		for (t in data) {
 			this.data.push(new Pair(t.trim, t.frame));
 			t.destroy();
@@ -54,38 +54,35 @@ class FastMovieClip extends AnimTextureCore {
 		return if (pool.length > 0) {
 			pool.pop();
 		} else {
-			if (additionalSrc == 0)
-				switch smooth {
-					case AnimSmoothMode.None:
-						new Sprite(texture[0]);
-					case AnimSmoothMode.Simple:
-						final r: FastMoviePlaySpriteSimple = new FastMoviePlaySpriteSimple(texture, totalFrames);
-						timer.progress << r.progress;
-						onFrame.add(r.frame, -1);
-						r;
-					case AnimSmoothMode.Super:
-						final r: FastMoviePlaySpriteSuper = new FastMoviePlaySpriteSuper(texture, totalFrames);
-						timer.progress << r.progress;
-						onFrame.add(r.frame, -1);
-						r;
-				}
-			else
-				switch smooth {
-					case AnimSmoothMode.None:
-						final r: FastMoviePlaySpriteNone = new FastMoviePlaySpriteNone(texture, totalFrames);
-						onFrame.add(r.frame, -1);
-						r;
-					case AnimSmoothMode.Simple:
-						final r: FastMoviePlaySpriteOddSimple = new FastMoviePlaySpriteOddSimple(texture, totalFrames);
-						timer.progress << r.progress;
-						onFrame.add(r.frame, -1);
-						r;
-					case AnimSmoothMode.Super:
-						final r: FastMoviePlaySpriteOddSuper = new FastMoviePlaySpriteOddSuper(texture, totalFrames);
-						timer.progress << r.progress;
-						onFrame.add(r.frame, -1);
-						r;
-				}
+			if (additionalSrc == 0) switch smooth {
+				case AnimSmoothMode.None:
+					new Sprite(texture[0]);
+				case AnimSmoothMode.Simple:
+					final r: FastMoviePlaySpriteSimple = new FastMoviePlaySpriteSimple(texture, totalFrames);
+					timer.progress << r.progress;
+					onFrame.add(r.frame, -1);
+					r;
+				case AnimSmoothMode.Super:
+					final r: FastMoviePlaySpriteSuper = new FastMoviePlaySpriteSuper(texture, totalFrames);
+					timer.progress << r.progress;
+					onFrame.add(r.frame, -1);
+					r;
+			} else switch smooth {
+				case AnimSmoothMode.None:
+					final r: FastMoviePlaySpriteNone = new FastMoviePlaySpriteNone(texture, totalFrames);
+					onFrame.add(r.frame, -1);
+					r;
+				case AnimSmoothMode.Simple:
+					final r: FastMoviePlaySpriteOddSimple = new FastMoviePlaySpriteOddSimple(texture, totalFrames);
+					timer.progress << r.progress;
+					onFrame.add(r.frame, -1);
+					r;
+				case AnimSmoothMode.Super:
+					final r: FastMoviePlaySpriteOddSuper = new FastMoviePlaySpriteOddSuper(texture, totalFrames);
+					timer.progress << r.progress;
+					onFrame.add(r.frame, -1);
+					r;
+			}
 		}
 	}
 
@@ -109,11 +106,10 @@ class FastMovieClip extends AnimTextureCore {
 		t.trim = data[n].a;
 		final r = data[n].b;
 		t.frame = r;
-		if (crop > 0) {
+		if (crop > 0)
 			t.trim = t.trim == null
 				? new Rectangle(-crop, -crop, r.width + crop * 2, r.height + crop * 2)
 				: new Rectangle(t.trim.x - crop, t.trim.y - crop, t.trim.width + crop * 2, t.trim.height + crop * 2);
-		}
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -137,7 +133,7 @@ class FastMovieClip extends AnimTextureCore {
 	private static inline function converOr(data: Or<Array<Texture>, Array<String>>): Array<Texture> {
 		return switch data {
 			case OrState.A(t): t;
-			case OrState.B(s): [for (e in s) Texture.fromFrame(e)];
+			case OrState.B(s): [ for (e in s) Texture.fromFrame(e) ];
 		};
 	}
 
@@ -159,7 +155,7 @@ class FastMoviePlaySprite extends Sprite implements HasAbstract {
 
 	public function new(texture: Array<Texture>, count: Int) {
 		this.count = count;
-		sprites = [for (t in texture) new Sprite(t)];
+		sprites = [ for (t in texture) new Sprite(t) ];
 		super();
 		frame(0);
 	}

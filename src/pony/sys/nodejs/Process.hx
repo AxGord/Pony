@@ -25,9 +25,7 @@ class Process extends pony.Logable implements pony.sys.IProcess implements pony.
 	}
 
 	public function run(): Bool {
-		if (runned) {
-			return false;
-		}
+		if (runned) return false;
 		runned = true;
 		runProccess();
 		return true;
@@ -97,4 +95,5 @@ class Process extends pony.Logable implements pony.sys.IProcess implements pony.
 		}
 	}
 	 */
+
 }

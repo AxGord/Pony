@@ -39,7 +39,6 @@ class DeclaratorBuilder {
 								else
 									macro this.$n = $i{n} != null ? $i{n} : $i{n} = $e);
 						}
-
 					} else if (e != null) {
 						final t: Array<haxe.macro.Expr> = Lambda.indexOf(f.access, AStatic) == -1 ? toNew : toInit;
 						t.push(macro $i{f.name} = $e);
@@ -88,9 +87,7 @@ class DeclaratorBuilder {
 
 		if (fNew == null) {
 			final s = Context.getLocalClass().get().superClass;
-			if (s != null && haveArgs(s.t.get().constructor.get().type)) {
-				toNew.push(macro super());
-			}
+			if (s != null && haveArgs(s.t.get().constructor.get().type)) toNew.push(macro super());
 
 			fNew = Tools.createNew();
 			fields.push(fNew);

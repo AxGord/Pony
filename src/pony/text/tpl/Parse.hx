@@ -44,7 +44,7 @@ class Parse extends ParseBoy<TplContent> {
 	private inline function tag(): Bool {
 		var result: Bool = false;
 		skipSpace();
-		switch (gt([s.end, s.endClose, s.args.begin, s.args.set])) {
+		switch gt([s.end, s.endClose, s.args.begin, s.args.set]) {
 			case 0:
 				final name: String = str();
 				final d: TplData = tagContent(name);
@@ -60,9 +60,9 @@ class Parse extends ParseBoy<TplContent> {
 				data.push(Tag({ name: parseName(name), arg: null, args: a.args, content: d }));
 			case 3:
 				final name: String = str();
-				switch (gt([s.end, s.endClose, s.args.valueq], true)) {
+				switch gt([s.end, s.endClose, s.args.valueq], true) {
 					case -2:
-						switch (gt([s.end, s.endClose, s.args.begin])) {
+						switch gt([s.end, s.endClose, s.args.begin]) {
 							case 0:
 								final arg: TplData = parse(str(), s);
 								final d: TplData = tagContent(name);
@@ -93,7 +93,7 @@ class Parse extends ParseBoy<TplContent> {
 					case 2:
 						if (gt([s.args.valueq]) == -1) throw '["] - not closed';
 						final arg: TplData = parse(str(), s);
-						switch (gt([s.end, s.endClose, s.args.begin])) {
+						switch gt([s.end, s.endClose, s.args.begin]) {
 							case 0:
 								final d: TplData = tagContent(name);
 								data.push(Tag({ name: parseName(name), arg: arg, args: new Map<String, TplData>(), content: d }));
@@ -117,7 +117,6 @@ class Parse extends ParseBoy<TplContent> {
 	}
 
 	private function searchOpen(closed: Bool = false): Void {
-
 		// BEGIN CHECK VARS
 		gt([s.shortBegin]);
 		final p_sh: Int = pos;
@@ -133,27 +132,23 @@ class Parse extends ParseBoy<TplContent> {
 				case 0:
 					var r: Bool = false;
 					final name: String = str().trim();
-					for (i in 0...name.length) {
-						if (VAR_SYMBOLS.indexOf(name.charAt(i)) == -1) {
-							beforeGoto = bef;
-							pos = p_sh + s.args.set.length;
-							pushText();
-							r = true;
-							break;
-						}
+					for (i in 0...name.length) if (VAR_SYMBOLS.indexOf(name.charAt(i)) == -1) {
+						beforeGoto = bef;
+						pos = p_sh + s.args.set.length;
+						pushText();
+						r = true;
+						break;
 					}
 					pos = !r ? bef : p_sh;
 				case 1:
 					var r: Bool = false;
 					final name: String = str().trim();
-					for (i in 0...name.length) {
-						if (VAR_SYMBOLS.indexOf(name.charAt(i)) == -1) {
-							beforeGoto = bef;
-							pos = p_sh + s.shortEnd.length;
-							pushText();
-							r = true;
-							break;
-						}
+					for (i in 0...name.length) if (VAR_SYMBOLS.indexOf(name.charAt(i)) == -1) {
+						beforeGoto = bef;
+						pos = p_sh + s.shortEnd.length;
+						pushText();
+						r = true;
+						break;
 					}
 					pos = !r ? bef : p_sh;
 				case _:
@@ -179,19 +174,19 @@ class Parse extends ParseBoy<TplContent> {
 			gt([s.closeEnd]);
 			throw 'Closed not opened tag [${t.substr(c, pos - c)}]';
 		}
-		switch (gt([s.begin, s.shortBegin])) {
+		switch gt([s.begin, s.shortBegin]) {
 			case 0:
 				pushText();
 				tag();
 				searchOpen(closed);
 			case 1:
 				pushText();
-				switch (gt([s.shortEnd, s.args.set])) {
+				switch gt([s.shortEnd, s.args.set]) {
 					case 0:
 						data.push(ShortTag({ name: parseName(str()), arg: null }));
 					case 1:
 						final name: String = str();
-						switch (gt([s.shortEnd, s.args.valueq])) {
+						switch gt([s.shortEnd, s.args.valueq]) {
 							case 0:
 								if (s.args.qalltime) throw '["] - not found';
 								data.push(ShortTag({ name: parseName(name), arg: parse(str(), s) }));
@@ -209,7 +204,6 @@ class Parse extends ParseBoy<TplContent> {
 				searchOpen(closed);
 			case _:
 		}
-
 	}
 
 	private function pushText(): Void {
@@ -241,64 +235,62 @@ class Parse extends ParseBoy<TplContent> {
 
 	private function args(): { args: Map<String, TplData>, closedTag: Bool } {
 		final args: Map<String, TplData> = [];
-		while (true) {
-			switch (gt([s.args.end, s.end, s.endClose], true)) {
-				case -2:
-					switch (gt([s.args.set, s.args.delemiter, s.args.end, s.end, s.endClose])) {
-						case 0:
-							final n: String = str();
-							switch (gt([s.args.valueq], true)) {
-								case -2:
-									switch (gt([s.args.delemiter, s.end, s.args.end, s.endClose])) {
-										case 0:
-											args[n] = parse(str(), s);
-										case 1:
-											args[n] = parse(str(), s);
-											if (s.args.end != '') throw 'Oops';
-											break;
-										case 2:
-											args[n] = parse(str(), s);
-											if (gt([s.args.valueq]) == -1)
-												throw 'Oops';
-										case 3:
-											args[n] = parse(str(), s);
-											return { args: args, closedTag: true };
-										case _:
+		while (true) switch gt([s.args.end, s.end, s.endClose], true) {
+			case -2:
+				switch gt([s.args.set, s.args.delemiter, s.args.end, s.end, s.endClose]) {
+					case 0:
+						final n: String = str();
+						switch gt([s.args.valueq], true) {
+							case -2:
+								switch gt([s.args.delemiter, s.end, s.args.end, s.endClose]) {
+									case 0:
+										args[n] = parse(str(), s);
+									case 1:
+										args[n] = parse(str(), s);
+										if (s.args.end != '') throw 'Oops';
+										break;
+									case 2:
+										args[n] = parse(str(), s);
+										if (gt([s.args.valueq]) == -1)
 											throw 'Oops';
-									}
-								case 0:
-									if (gt([s.args.valueq]) == -1) throw 'Oops';
-									args[n] = parse(str(), s);
+									case 3:
+										args[n] = parse(str(), s);
+										return { args: args, closedTag: true };
+									case _:
+										throw 'Oops';
+								}
+							case 0:
+								if (gt([s.args.valueq]) == -1) throw 'Oops';
+								args[n] = parse(str(), s);
 
-								case _:
-									throw 'Oops';
-							}
-						case 1:
-							args[str()] = null;
-						case 2:
-							args[str()] = null;
-							if (gt([s.end]) == -1)
+							case _:
 								throw 'Oops';
-						case 3:
-							args[str()] = null;
-							if (s.args.end != '') throw 'Oops';
-							break;
-						case 4:
-							args[str()] = null;
-							if (s.args.end != '') throw 'Oops';
-							return { args: args, closedTag: true };
-						case _:
+						}
+					case 1:
+						args[str()] = null;
+					case 2:
+						args[str()] = null;
+						if (gt([s.end]) == -1)
 							throw 'Oops';
-					}
-				case 0:
-					if (gt([s.end]) == -1) throw 'Oops';
-					break;
-				case 1:
-					if (s.args.end != '') throw 'Oops';
-					break;
-				case 2:
-					return { args: args, closedTag: true };
-			}
+					case 3:
+						args[str()] = null;
+						if (s.args.end != '') throw 'Oops';
+						break;
+					case 4:
+						args[str()] = null;
+						if (s.args.end != '') throw 'Oops';
+						return { args: args, closedTag: true };
+					case _:
+						throw 'Oops';
+				}
+			case 0:
+				if (gt([s.end]) == -1) throw 'Oops';
+				break;
+			case 1:
+				if (s.args.end != '') throw 'Oops';
+				break;
+			case 2:
+				return { args: args, closedTag: true };
 		}
 		return { args: args, closedTag: false };
 	}
@@ -319,8 +311,9 @@ class Parse extends ParseBoy<TplContent> {
 		if (gt([s.closeEnd]) == -1) throw 'Tag $name is not closed';
 		if (s.space) {
 			if (str().trim() != name) throw 'Close tag ${str().trim()}, but close tag has be $name';
-		} else if (str() != name)
+		} else if (str() != name) {
 			throw 'Close tag ${str()}, but close tag has be $name';
+		}
 	}
 
 	private function openPos(): Int {

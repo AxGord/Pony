@@ -53,7 +53,7 @@ using pony.text.TextTools;
 	public function dirChanged(key: String, dirs: Array<String>, ?filter: String): Bool {
 		initHash();
 		key = pathKey(key);
-		final dirs: Array<Dir> = [for (dir in dirs) dir];
+		final dirs: Array<Dir> = [ for (dir in dirs) dir ];
 		dirs.sort(cast Dir.compareNames);
 		return compareStates(key, Sha1.make(DirState.fromDirs(dirs, filter)));
 	}
@@ -85,11 +85,20 @@ using pony.text.TextTools;
 	private function start(): Void error('Deprecated');
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new HashReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, file: DEFAULT_FILE_NAME, binary: true, allowCfg: true, root: '', source: '', build: null, input: [], cordova: false },
-			configHandler
-		);
+		new HashReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			file: DEFAULT_FILE_NAME,
+			binary: true,
+			allowCfg: true,
+			root: '',
+			source: '',
+			build: null,
+			input: [],
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function configHandler(cfg: HashConfig): Void {
@@ -202,7 +211,7 @@ using pony.text.TextTools;
 	}
 
 	private function getLost(): Array<String> {
-		return [for (key in units.keys()) if (!newUnits.exists(key)) root + key];
+		return [ for (key in units.keys()) if (!newUnits.exists(key)) root + key ];
 	}
 
 	private function buildUnitsList(a: Iterator<String>): Array<String> {
@@ -224,8 +233,9 @@ using pony.text.TextTools;
 
 	private function new(dirs: Array<Dir>, filter: Null<String>) {
 		units = [];
-		for (dir in dirs) for (file in dir.contentRecursiveFiles(filter, true)) if (file.name != '.DS_Store')
-			units[file.first] = Utils.gitHash(file.first);
+		for (dir in dirs)
+			for (file in dir.contentRecursiveFiles(filter, true))
+				if (file.name != '.DS_Store') units[file.first] = Utils.gitHash(file.first);
 	}
 
 	private inline function toBytes(): Bytes return new Serializer().serialize(this);

@@ -18,39 +18,45 @@ class HasLinkBuilder {
 
 	macro public static function build(): Array<Field> {
 		final fields: Array<Field> = Context.getBuildFields();
-		for (field in fields) {
-			switch field.kind {
-				case FProp(get, set, type, expr) if (get == 'link' || set == 'link'):
-					if (get == 'link') {
-						get = 'get';
+		for (field in fields) switch field.kind {
+			case FProp(get, set, type, expr) if (get == 'link' || set == 'link'):
+				if (get == 'link') {
+					get = 'get';
 
-						final access: Array<Access> = [AInline, APrivate];
-						if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
-						fields.push({ name: 'get_${field.name}', access: access, kind: FFun(
-							{ args: [], ret: type, expr: macro return ${expr} }
-						), pos: field.pos, #if (js||flash)
+					final access: Array<Access> = [AInline, APrivate];
+					if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
+					fields.push({
+						name: 'get_${field.name}',
+						access: access,
+						kind: FFun({ args: [], ret: type, expr: macro return ${expr} }),
+						pos: field.pos,
+						#if (js || flash)
 						// for interfaces work only js or flash
 						meta: [{ name: ':extern', pos: field.pos }]
-						#end });
-					}
+						#end
+					});
+				}
 
-					if (set == 'link') {
-						set = 'set';
+				if (set == 'link') {
+					set = 'set';
 
-						final access: Array<Access> = [AInline, APrivate];
-						if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
-						fields.push({ name: 'set_${field.name}', access: access, kind: FFun(
-							{ args: [{ name: 'v', type: type }], ret: type, expr: macro return ${expr} = v }
-						), pos: field.pos, #if (js||flash)
+					final access: Array<Access> = [AInline, APrivate];
+					if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
+					fields.push({
+						name: 'set_${field.name}',
+						access: access,
+						kind: FFun({ args: [{ name: 'v', type: type }], ret: type, expr: macro return ${expr} = v }),
+						pos: field.pos,
+						#if (js || flash)
 						// for interfaces work only js or flash
 						meta: [{ name: ':extern', pos: field.pos }]
-						#end });
-					}
+						#end
+					});
+				}
 
-					field.kind = FProp(get, set, type);
+				field.kind = FProp(get, set, type);
 
-				case _:
-			}
+			case _:
 		}
 		return fields;
 	}

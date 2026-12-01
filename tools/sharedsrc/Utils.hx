@@ -38,9 +38,7 @@ class Utils {
 	private static inline function get_isLinux(): Bool return Sys.systemName() == 'Linux';
 
 	public static function get_ponyVersion(): String {
-		if (_ponyVersion != null) {
-			return _ponyVersion;
-		}
+		if (_ponyVersion != null) return _ponyVersion;
 		final file: String = '${libPath}haxelib.json';
 		final data: Dynamic = Json.parse(File.getContent(file));
 		return _ponyVersion = data.version;
@@ -109,14 +107,12 @@ class Utils {
 		cwd.sw();
 		final p: Process = new Process('git', ['hash-object', file]);
 		var s: String = '';
-		while (true) {
-			try {
-				final ch: String = p.stdout.readString(1);
-				if (ch == null || ch == '\n') break;
-				s += ch;
-			} catch (err) {
-				break;
-			}
+		while (true) try {
+			final ch: String = p.stdout.readString(1);
+			if (ch == null || ch == '\n') break;
+			s += ch;
+		} catch (err) {
+			break;
 		}
 		p.close();
 		cwd.sw();
@@ -124,12 +120,10 @@ class Utils {
 	}
 
 	public static function getXml(): Fast {
-		if (FileSystem.exists(MAIN_FILE)) {
-			try {
-				return XmlTools.fast(File.getContent(MAIN_FILE)).node.project;
-			} catch (e: XmlParserException) {
-				xmlError(MAIN_FILE, e);
-			}
+		if (FileSystem.exists(MAIN_FILE)) try {
+			return XmlTools.fast(File.getContent(MAIN_FILE)).node.project;
+		} catch (e: XmlParserException) {
+			xmlError(MAIN_FILE, e);
 		}
 		return null;
 	}
@@ -192,10 +186,11 @@ class Utils {
 
 	public static function createEmptyMainFile(file: String, ?main: Array<String>): Void {
 		final content: Array<String> = ['private static function main():Void {'];
-		if (main != null)
+		if (main != null) {
 			for (e in main) content.push('\t$e');
-		else
+		} else {
 			content.push('\t');
+		}
 		content.push('}\n');
 		createHaxeFile(file, content);
 	}
@@ -236,7 +231,7 @@ class Utils {
 
 	public static function saveHashes(file: String, map: Map<String, Array<String>>): Void {
 		hashesCache[file] = map;
-		File.saveContent(file, [for (k in map.keys()) k + ':' + map[k].join(',')].join('\n'));
+		File.saveContent(file, [ for (k in map.keys()) k + ':' + map[k].join(',') ].join('\n'));
 	}
 
 	public static function getBuildString(onlyNumbers: Bool = false, nosec: Bool = false): String {

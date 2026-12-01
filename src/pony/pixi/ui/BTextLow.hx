@@ -23,13 +23,11 @@ class BTextLow extends BitmapText implements IWH {
 		this.nocache = nocache;
 		if (text == null) text = ' ';
 		if (ansi != null) text = TextTools.convertToANSI(text, ansi);
-		try {
-			super(text, style);
-		} catch (_: Any) {
+		try
+			super(text, style)
+		catch (_: Any)
 			throw 'Font error: ${style.font}';
-		}
 		if (!this.nocache) cacheAsBitmap = true;
-
 	}
 
 	private function get_size(): Point<Float> return new Point(textWidth, textHeight);

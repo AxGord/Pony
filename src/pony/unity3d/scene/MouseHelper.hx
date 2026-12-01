@@ -27,24 +27,18 @@ using hugs.HUGSWrapper;
 
 	private static var inited: Bool = false;
 
-	@:meta(UnityEngine.HideInInspector)
-	@:isVar public var overed(get, never): Bool;
+	@:meta(UnityEngine.HideInInspector) @:isVar public var overed(get, never): Bool;
 
-	@:meta(UnityEngine.HideInInspector)
-	public var sub: Bool = false;
-	@:meta(UnityEngine.HideInInspector)
-	public var over: Signal0<MouseHelper>;
+	@:meta(UnityEngine.HideInInspector) public var sub: Bool = false;
+	@:meta(UnityEngine.HideInInspector) public var over: Signal0<MouseHelper>;
 	public var out: Signal0<MouseHelper>;
 	public var down: Signal0<MouseHelper>;
 	public var middleDown: Signal0<MouseHelper>;
 	public var middleUp: Signal0<MouseHelper>;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var _overed: Int = 0;
-	@:meta(UnityEngine.HideInInspector)
-	private var ovrs: Int = 0;
-	@:meta(UnityEngine.HideInInspector)
-	private var ovr: MouseHelper;
+	@:meta(UnityEngine.HideInInspector) private var _overed: Int = 0;
+	@:meta(UnityEngine.HideInInspector) private var ovrs: Int = 0;
+	@:meta(UnityEngine.HideInInspector) private var ovr: MouseHelper;
 
 	private function new() {
 		super();
@@ -82,7 +76,6 @@ using hugs.HUGSWrapper;
 			ovr.middleDown.add(middleDown.dispatchEvent);
 			ovr.middleUp.add(middleUp.dispatchEvent);
 		}
-
 	}
 
 	private function resetOvrs(): Void {

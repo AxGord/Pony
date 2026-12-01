@@ -13,8 +13,7 @@ import pony.text.tpl.Valuator;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MTplPutSub extends Valuator<MTplPut, TplSystem> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (name == 'selected') return @await super.tag(name, content, arg, args, kid);
 		final r = @await valu(name, arg);
 		return if (r == null)
@@ -25,17 +24,15 @@ final class MTplPutSub extends Valuator<MTplPut, TplSystem> {
 			r;
 	}
 
-	@:async
-	override public function valuBool(name: String): Bool {
+	@:async override public function valuBool(name: String): Bool {
 		if (name != 'selected') return null;
 		final c: CPQ = a.b;
 		return c.template == b;
 	}
 
-	@:async
-	override public function valu(name: String, arg: String): String {
+	@:async override public function valu(name: String, arg: String): String {
 		final m: Manifest = b.manifest;
-		return switch (name) {
+		return switch name {
 			case 'name':
 				b.name;
 			case 'title':

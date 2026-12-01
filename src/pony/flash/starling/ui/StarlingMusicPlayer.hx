@@ -36,7 +36,6 @@ class StarlingMusicPlayer extends StarlingSongPlayer {
 		_b = untyped song.getChildByName('b');
 		_tTitle = untyped song.getChildByName('tTitle');
 		_tTime = untyped song.getChildByName('tTime');
-
 	}
 
 	public function loadPlaylist(pl: Array<SongInfo>): Void {

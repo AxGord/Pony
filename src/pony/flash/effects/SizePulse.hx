@@ -82,7 +82,6 @@ class SizePulse {
 		final dh = targer.height - bRect.height;
 		targer.x = bRect.x - dw / 2;
 		targer.y = bRect.y - dh / 2;
-
 	}
 
 }

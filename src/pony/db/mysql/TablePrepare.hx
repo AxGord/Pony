@@ -27,8 +27,8 @@ class TablePrepare {
 		var _;
 		var remote = @await mysql.query('SELECT * FROM $table LIMIT 0');
 		if (err != null) { // Create table
-			final cr: Array<String> = [
-				for (f in fields) '${mysql.escapeId(f.name)} ${f.type.toString()}${decorateLength(f.length)} ${Flags.array2string(f.flags)}'
+			final cr: Array<String> = [ for (f in fields)
+				'${mysql.escapeId(f.name)} ${f.type.toString()}${decorateLength(f.length)} ${Flags.array2string(f.flags)}'
 			];
 			if (!@await mysql.action('CREATE TABLE $table (${cr.join(', ')})', 'create table')) return false;
 		} else { // Update table
@@ -78,16 +78,14 @@ class TablePrepare {
 			// Move
 			while (again) {
 				again = false;
-				for (f in remote.kv()) {
-					if (map[f.value.name] != f.key) {
-						final i: Null<Int> = map[f.value.name];
-						final postfix: () -> Void = i == 0 ? ' FIRST' : ' AFTER ${mysql.escapeId(fields[i - 1].name)}';
-						if (!@await mysql.action(alter(fields[i], f.value) + postfix, 'move table field')) return false;
-						remote = remote.swap(i, f.key);
-						remote[i] = fields[i];
-						again = true;
-						break;
-					}
+				for (f in remote.kv()) if (map[f.value.name] != f.key) {
+					final i: Null<Int> = map[f.value.name];
+					final postfix: () -> Void = i == 0 ? ' FIRST' : ' AFTER ${mysql.escapeId(fields[i - 1].name)}';
+					if (!@await mysql.action(alter(fields[i], f.value) + postfix, 'move table field')) return false;
+					remote = remote.swap(i, f.key);
+					remote[i] = fields[i];
+					again = true;
+					break;
 				}
 			}
 			// Update
@@ -146,7 +144,7 @@ class TablePrepare {
 
 	private static function chk5(f: Field, r: Field): Bool return f.length == r.length;
 
-	private static function makeFieldsMap(fields: Array<Field>): Map<String, Int> return [for (f in fields.kv()) f.value.name => f.key];
+	private static function makeFieldsMap(fields: Array<Field>): Map<String, Int> return [ for (f in fields.kv()) f.value.name => f.key ];
 
 }
 #end

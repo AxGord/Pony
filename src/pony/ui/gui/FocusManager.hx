@@ -82,8 +82,9 @@ class FocusManager {
 			if (current != null) current.unfocus();
 			current = o;
 			p.reloop(o);
-		} else if (current == o)
+		} else if (current == o) {
 			current = null;
+		}
 	}
 
 }

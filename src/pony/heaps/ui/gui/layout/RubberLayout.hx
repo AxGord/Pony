@@ -10,8 +10,7 @@ import pony.ui.gui.RubberLayoutCore;
  * RubberLayout
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class RubberLayout extends BaseLayout<RubberLayoutCore<Object>> {
+@:nullSafety(Strict) class RubberLayout extends BaseLayout<RubberLayoutCore<Object>> {
 
 	public function new(
 		layoutWidth: Float, layoutHeight: Float, vert: Bool = false, ?border: Border<Int>, padding: Bool = true, ?align: Align,

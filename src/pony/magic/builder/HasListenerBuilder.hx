@@ -96,9 +96,7 @@ class HasListenerBuilder {
 							// bare identifier, a field access cannot be shadowed.
 							final tracked: Array<CondRef> = [];
 							collect(cond, tracked, fields);
-							if (tracked.length == 0) {
-								Context.error('@:listen condition must read at least one @:bindable field', cond.pos);
-							}
+							if (tracked.length == 0) Context.error('@:listen condition must read at least one @:bindable field', cond.pos);
 							for (ref in tracked) {
 								final parent: Null<String> = ref.parent;
 								final s: String = ref.name;
@@ -166,25 +164,22 @@ class HasListenerBuilder {
 		if (ext) unlistenMethod.access.push(AOverride);
 		fields.push(unlistenMethod);
 
-		if (!hasNew && !ext) {
-			fields.push((macro class {
-				public function new(): Void listen();
-			}).fields.pop());
-		}
+		if (!hasNew && !ext) fields.push((macro class {
+			public function new(): Void listen();
+		}).fields.pop());
 
 		if (!hasDestroy && !ext && !hasDI) {
-			if (checkDestroy(Context.getLocalClass().get())) {
+			if (checkDestroy(Context.getLocalClass().get()))
 				fields.push((macro class {
 					override public function destroy(): Void {
 						super.destroy();
 						unlisten();
 					}
 				}).fields.pop());
-			} else {
+			else
 				fields.push((macro class {
 					public function destroy(): Void unlisten();
 				}).fields.pop());
-			}
 		}
 
 		for (name => checks in handlers) {

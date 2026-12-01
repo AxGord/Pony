@@ -20,9 +20,9 @@ import pony.time.DeltaTime;
 	public static var obj: Fixed2dCameraU;
 
 	private static function set_visible(v: Bool): Bool {
-		if (obj == null)
+		if (obj == null) {
 			DeltaTime.update.once(set_visible.bind(v));
-		else if (v != visible) {
+		} else if (v != visible) {
 			obj.size = v ? SIZE : 0;
 			visible = v;
 		}

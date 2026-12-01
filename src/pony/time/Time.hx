@@ -90,8 +90,7 @@ using pony.Tools;
 		}
 	}
 
-	@:nullSafety(Off)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:nullSafety(Off) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	private static inline function parseTime(d: Array<String>): Int {
 		return switch d.length {
 			case 1:
@@ -178,14 +177,12 @@ using pony.Tools;
 
 	public function clock(autoHide: Bool = false): String {
 		var s: String = '';
-		if (hours != 0 || !autoHide) {
+		if (hours != 0 || !autoHide)
 			s += '${print(hours)}:${showMinSec()}';
-		} else {
-			if (minutes != 0) {
-				s += showMinSec();
-			} else if (seconds != 0)
-				s += Math.abs(seconds);
-		}
+		else if (minutes != 0)
+			s += showMinSec();
+		else if (seconds != 0)
+			s += Math.abs(seconds);
 		return s;
 	}
 
@@ -282,8 +279,7 @@ using pony.Tools;
 				10;
 			else
 				100;
-		}
-		else if (seconds != 0)
+		} else if (seconds != 0)
 			fromSeconds(1);
 		else if (minutes != 0)
 			fromMinutes(1);
@@ -293,8 +289,7 @@ using pony.Tools;
 			fromDays(1));
 	}
 
-	@:from
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:from #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function fromDate(d: Date): Time return create(0, d.getHours(), d.getMinutes(), d.getSeconds());
 
 }

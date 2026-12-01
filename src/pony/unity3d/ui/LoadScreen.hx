@@ -70,9 +70,7 @@ using hugs.HUGSWrapper;
 			mainTextureObject.transform.position = new Vector3(0.5, 0.5, 101);
 		}
 
-		if (progress != null) {
-			loader.onProgress.add(progress.set);
-		}
+		if (progress != null) loader.onProgress.add(progress.set);
 		loader.onComplete.once(end);
 		loader.init(fastLoad);
 	}

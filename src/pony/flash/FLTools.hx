@@ -52,6 +52,7 @@ class FLTools {
 	}
 
 	private static inline function get_os(): String return Capabilities.version.split(' ')[0];
+
 	private static inline function get_version(): Array<Int> return Capabilities.version.split(' ')[1].split(',').map(Std.parseInt);
 
 	public static inline function getRect(o: DisplayObject): Rectangle return new Rectangle(o.x, o.y, o.width, o.height);
@@ -207,7 +208,7 @@ class FLTools {
 	}
 
 	public static function reverseChildren(container: DisplayObjectContainer): Void {
-		final children: Array<DisplayObject> = [for (i in 0...container.numChildren) container.getChildAt(i)];
+		final children: Array<DisplayObject> = [ for (i in 0...container.numChildren) container.getChildAt(i) ];
 		container.removeChildren();
 		for (i in 0...children.length) container.addChild(children[children.length - i - 1]);
 	}
@@ -232,9 +233,9 @@ class FLTools {
 			final s: Array<String> = base64.split(',');
 			s.length == 1 ? s[0] : s[1];
 		}; // Remove header
-		try {
-			bytesToBitmapData(Base64.decode(base64), ok, error);
-		} catch (e: Dynamic)
+		try
+			bytesToBitmapData(Base64.decode(base64), ok, error)
+		catch (e: Dynamic)
 			error(e);
 	}
 
@@ -254,8 +255,9 @@ class FLTools {
 					var src: BitmapData = new BitmapData(Std.int(loader.content.width), Std.int(loader.content.height));
 					src.draw(loader.content);
 					ok(src);
-				} catch (e: Dynamic)
+				} catch (e: Dynamic) {
 					error(e);
+				}
 			}
 			removeEvents = function() {
 				loader.removeEventListener(IOErrorEvent.IO_ERROR, errorHandler);
@@ -263,11 +265,13 @@ class FLTools {
 			};
 			loader.contentLoaderInfo.addEventListener(Event.COMPLETE, handler);
 			loader.loadBytes(bytes.getData());
-		} catch (e: Dynamic)
+		} catch (e: Dynamic) {
 			error(e);
+		}
 	}
 
 	public static inline function bytesDataToBase64(data: BytesData): String return Base64.encode(Bytes.ofData(data));
+
 	public static inline function bitmapDataToBase64(data: BitmapData): String return bytesDataToBase64(data.getPixels(data.rect));
 
 	public static function loadText(url: String, ok: String -> Void, ?error: Dynamic -> Void): Void {
@@ -285,8 +289,9 @@ class FLTools {
 				try {
 					removeEvents();
 					ok(loader.data);
-				} catch (e: Dynamic)
+				} catch (e: Dynamic) {
 					error(e);
+				}
 			}
 			removeEvents = function() {
 				loader.removeEventListener(IOErrorEvent.IO_ERROR, errorHandler);
@@ -294,8 +299,9 @@ class FLTools {
 			};
 
 			loader.addEventListener(Event.COMPLETE, handler);
-		} catch (e: Dynamic)
+		} catch (e: Dynamic) {
 			error(e);
+		}
 	}
 
 	public static function loadBytes(url: String, ok: Bytes -> Void, ?error: Dynamic -> Void): Void {
@@ -320,8 +326,9 @@ class FLTools {
 				loader.removeEventListener(Event.COMPLETE, handler);
 			};
 			loader.addEventListener(Event.COMPLETE, handler);
-		} catch (e: Dynamic)
+		} catch (e: Dynamic) {
 			error(e);
+		}
 	}
 	#end
 

@@ -6,8 +6,7 @@ import pony.Tools;
 
 class SignalTest {
 
-	@Test
-	public function shortCuts(): Void {
+	@Test public function shortCuts(): Void {
 		var r: String;
 		final e = new Event2();
 		final s: Signal2<String, String> = e;
@@ -19,8 +18,7 @@ class SignalTest {
 		s.clear();
 	}
 
-	@Test
-	public function clearDispath(): Void {
+	@Test public function clearDispath(): Void {
 		var r: String;
 		final e: Event0 = new Event0();
 		final s: Signal0 = e;
@@ -30,9 +28,7 @@ class SignalTest {
 		s.clear();
 	}
 
-	@Test
-	public function remove(): Void {
-
+	@Test public function remove(): Void {
 		var c: Int = 0;
 		function f() c++;
 		final e: Event0 = new Event0();
@@ -45,8 +41,7 @@ class SignalTest {
 		Assert.areEqual(c, 2);
 	}
 
-	@Test
-	public function removeAll(): Void {
+	@Test public function removeAll(): Void {
 		var c: Int = 0;
 		function f() c++;
 		final e: Event0 = new Event0();
@@ -88,8 +83,7 @@ class SignalTest {
 		Assert.isTrue(f2);
 	}
 	 */
-	@Test
-	public function s0(): Void {
+	@Test public function s0(): Void {
 		var f: Bool = false;
 		final e: Event0 = new Event0();
 		final s: Signal0 = e;
@@ -98,8 +92,7 @@ class SignalTest {
 		Assert.isTrue(f);
 	}
 
-	@Test
-	public function sub(): Void {
+	@Test public function sub(): Void {
 		var f: Bool = false;
 		final e = new Event1();
 		final s: Signal1<Int> = e;
@@ -110,8 +103,7 @@ class SignalTest {
 		Assert.isTrue(f);
 	}
 
-	@Test
-	public function sub1(): Void {
+	@Test public function sub1(): Void {
 		var f: Bool = false;
 		final e = new Event2();
 		final s: Signal2<Int, Int> = e;
@@ -358,8 +350,7 @@ class SignalTest {
 	}
 	 */
 
-	@Test
-	public function takeSubListener(): Void {
+	@Test public function takeSubListener(): Void {
 		final event: Event0 = new Event0();
 		final signal: Signal0 = event;
 		final subEvent: Event0 = new Event0();

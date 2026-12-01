@@ -18,7 +18,6 @@ using hugs.HUGSWrapper;
 	private var press: NativeArray<Texture>;
 
 	override private function Start(): Void {
-
 		for (i in 0...overs.Length) if (overs[i] != null) {
 			core.changeVisual.sub(Focus, i).add(txset.bind(overs[i]));
 			core.changeVisual.sub(Leave, i).add(txset.bind(overs[i]));

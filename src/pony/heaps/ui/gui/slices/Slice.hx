@@ -10,8 +10,7 @@ import pony.ui.gui.slices.SliceTools;
  * Slice
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class Slice {
+@:nullSafety(Strict) class Slice {
 
 	public static function create(
 		tiles: Array<Tile>, ?src: String, repeat: Bool = false, vert: Bool = false, ?border: Border<Int>, ?parent: Object

@@ -43,9 +43,9 @@ class Unpack extends Module {
 
 	private function configHandler(cfg: UnpackConfig): Void {
 		if (cfg.zips.length == 0) return;
-		if (cfg.before) {
+		if (cfg.before)
 			beforeZips[cfg.section] = beforeZips.exists(cfg.section) ? beforeZips[cfg.section].concat(cfg.zips) : cfg.zips;
-		} else if (afterZips.exists(cfg.section))
+		else if (afterZips.exists(cfg.section))
 			afterZips[cfg.section] = afterZips[cfg.section].concat(cfg.zips);
 		else
 			afterZips[cfg.section] = cfg.zips;
@@ -73,26 +73,21 @@ class Unpack extends Module {
 
 }
 
-private typedef ZipConfig = {
-	path: String,
-	file: String,
-	rm: Bool,
-	log: Bool
-}
+private typedef ZipConfig = { path: String, file: String, rm: Bool, log: Bool }
 
-private typedef UnpackConfig = {
-	> types.BAConfig,
-	zips: Array<ZipConfig>
-}
+private typedef UnpackConfig = { > types.BAConfig, zips: Array<ZipConfig> }
 
 private class UnpackReader extends BAReader<UnpackConfig> {
 
 	override private function readNode(xml: Fast): Void {
 		switch xml.name {
 			case 'zip':
-				cfg.zips.push({ path: try StringTools.trim(xml.innerData) catch (_: Any) '', file: xml.att.file, rm: xml.isTrue('rm'), log: !xml.isFalse(
-					'log'
-				) });
+				cfg.zips.push({
+					path: try StringTools.trim(xml.innerData) catch (_: Any) '',
+					file: xml.att.file,
+					rm: xml.isTrue('rm'),
+					log: !xml.isFalse('log')
+				});
 			case _:
 				super.readNode(xml);
 		}

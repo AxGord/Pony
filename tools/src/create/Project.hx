@@ -66,9 +66,7 @@ class Project {
 
 		if (url.active) root.addChild(url.result());
 
-		if (root.firstChild() == null) {
-			root.addChild(Xml.createComment('Put configuration here'));
-		}
+		if (root.firstChild() == null) root.addChild(Xml.createComment('Put configuration here'));
 		return root;
 	}
 
@@ -125,12 +123,8 @@ class Project {
 
 	public function getLibs(): Map<String, String> {
 		final map: Map<String, String> = [];
-		if (haxelib.active) {
-			for (lib in haxelib.libs) map[lib.name] = lib.version;
-		}
-		if (build.active) {
-			for (lib => value in build.libs) map[lib] = value;
-		}
+		if (haxelib.active) for (lib in haxelib.libs) map[lib.name] = lib.version;
+		if (build.active) for (lib => value in build.libs) map[lib] = value;
 		return map;
 	}
 

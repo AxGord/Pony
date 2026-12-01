@@ -24,11 +24,22 @@ using pony.text.TextTools;
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new LameReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, dirs: [], units: [], to: '', from: '', addext: '', preset: null, rm: false, hash: false, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new LameReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			dirs: [],
+			units: [],
+			to: '',
+			from: '',
+			addext: '',
+			preset: null,
+			rm: false,
+			hash: false,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: LameConfig): Void {
@@ -79,8 +90,8 @@ using pony.text.TextTools;
 	}
 
 	private function lameUnits(
-		data: Array<Triple<String, Null<String>, Null<String>>>, from: String, to: String, hash: Bool, addext: String,
-		preset: Null<String>, rm: Bool
+		data: Array<Triple<String, Null<String>, Null<String>>>, from: String, to: String, hash: Bool, addext: String, preset: Null<String>,
+		rm: Bool
 	): Void {
 		// module.Hash must stay qualified: a different Hash is in scope here
 		final hashModule: Null<module.Hash> = hash ? modules.getModule(module.Hash) : null; // noqa: shorten-type-ref

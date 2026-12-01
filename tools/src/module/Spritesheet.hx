@@ -121,15 +121,18 @@ private typedef SpritesheetConfig = {
 
 	override private function readNode(xml: Fast): Void {
 		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'unit': cfg.units.push({
-				input: normalize(xml.innerData),
-				output: xml.has.to ? normalize(xml.att.to) : normalize(xml.innerData),
-				size: readSize(xml, cfg.size),
-				count: xml.has.count ? BAReader.parseSide(normalize(xml.att.count), 'count') : cfg.count,
-				colorKey: xml.has.colorKey ? normalize(xml.att.colorKey) : cfg.colorKey
-			});
-			case _: super.readNode(xml);
+			case 'path':
+				selfCreate(xml);
+			case 'unit':
+				cfg.units.push({
+					input: normalize(xml.innerData),
+					output: xml.has.to ? normalize(xml.att.to) : normalize(xml.innerData),
+					size: readSize(xml, cfg.size),
+					count: xml.has.count ? BAReader.parseSide(normalize(xml.att.count), 'count') : cfg.count,
+					colorKey: xml.has.colorKey ? normalize(xml.att.colorKey) : cfg.colorKey
+				});
+			case _:
+				super.readNode(xml);
 		}
 	}
 

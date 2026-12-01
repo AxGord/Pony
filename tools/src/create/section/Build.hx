@@ -48,9 +48,7 @@ class Build extends Section {
 			if (main != null) prepare.addChild(XmlTools.node('main', main));
 			prepare.addChild(XmlTools.node(targetKey(), output()));
 			for (cp in cps) prepare.addChild(XmlTools.node('cp', cp));
-			for (name => v in libs) {
-				prepare.addChild(XmlTools.node('lib', v == null ? name : '$name:$v'));
-			}
+			for (name => v in libs) prepare.addChild(XmlTools.node('lib', v == null ? name : '$name:$v'));
 			if (dce != null) prepare.addChild(XmlTools.node('dce', dce));
 			if (analyzerOptimize) prepare.addChild(XmlTools.node('d', 'analyzer-optimize'));
 			if (esVersion != null) prepare.addChild(XmlTools.node('d', 'js-es$esVersion'));
@@ -72,9 +70,7 @@ class Build extends Section {
 			add('main', main);
 			add(targetKey(), output());
 			for (cp in cps) add('cp', cp);
-			for (name => v in libs) {
-				add('lib', v == null ? name : '$name $v');
-			}
+			for (name => v in libs) add('lib', v == null ? name : '$name $v');
 			if (dce != null) add('dce', dce);
 			if (analyzerOptimize) add('d', 'analyzer-optimize');
 			add('d', 'js-es$esVersion');

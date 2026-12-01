@@ -27,11 +27,11 @@ class TurningCore implements Declarator implements ExtendedProperties implements
 			minAngle -= maxAngle;
 
 			final mid: Angle = minAngle / 2;
-			if (v < minAngle && v > mid * 1.5)
+			if (v < minAngle && v > mid * 1.5) {
 				v = minAngle;
-			else if (v < mid * 0.5)
+			} else if (v < mid * 0.5) {
 				v = 0;
-			else if (v >= mid * 0.5 && v <= mid * 1.5) {
+			} else if (v >= mid * 0.5 && v <= mid * 1.5) {
 				minAngle += maxAngle;
 				v += maxAngle;
 				return v;

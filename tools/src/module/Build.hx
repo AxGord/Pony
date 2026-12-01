@@ -59,42 +59,48 @@ final class Build extends CfgModule<BuildConfig> {
 	#if (haxe_ver < 4.2) override #end
 	public function init(): Void {
 		if (xml == null) return;
-		haxelib = modules.xml.hasNode.haxelib ? [for (e in modules.xml.node.haxelib.nodes.lib) if (!e.isTrue('mute')) StringTools.trim(
-			e.innerData
-		)
-			.split(' ')
-			.join(':')] : [];
-		hideWarningLibs = modules.xml.hasNode.haxelib ? [for (e in modules.xml.node.haxelib.nodes.lib) if (e.isFalse('warning')) '/'
-			+ StringTools.trim(e.innerData).split(' ')[0] + '/'] : [];
+		haxelib = modules.xml.hasNode.haxelib
+			? [ for (e in modules.xml.node.haxelib.nodes.lib) if (!e.isTrue('mute')) StringTools.trim(e.innerData).split(' ').join(':') ]
+			: [];
+		hideWarningLibs = modules.xml.hasNode.haxelib ? [ for (e in modules.xml.node.haxelib.nodes.lib)
+			if (e.isFalse('warning')) '/' + StringTools.trim(e.innerData).split(' ')[0] + '/'
+		] : [];
 		server = modules.xml.hasNode.server && modules.xml.node.server.hasNode.haxe
 			&& !TextTools.isTrue(Sys.getEnv('PONY_DISABLE_BUILD_SERVER'));
 		initSections(PRIORITY, BASection.Build);
 	}
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new BuildConfigReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Build, command: [], haxeCompiler: HAXE, winfix: false, hxml: null, runHxml: [], allowCfg: true, cordova: false },
-			configHandler
-		);
+		new BuildConfigReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Build,
+			command: [],
+			haxeCompiler: HAXE,
+			winfix: false,
+			hxml: null,
+			runHxml: [],
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: BuildConfig): Void {
 		if (cfg.runHxml.length == 0) {
-			var cmd: Array<SPair<String>> = [for (l in haxelib) new SPair(LIB, cfg.hxml != null ? rmDev(l) : l)];
+			var cmd: Array<SPair<String>> = [ for (l in haxelib) new SPair(LIB, cfg.hxml != null ? rmDev(l) : l) ];
 			for (d in flags) cmd.push(new SPair(D, d));
 			for (l in postHaxelibs) cmd.push(new SPair(LIB, cfg.hxml != null ? rmDev(l) : l));
 			if (cfg.app != null) cmd.push(new SPair(D, 'app=${cfg.app}'));
 			if (cfg.debug) cmd.push(new SPair('-debug', ''));
 			cmd = cmd.concat(cfg.hxml != null ? cfg.command.map(rmDevFromLibs) : cfg.command);
-			if (cfg.hxml != null) {
+			if (cfg.hxml != null)
 				saveHxml(cfg.hxml, cmd);
-			} else {
+			else
 				runCompilation(cmd, cfg.debug, cfg.haxeCompiler, cfg.winfix && Utils.isWindows);
-			}
-		} else
+		} else {
 			for (e in cfg.runHxml) {
-				var cmd: Array<SPair<String>> = [for (d in flags) new SPair(D, d)];
+				var cmd: Array<SPair<String>> = [ for (d in flags) new SPair(D, d) ];
 				for (l in postHaxelibs) cmd.push(new SPair(LIB, l));
 				if (cfg.app != null) cmd.push(new SPair(D, 'app=${cfg.app}'));
 				if (cfg.debug) cmd.push(new SPair('-debug', ''));
@@ -102,6 +108,7 @@ final class Build extends CfgModule<BuildConfig> {
 				cmd.push(new SPair('$e.$HXML', ''));
 				runCompilation(cmd, cfg.debug, cfg.haxeCompiler, cfg.winfix && Utils.isWindows);
 			}
+		}
 		checkCompilation();
 	}
 
@@ -151,24 +158,22 @@ final class Build extends CfgModule<BuildConfig> {
 				return;
 			}
 			var inWarning: Bool = false;
-			for (line in r.split(newline)) {
-				switch (line.charCodeAt(0)) {
-					case 0x01:
-						writeError(StringTools.replace(line.substr(1), '\x01', ''));
-					case 0x02:
-						hasError = true;
-					case null:
-						if (!firstOutput && !inWarning) writeError('');
-					case v:
-						if (inWarning) {
-							if (v == ' '.code) continue;
-							inWarning = false;
-						}
-						if (checkWarning(line))
-							inWarning = true;
-						else
-							writeError(line);
-				}
+			for (line in r.split(newline)) switch line.charCodeAt(0) {
+				case 0x01:
+					writeError(StringTools.replace(line.substr(1), '\x01', ''));
+				case 0x02:
+					hasError = true;
+				case null:
+					if (!firstOutput && !inWarning) writeError('');
+				case v:
+					if (inWarning) {
+						if (v == ' '.code) continue;
+						inWarning = false;
+					}
+					if (checkWarning(line))
+						inWarning = true;
+					else
+						writeError(line);
 			}
 			s.close();
 			if (hasError) Utils.exit(1);
@@ -243,7 +248,7 @@ final class Build extends CfgModule<BuildConfig> {
 
 	private static inline function cmdPairToStr(p: SPair<String>): String return p.a + (p.b.length > 0 ? ' ' + p.b : '');
 
-	private static inline function cmdArrPairToArrStr(a: Array<SPair<String>>): Array<String> return [for (c in a) cmdPairToStr(c)];
+	private static inline function cmdArrPairToArrStr(a: Array<SPair<String>>): Array<String> return [ for (c in a) cmdPairToStr(c) ];
 
 	private static inline function rmDev(s: String): String {
 		final i: Int = s.indexOf(':dev');

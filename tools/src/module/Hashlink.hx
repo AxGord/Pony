@@ -27,11 +27,33 @@ class Hashlink extends CfgModule<HashlinkConfig> {
 	public function init(): Void initSections(PRIORITY, BASection.Build);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new HashlinkReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Build, output: null, hl: null, main: null, data: [], libs: [], title: null, id: null, version: null, versionName: null, storeFile: null, storePassword: null, keyAlias: null, keyPassword: null, abiFilters: null, splitAbi: false, roundIcon: true, platformData: null, orientation: null, gcMarkThreshold: 0.2, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new HashlinkReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Build,
+			output: null,
+			hl: null,
+			main: null,
+			data: [],
+			libs: [],
+			title: null,
+			id: null,
+			version: null,
+			versionName: null,
+			storeFile: null,
+			storePassword: null,
+			keyAlias: null,
+			keyPassword: null,
+			abiFilters: null,
+			splitAbi: false,
+			roundIcon: true,
+			platformData: null,
+			orientation: null,
+			gcMarkThreshold: 0.2,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: HashlinkConfig): Void {
@@ -111,9 +133,7 @@ class Hashlink extends CfgModule<HashlinkConfig> {
 					['RELEASE_KEY_PASSWORD', cfg.keyPassword]
 				];
 				gradleProps.push(['ABI_FILTERS', abiFilters]);
-				outputDir.file('gradle.properties').content = [
-					for (p in gradleProps) '${p.a}=${p.b}'
-				].join('\n');
+				outputDir.file('gradle.properties').content = [ for (p in gradleProps) '${p.a}=${p.b}' ].join('\n');
 
 				final outputRes: Dir = outputMain + 'res';
 
@@ -122,11 +142,11 @@ class Hashlink extends CfgModule<HashlinkConfig> {
 					final resSrc: Dir = platformData + 'res';
 					if (resSrc.exists) {
 						log('Remove default icon');
-						for (dir in outputRes.dirs()) {
-							if (StringTools.startsWith(dir.name, 'drawable') || StringTools.startsWith(dir.name, 'mipmap')) {
-								dir.deleteContent();
-								dir.delete();
-							}
+						for (dir in outputRes.dirs()) if (
+							StringTools.startsWith(dir.name, 'drawable') || StringTools.startsWith(dir.name, 'mipmap')
+						) {
+							dir.deleteContent();
+							dir.delete();
 						}
 					}
 					platformData.copyTo(outputMain);

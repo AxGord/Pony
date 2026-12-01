@@ -50,9 +50,7 @@ using pony.math.MathTools;
 	public static function showText(text: String, bigText: String, obj: Dynamic, layer: Null<Int>, panel: Bool = false): Void {
 		if (panelMode) panel = true;
 		target = obj;
-		if (textObject == null) {
-			init();
-		}
+		if (textObject == null) init();
 		Tooltip.panel = panel;
 		if (layer != null) {
 			textObject.layer = layer;
@@ -84,9 +82,9 @@ using pony.math.MathTools;
 			rectHeight = r.height + lr.height + distanceToLong;
 			rectWidth = Math.max(r.width, lr.width);
 			r = new Rect(r.x, r.y, rectWidth, rectHeight);
-
-		} else
+		} else {
 			guiLongTextObject.enabled = false;
+		}
 		guiTextureObject.pixelInset = new Rect(
 			w / 2 - border, h / 2 - r.height - border, -w + r.width + border * 2, -h + r.height + border * 2
 		);
@@ -111,7 +109,6 @@ using pony.math.MathTools;
 	}
 
 	private static function init(): Void {
-
 		textureObject = new GameObject('GUIText Tooltip Texture');
 		guiTextureObject = cast textureObject.AddComponent('GUITexture');
 		guiTextureObject.texture = texture;
@@ -128,7 +125,6 @@ using pony.math.MathTools;
 		guiLongTextObject = cast longTextObject.AddComponent('GUIText');
 		guiLongTextObject.material.color = new Color(0, 0, 0);
 		guiLongTextObject.fontSize = 10;
-
 	}
 
 	private static function moveTextPanel(): Void {

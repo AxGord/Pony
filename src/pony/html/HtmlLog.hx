@@ -15,11 +15,7 @@ private enum LastLogMessage {
 	Error(m: LastLogMessageObj);
 }
 
-private typedef LastLogMessageObj = {
-	text: String,
-	pos: Null<PosInfos>,
-	count: UInt
-}
+private typedef LastLogMessageObj = { text: String, pos: Null<PosInfos>, count: UInt }
 
 @:nullSafety(Strict) class HtmlLog {
 
@@ -142,11 +138,11 @@ private typedef LastLogMessageObj = {
 		return count > 1 ? ' <span class="gray">(${count})</span>' : '';
 	}
 
-	@:nullSafety(Off)
-	private static function equalMessageObj(a: LastLogMessageObj, b: LastLogMessageObj): Bool {
-		return a.text == b.text
-			&& ((a.pos == null && b.pos == null)
-				|| (a.pos.lineNumber == b.pos.lineNumber && a.pos.fileName.allAfterLast(' ') == b.pos.fileName.allAfterLast(' ')));
+	@:nullSafety(Off) private static function equalMessageObj(a: LastLogMessageObj, b: LastLogMessageObj): Bool {
+		return a.text == b.text && (
+			(a.pos == null && b.pos == null)
+			|| (a.pos.lineNumber == b.pos.lineNumber && a.pos.fileName.allAfterLast(' ') == b.pos.fileName.allAfterLast(' '))
+		);
 	}
 
 }

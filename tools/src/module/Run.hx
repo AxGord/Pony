@@ -30,17 +30,24 @@ typedef RunConfig = {
 	#if (haxe_ver < 4.2) override #end
 	public function init(): Void {
 		@:nullSafety(Off) haxelib = modules.xml != null && modules.xml.hasNode.haxelib
-			? [for (e in modules.xml.node.haxelib.nodes.lib) if (!e.isTrue('mute')) e.innerData.split(' ').join(':')]
+			? [ for (e in modules.xml.node.haxelib.nodes.lib) if (!e.isTrue('mute')) e.innerData.split(' ').join(':') ]
 			: [];
 		initSections(PRIORITY, BASection.Run);
 	}
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new RunReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Run, path: null, lib: null, command: [], haxelib: haxelib, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new RunReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Run,
+			path: null,
+			lib: null,
+			command: [],
+			haxelib: haxelib,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: RunConfig): Void {

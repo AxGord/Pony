@@ -5,12 +5,10 @@ import pony.magic.HasAbstract;
 
 class HasAbstractTest {
 
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		final x: ChildClass = new ChildClass();
 		Assert.areEqual(x.intToString(12), 'foo');
 		Assert.areEqual(x.common(), 'bar');
-
 	}
 
 }

@@ -28,11 +28,19 @@ using StringTools;
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ShntoolReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, wav: [], to: '', from: '', addext: '', hash: false, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new ShntoolReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			wav: [],
+			to: '',
+			from: '',
+			addext: '',
+			hash: false,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: ShntoolConfig): Void {
@@ -47,11 +55,10 @@ using StringTools;
 			for (u in wav.units) {
 				final unit: Unit = cfg.from + u;
 				log('Shntool file: $unit');
-				if (unit.isFile) {
+				if (unit.isFile)
 					files.push(unit.first);
-				} else {
+				else
 					error('Is not file!');
-				}
 			}
 			final process: Process = new Process('shntool', ['join', '-O', 'always'].concat(files));
 			if (process.exitCode() != 0) {
@@ -113,11 +120,18 @@ private typedef WavConfig = {
 			case 'path':
 				selfCreate(xml);
 			case 'wav':
-				new WavReader(
-					xml,
-					{ debug: cfg.debug, app: cfg.app, before: cfg.before, section: cfg.section, allowCfg: true, cordova: false, output: 'sounds.wav', cue: null, dirs: [], units: [] },
-					wavConfigHandler
-				);
+				new WavReader(xml, {
+					debug: cfg.debug,
+					app: cfg.app,
+					before: cfg.before,
+					section: cfg.section,
+					allowCfg: true,
+					cordova: false,
+					output: 'sounds.wav',
+					cue: null,
+					dirs: [],
+					units: []
+				}, wavConfigHandler);
 			case _:
 				super.readNode(xml);
 		}

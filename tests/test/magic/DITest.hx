@@ -11,8 +11,7 @@ import massive.munit.Assert;
 
 class DITest {
 
-	@Test
-	public function testOwnFeedsUse(): Void {
+	@Test public function testOwnFeedsUse(): Void {
 		Trace.reset();
 		var root: Null<Root> = null;
 		Root.create(null, r -> root = r);
@@ -22,24 +21,21 @@ class DITest {
 	}
 
 	/** `@:use` fields are assigned at the top of the constructor, so the body may read them. */
-	@Test
-	public function testUseIsReadableInConstructor(): Void {
+	@Test public function testUseIsReadableInConstructor(): Void {
 		Trace.reset();
 		var root: Null<Root> = null;
 		Root.create(null, r -> root = r);
 		Assert.areEqual(Settings.PATH, root.db.path);
 	}
 
-	@Test
-	public function testOwnedServicesAreBuiltBeforeTheOwner(): Void {
+	@Test public function testOwnedServicesAreBuiltBeforeTheOwner(): Void {
 		Trace.reset();
 		Root.create(null, r -> {});
 		Assert.areEqual('Settings,Db,Root', Trace.take());
 	}
 
 	/** `@:share` lifts a service to the parent scope, where a sibling can reach it. */
-	@Test
-	public function testShareReachesSibling(): Void {
+	@Test public function testShareReachesSibling(): Void {
 		Trace.reset();
 		var root: Null<ShareRoot> = null;
 		ShareRoot.create(null, r -> root = r);
@@ -48,8 +44,7 @@ class DITest {
 	}
 
 	/** Constructor arguments of the created class are appended to `create`. */
-	@Test
-	public function testCreateForwardsConstructorArguments(): Void {
+	@Test public function testCreateForwardsConstructorArguments(): Void {
 		Trace.reset();
 		var root: Null<Sized> = null;
 		Sized.create(null, r -> root = r, 42);
@@ -57,8 +52,7 @@ class DITest {
 	}
 
 	/** Destroying the root tears down what it owns, and a declared destroy still runs. */
-	@Test
-	public function testDestroyTearsDownOwnedServices(): Void {
+	@Test public function testDestroyTearsDownOwnedServices(): Void {
 		Trace.reset();
 		var root: Null<Root> = null;
 		Root.create(null, r -> root = r);
@@ -76,8 +70,7 @@ class DITest {
 	 * `OrderRoot` declares `db` before the `settings` it needs; `load()` must still build
 	 * `settings` first, or `Db.createFast` is handed a load-local var that is still null.
 	 */
-	@Test
-	public function testDependencyOrderBeatsDeclarationOrder(): Void {
+	@Test public function testDependencyOrderBeatsDeclarationOrder(): Void {
 		Trace.reset();
 		OrderRoot.create(null, r -> {});
 		Assert.areEqual('Settings,Db,OrderRoot', Trace.take());

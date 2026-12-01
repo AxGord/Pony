@@ -8,8 +8,8 @@
 	"emptyLines": {
 		"maxAnywhereInFile": 2,
 		"afterBlocks": "remove",
-		"afterLeftCurly": "keep",
-		"beforeRightCurly": "keep",
+		"afterLeftCurly": "remove",
+		"beforeRightCurly": "remove",
 		"classEmptyLines": {
 			"beginType": 1,
 			"endType": 1
@@ -21,13 +21,53 @@
 		"abstractEmptyLines": {
 			"beginType": 1,
 			"endType": 1
-		}
+		},
+		"externClassEmptyLines": {
+			"beginType": 1,
+			"endType": 1
+		},
+		"enumEmptyLines": {
+			"betweenFields": 0,
+			"existingBetweenFields": "remove",
+			"beginType": 0,
+			"endType": 0,
+			"beginTypeIfDocComments": 1,
+			"endTypeIfDocComments": 1,
+			"afterFieldsWithDocComments": "none",
+			"metadataCountsAsDocComment": true
+		},
+		"typedefEmptyLines": {
+			"betweenFields": 0,
+			"existingBetweenFields": "remove",
+			"beginType": 0,
+			"endType": 0,
+			"beginTypeIfDocComments": 1,
+			"endTypeIfDocComments": 1,
+			"afterFieldsWithDocComments": "none",
+			"metadataCountsAsDocComment": true
+		},
+		"enumAbstractEmptyLines": {
+			"betweenVars": 0,
+			"existingBetweenFields": "remove",
+			"beginType": 0,
+			"endType": 0,
+			"beginTypeIfDocComments": 1,
+			"endTypeIfDocComments": 1,
+			"afterFieldsWithDocComments": "none",
+			"metadataCountsAsDocComment": true
+		},
+		"beforeDocCommentEmptyLines": "one",
+		"metadataCountsAsDocComment": true
 	},
 	"wrapping": {
 		"maxLineLength": 140,
+		"trailingComma": "remove",
 		"comprehensionCuddledOpen": true,
+		"methodChainCuddledLinks": true,
+		"soleItemCuddledBrackets": true,
+		"ternaryMultilineBranch": "break",
 		"arrayWrap": {
-			"defaultWrap": "noWrap",
+			"defaultWrap": "ignore",
 			"rules": [
 				{
 					"conditions": [
@@ -107,7 +147,7 @@
 			]
 		},
 		"mapWrap": {
-			"defaultWrap": "noWrap",
+			"defaultWrap": "ignore",
 			"rules": [
 				{
 					"conditions": [
@@ -170,7 +210,7 @@
 					"conditions": [
 						{
 							"cond": "itemCount >= n",
-							"value": 4
+							"value": 3
 						}
 					],
 					"type": "onePerLine"
@@ -238,37 +278,29 @@
 			]
 		},
 		"anonFunctionSignature": {
-			"defaultWrap": "noWrap",
+			"defaultWrap": "fillLineWithLeadingBreak",
 			"rules": [
 				{
 					"conditions": [
 						{
-							"cond": "itemCount >= n",
-							"value": 7
-						}
-					],
-					"type": "fillLine",
-					"additionalIndent": 1
-				},
-				{
-					"conditions": [
-						{
-							"cond": "totalItemLength >= n",
-							"value": 80
-						}
-					],
-					"type": "fillLine",
-					"additionalIndent": 1
-				},
-				{
-					"conditions": [
+							"cond": "totalItemLength <= n",
+							"value": 100
+						},
 						{
 							"cond": "exceedsMaxLineLength",
+							"value": 0
+						}
+					],
+					"type": "noWrap"
+				},
+				{
+					"conditions": [
+						{
+							"cond": "itemCount <= n",
 							"value": 1
 						}
 					],
-					"type": "fillLine",
-					"additionalIndent": 1
+					"type": "noWrap"
 				}
 			]
 		},
@@ -332,21 +364,21 @@
 			]
 		},
 		"objectLiteral": {
-			"defaultWrap": "onePerLine",
+			"defaultWrap": "ignore",
 			"rules": [
 				{
 					"conditions": [
 						{
-							"cond": "totalItemLength <= n",
-							"value": 140
+							"cond": "exceedsMaxLineLength",
+							"value": 1
 						}
 					],
-					"type": "noWrap"
+					"type": "onePerLine"
 				}
 			]
 		},
 		"anonType": {
-			"defaultWrap": "noWrap",
+			"defaultWrap": "ignore",
 			"rules": [
 				{
 					"conditions": [
@@ -378,24 +410,6 @@
 						}
 					],
 					"type": "onePerLine"
-				},
-				{
-					"conditions": [
-						{
-							"cond": "itemCount >= n",
-							"value": 4
-						}
-					],
-					"type": "onePerLine"
-				},
-				{
-					"conditions": [
-						{
-							"cond": "exceedsMaxLineLength",
-							"value": 1
-						}
-					],
-					"type": "fillLine"
 				}
 			]
 		},
@@ -673,6 +687,7 @@
 		"addLineCommentSpace": true,
 		"typeHintColonPolicy": "after",
 		"typeCheckColonPolicy": "after",
+		"colonPolicy": "after",
 		"functionTypeHaxe3Policy": "around",
 		"functionTypeHaxe4Policy": "around",
 		"arrowFunctionsPolicy": "around",
@@ -683,10 +698,17 @@
 		"switchPolicy": "around",
 		"catchPolicy": "around",
 		"binopPolicy": "around",
+		"conditionalCompilationBinop": true,
 		"intervalPolicy": "around",
 		"openingBracketPolicy": "none",
 		"closingBracketPolicy": "none",
+		"bracketConfig": {
+			"comprehensionBrackets": {
+				"closingPolicy": "before"
+			}
+		},
 		"bracesConfig": {
+			"singleStatementBraces": "remove",
 			"objectLiteralBraces": {
 				"openingPolicy": "after",
 				"closingPolicy": "before"
@@ -709,6 +731,7 @@
 			}
 		},
 		"parenConfig": {
+			"switchSubjectParens": "remove",
 			"callParens": {
 				"openingPolicy": "none",
 				"closingPolicy": "none"
@@ -736,16 +759,26 @@
 		}
 	},
 	"lineEnds": {
-		"emptyCurly": "noBreak"
+		"emptyCurly": "noBreak",
+		"metadataType": "fit",
+		"metadataFunction": "fit",
+		"metadataVar": "fit",
+		"metadataOther": "fit",
+		"metadataInlineMaxWeight": 5,
+		"metadataInlineMaxLength": 40
 	},
 	"sameLine": {
+		"loopBodyIfElseNext": true,
 		"ifBody": "fitLine",
 		"forBody": "fitLine",
 		"whileBody": "fitLine",
 		"functionBody": "fitLine",
 		"expressionIf": "next",
 		"caseBody": "fitLine",
+		"caseSiblings": "anyBreak",
 		"expressionCase": "fitLine",
-		"comprehensionFor": "same"
+		"comprehensionFor": "fitLine",
+		"elseSwitch": "same",
+		"expressionIfWithBrackets": true
 	}
 }

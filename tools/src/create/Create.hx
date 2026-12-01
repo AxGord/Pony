@@ -26,11 +26,9 @@ class Create {
 	public static function run(sType: String, name: String): Void {
 		// todo: create remote key@host:port
 		var type: ProjectType = null;
-		if (sType != null) for (t in ProjectType.createAll()) {
-			if (t.getName().toLowerCase() == sType.toLowerCase()) {
-				type = t;
-				break;
-			}
+		if (sType != null) for (t in ProjectType.createAll()) if (t.getName().toLowerCase() == sType.toLowerCase()) {
+			type = t;
+			break;
 		}
 		if (type == null) Utils.error('Wrong app type');
 		if (FileSystem.exists(Utils.MAIN_FILE)) Utils.error(Utils.MAIN_FILE + ' exists');
@@ -95,10 +93,7 @@ class Create {
 	}
 
 	public static function createIndexHtml(project: Project): Void {
-		project.build.createOutputFile('index.html', 'template.html', [
-			'TITLE' => project.rname,
-			'APP' => project.build.getOutputFile()
-		]);
+		project.build.createOutputFile('index.html', 'template.html', ['TITLE' => project.rname, 'APP' => project.build.getOutputFile()]);
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -304,10 +299,10 @@ class Create {
 	}
 
 	private static function genSecondBuildHtml(project: Project): Void {
-		project.build.createOutputFile('default.html', 'template.html', [
-			'TITLE' => project.rname,
-			'APP' => project.secondbuild.getOutputFile()
-		]);
+		project.build.createOutputFile(
+			'default.html', 'template.html',
+			['TITLE' => project.rname, 'APP' => project.secondbuild.getOutputFile()]
+		);
 	}
 
 	private static function saveTemplate(file: String, template: String, ?replaces: Map<String, String>): Void {

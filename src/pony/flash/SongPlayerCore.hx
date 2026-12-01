@@ -12,12 +12,7 @@ import pony.magic.HasSignal;
 import pony.time.DeltaTime;
 import pony.time.Time;
 
-typedef SongInfo = {
-	?author: String,
-	title: String,
-	length: Time,
-	file: String
-}
+typedef SongInfo = { ?author: String, title: String, length: Time, file: String }
 
 /**
  * SongPlayerCore

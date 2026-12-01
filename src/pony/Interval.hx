@@ -8,7 +8,7 @@ using Reflect;
  * Interval
  * @author AxGord <axgord@gmail.com>
  */
-abstract Interval<T:Dynamic>(Pair<T, T>) {
+abstract Interval<T: Dynamic>(Pair<T, T>) {
 
 	public var min(get, never): T;
 	public var max(get, never): T;

@@ -35,8 +35,8 @@ class ColorPicker extends Sprite implements HasSignal {
 		super();
 
 		final part: Float = 0xFF / (COLORS.length - 1);
-		ratios = [for (i in 0...COLORS.length) part * i];
-		alphas = [for (_ in 0...COLORS.length) 1];
+		ratios = [ for (i in 0...COLORS.length) part * i ];
+		alphas = [ for (_ in 0...COLORS.length) 1 ];
 
 		if (size != null) draw(size.x, size.y);
 

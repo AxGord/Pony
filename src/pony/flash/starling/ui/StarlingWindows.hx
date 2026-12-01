@@ -19,8 +19,7 @@ abstract StarlingWindows(StarlingWindowsImpl) {
  * StarlingWindows
  * @author Maletin
  */
-@:nullSafety(Strict)
-@:final private class StarlingWindowsImpl {
+@:nullSafety(Strict) @:final private class StarlingWindowsImpl {
 
 	private final map: Map<String, StarlingWindow> = [];
 	private final st: Sprite;

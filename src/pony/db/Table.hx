@@ -32,8 +32,7 @@ enum WhereElement {
  */
 typedef WhereData = Array<WhereElement>;
 
-@:forward()
-abstract Table(CTable) {
+@:forward() abstract Table(CTable) {
 
 	public function new(mysql: ISQL, table: String): Void {
 		this = new CTable(mysql, table);
@@ -55,6 +54,7 @@ class CTable implements Declarator implements Ninja {
 	#if macro
 	// fix macro error
 	public function new(mysql: ISQL, table: String) {}
+
 	public function resolve(s: String): pony.db.Table return new Table(null, null);
 	#else
 	@:arg public var mysql(default, null): ISQL;
@@ -68,22 +68,27 @@ class CTable implements Declarator implements Ninja {
 	private var _error: String -> Void = Tools.nullFunction1;
 
 	private inline function ninjaCreate(): Table return new Table(mysql, table);
+
 	/**
 	 * Error hander
 	 */
 	@:n public inline function error(f: String -> Void): Table _error = f;
+
 	/**
 	 * Select fields for query
 	 */
 	@:n public inline function selectArray(a: Array<String>): Table _select = a;
+
 	/**
 	 * Order asc for field
 	 */
 	@:n public inline function asc(field: String): Table order = ' ORDER BY ${mysql.escapeId(field)} ASC';
+
 	/**
 	 * Order desc for field
 	 */
 	@:n public inline function desc(field: String): Table order = ' ORDER BY ${mysql.escapeId(field)} DESC';
+
 	/**
 	 * Data for query 'where', helper for where function
 	 */
@@ -96,18 +101,22 @@ class CTable implements Declarator implements Ninja {
 		}
 		_where = w;
 	}
+
 	/**
 	 * Query limit
 	 */
 	@:n public inline function limit(n: Int): Table _limit = n;
+
 	/**
 	 * Starting element for query return
 	 */
 	@:n public inline function begin(n: Int): Table _begin = n;
+
 	/**
 	 * Set page number, use limit for set elements count per page
 	 */
 	public inline function page(n: Int): Table return begin(_limit * n);
+
 	/**
 	 * Select single field for query
 	 */
@@ -115,6 +124,7 @@ class CTable implements Declarator implements Ninja {
 		_select = [s];
 		solo = true;
 	}
+
 	/**
 	 * Get stream for current query
 	 */
@@ -124,6 +134,7 @@ class CTable implements Declarator implements Ninja {
 	}
 
 	private function soloMap(d: Dynamic): Dynamic return Reflect.field(d, _select[0]);
+
 	/**
 	 * Get result for current query
 	 */
@@ -137,6 +148,7 @@ class CTable implements Declarator implements Ninja {
 			}
 		});
 	}
+
 	/**
 	 * Get first for current query
 	 */
@@ -145,9 +157,9 @@ class CTable implements Declarator implements Ninja {
 	}
 
 	private inline function genGetQuery(): String
-		return 'SELECT ' + (
-			_select.length == 0 ? '*' : _select.map(mysql.escapeId).join(', ')
-		) + ' FROM $table' + _where + order + (_limit == null ? '' : ' LIMIT $_begin, $_limit');
+		return 'SELECT ' + (_select.length == 0 ? '*' : _select.map(mysql.escapeId).join(', ')) + ' FROM $table' + _where + order + (
+			_limit == null ? '' : ' LIMIT $_begin, $_limit'
+		);
 
 	/**
 	 * Prepare this table
@@ -164,8 +176,8 @@ class CTable implements Declarator implements Ninja {
 	 * Insert data to table
 	 */
 	public function insert(data: Map<String, DBV>, cb: Bool -> Void, ?p: PosInfos): Void {
-		final keys: Array<String> = [for (f in data.keys()) mysql.escapeId(f)];
-		final values: Array<String> = [for (d in data) d.get(mysql.escape)];
+		final keys: Array<String> = [ for (f in data.keys()) mysql.escapeId(f) ];
+		final values: Array<String> = [ for (d in data) d.get(mysql.escape) ];
 		mysql.action('INSERT INTO $table (' + keys.join(', ') + ') VALUES (' + values.join(', ') + ')', 'insert', p, cb);
 	}
 
@@ -173,7 +185,7 @@ class CTable implements Declarator implements Ninja {
 	 * Update data it table
 	 */
 	public function update(data: Map<String, DBV>, cb: Bool -> Void, ?p: PosInfos): Void {
-		final set: Array<String> = [for (f in data.keys()) mysql.escapeId(f) + '=' + data[f].get(mysql.escape)];
+		final set: Array<String> = [ for (f in data.keys()) mysql.escapeId(f) + '=' + data[f].get(mysql.escape) ];
 		mysql.action('UPDATE $table SET ' + set.join(', ') + _where, cb);
 	}
 

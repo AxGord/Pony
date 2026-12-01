@@ -36,15 +36,11 @@ class NativeFlashTouchInput {
 	}
 
 	private function onDown(e: MouseEvent): Void {
-		if (!InputMode.touchMode()) {
-			TouchManager.down(e.stageX, e.stageY, false);
-		}
+		if (!InputMode.touchMode()) TouchManager.down(e.stageX, e.stageY, false);
 	}
 
 	private function onMove(e: MouseEvent): Void {
-		if (!InputMode.touchMode()) {
-			TouchManager.move(e.stageX, e.stageY, false, 0, e.buttonDown);
-		}
+		if (!InputMode.touchMode()) TouchManager.move(e.stageX, e.stageY, false, 0, e.buttonDown);
 	}
 
 	private function onMouseWheel(e: MouseEvent): Void {
@@ -52,21 +48,15 @@ class NativeFlashTouchInput {
 	}
 
 	private function onTouchUp(e: TouchEvent): Void {
-		if (InputMode.touchMode()) {
-			TouchManager.up(e.stageX, e.stageY, true, e.touchPointID);
-		}
+		if (InputMode.touchMode()) TouchManager.up(e.stageX, e.stageY, true, e.touchPointID);
 	}
 
 	private function onTouchDown(e: TouchEvent): Void {
-		if (InputMode.touchMode()) {
-			TouchManager.down(e.stageX, e.stageY, true, e.touchPointID);
-		}
+		if (InputMode.touchMode()) TouchManager.down(e.stageX, e.stageY, true, e.touchPointID);
 	}
 
 	private function onTouchMove(e: TouchEvent): Void {
-		if (InputMode.touchMode()) {
-			TouchManager.move(e.stageX, e.stageY, true, e.touchPointID);
-		}
+		if (InputMode.touchMode()) TouchManager.move(e.stageX, e.stageY, true, e.touchPointID);
 	}
 
 }

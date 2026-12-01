@@ -14,8 +14,7 @@ import pony.geom.Point;
  * NodeRepeat
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-final class NodeRepeat extends Node {
+@:nullSafety(Strict) final class NodeRepeat extends Node {
 
 	public var graphics: Graphics;
 

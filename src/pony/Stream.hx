@@ -28,9 +28,7 @@ class Stream<T> {
 	dynamic public function take(d: T -> Void, ?compl: Void -> Void, ?err: Dynamic -> Void): Void {
 		if (err == null) err = Tools.errorFunction;
 		if (compl == null) compl = Tools.nullFunction0;
-		if (fail != null) {
-			err(fail);
-		}
+		if (fail != null) err(fail);
 		for (e in result) d(e);
 		if (complite) {
 			compl();

@@ -9,133 +9,53 @@
 		"munit"
 	],
 	"rules": {
-		"unused-public-member": {
-			"enabled": false
-		},
+		"unused-public-member": false,
 		"redundant-parens": {
 			"atoms": true,
 			"sameOperatorLeft": true,
 			"comparisonOperands": true
 		},
-		"anon-type-dup": {
-			"enabled": true
-		},
-		"case-pattern-separator": {
-			"enabled": true
-		},
-		"collapse-nested-switch": {
-			"enabled": true
-		},
-		"cond-assign-merge": {
-			"enabled": true
-		},
-		"dead-binder-counter-loop": {
-			"enabled": true
-		},
-		"doc-coverage": {
-			"enabled": false
-		},
-		"explicit-local-type": {
-			"enabled": true
-		},
-		"field-init-in-constructor": {
-			"enabled": true
-		},
-		"hoist-branch-string-affix": {
-			"enabled": true
-		},
-		"hoist-embedded-assignment": {
-			"enabled": true
-		},
-		"import-order": {
-			"enabled": true
-		},
-		"join-override-chain": {
-			"enabled": true
-		},
-		"join-string-append": {
-			"enabled": true
-		},
-		"magic-number": {
-			"enabled": false
-		},
-		"misplaced-type-doc": {
-			"enabled": true
-		},
-		"no-underscore-prefix": {
-			"enabled": true
-		},
-		"orphan-accessor": {
-			"enabled": true
-		},
+		"anon-type-dup": true,
+		"case-pattern-separator": true,
+		"collapse-nested-switch": true,
+		"cond-assign-merge": true,
+		"dead-binder-counter-loop": true,
+		"doc-coverage": false,
+		"explicit-local-type": true,
+		"field-init-in-constructor": true,
+		"hoist-branch-string-affix": true,
+		"hoist-embedded-assignment": true,
+		"import-order": true,
+		"join-override-chain": true,
+		"join-string-append": true,
+		"magic-number": false,
+		"misplaced-type-doc": true,
+		"no-underscore-prefix": true,
+		"orphan-accessor": true,
 		"oversized-type": {
 			"maxMembers": 100
 		},
-		"prefer-doc-comment": {
-			"enabled": true
-		},
-		"prefer-exists": {
-			"enabled": true
-		},
-		"prefer-for-in": {
-			"enabled": true
-		},
-		"prefer-foreach": {
-			"enabled": true
-		},
-		"prefer-keyvalue-loop": {
-			"enabled": true
-		},
-		"prefer-line-comment": {
-			"enabled": true
-		},
-		"prefer-lpad": {
-			"enabled": true
-		},
-		"prefer-typed-throw": {
-			"enabled": true
-		},
-		"redundant-ascription": {
-			"enabled": true
-		},
-		"redundant-cast-type": {
-			"enabled": true
-		},
-		"redundant-lambda-wrapper": {
-			"enabled": true
-		},
-		"redundant-map-exists": {
-			"enabled": true
-		},
-		"redundant-property-access": {
-			"enabled": true
-		},
-		"redundant-replace-loop": {
-			"enabled": true
-		},
-		"redundant-tostring": {
-			"enabled": true
-		},
-		"redundant-trailing-comma": {
-			"enabled": true
-		},
-		"return-reassign-ternary": {
-			"enabled": true
-		},
-		"shorten-type-ref": {
-			"enabled": true
-		},
-		"static-constant": {
-			"enabled": true
-		},
-		"string-literal-dup": {
-			"enabled": false
-		},
-		"try-catch-null-guard": {
-			"enabled": true
-		},
-		"while-true-condition": {
-			"enabled": true
-		}
+		"prefer-doc-comment": true,
+		"prefer-exists": true,
+		"prefer-for-in": true,
+		"prefer-foreach": true,
+		"prefer-keyvalue-loop": true,
+		"prefer-line-comment": true,
+		"prefer-lpad": true,
+		"prefer-typed-throw": true,
+		"redundant-ascription": true,
+		"redundant-cast-type": true,
+		"redundant-lambda-wrapper": true,
+		"redundant-map-exists": true,
+		"redundant-property-access": true,
+		"redundant-replace-loop": true,
+		"redundant-tostring": true,
+		"redundant-trailing-comma": true,
+		"return-reassign-ternary": true,
+		"shorten-type-ref": true,
+		"static-constant": true,
+		"string-literal-dup": false,
+		"try-catch-null-guard": true,
+		"while-true-condition": true
 	}
 }

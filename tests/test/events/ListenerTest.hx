@@ -17,16 +17,14 @@ class ListenerTest {
 
 	private var tl: L = null;
 
-	@Test
-	public function empty(): Void {
+	@Test public function empty(): Void {
 		var b: Bool = false;
 		final l: Listener0 = function() b = true;
 		l.call(new SignalControllerInner0(null));
 		Assert.isTrue(b);
 	}
 
-	@Test
-	public function arg(): Void {
+	@Test public function arg(): Void {
 		var b: Bool = false;
 		final l: Listener1<Bool> = function(f: Bool, c: SignalController): Void {
 			b = !f;
@@ -41,8 +39,7 @@ class ListenerTest {
 		Assert.isFalse(b);
 	}
 
-	@Test
-	public function enumTest(): Void {
+	@Test public function enumTest(): Void {
 		final l: Listener1<L> = enumHandler;
 		final c: SignalControllerInner1<L> = new SignalControllerInner1<L>(null);
 		l.call(L.B, c);

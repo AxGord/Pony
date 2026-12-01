@@ -29,9 +29,7 @@ class License {
 							allowRemove = true;
 							break;
 						}
-						if (c.length > 0) {
-							break;
-						}
+						if (c.length > 0) break;
 						n++;
 					}
 					if (!allowRemove) continue;
@@ -80,22 +78,18 @@ class License {
 						}
 						var flag: Bool = true;
 						if (data.length == n) {
-							for (i in 0...n) {
-								if (data[i] != lines[i]) {
-									flag = false;
-									break;
-								}
+							for (i in 0...n) if (data[i] != lines[i]) {
+								flag = false;
+								break;
 							}
 						} else {
 							flag = false;
 						}
 						if (!flag) {
 							var ok: Bool = false;
-							for (line in lines) {
-								if (line.toLowerCase().indexOf('copyright') != -1) {
-									ok = true;
-									break;
-								}
+							for (line in lines) if (line.toLowerCase().indexOf('copyright') != -1) {
+								ok = true;
+								break;
 							}
 							if (ok) {
 								Sys.println('Update license in file $file');
@@ -138,12 +132,11 @@ class License {
 	private static function parseArgsAndGenLicense(tpl: String, args: Array<String>): Void {
 		final na: Array<String> = [];
 		var email: String = null;
-		for (a in args) {
+		for (a in args)
 			if (a.indexOf('@') != -1)
 				email = a;
 			else
 				na.push(a);
-		}
 		final author: String = na.join(' ');
 		genLicense(tpl, author, email);
 	}

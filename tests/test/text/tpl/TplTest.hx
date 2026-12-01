@@ -16,13 +16,11 @@ class TplTest {
 
 	public var tplPut: Class<ITplPut>;
 
-	@Before
-	public inline function setup(): Void {
+	@Before public inline function setup(): Void {
 		tplPut = Ttt;
 	}
 
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		final t: Tpl = new Tpl(this, '123 < _ f=", ">%id%</_f>  e% qwe = "15%df% <_n2>weg</_n2>6" %');
 		var flag: Bool = false;
 		t.gen(null, null, function(r: String): Void {
@@ -34,8 +32,7 @@ class TplTest {
 
 
 	#if neko
-	@Test
-	public function dir(): Void {
+	@Test public function dir(): Void {
 		final d: Dir = Tools.currentDir() + 'tpls';
 		final td: TplDir = new TplDir(d, this);
 		var flag: Bool = false;
@@ -46,8 +43,7 @@ class TplTest {
 		Assert.isTrue(flag);
 	}
 
-	@Test
-	public function system(): Void {
+	@Test public function system(): Void {
 		final d: Dir = Tools.currentDir() + 'system';
 		final s: TplSystem = new TplSystem(d, this);
 		// s.gen('index', null, function(r:String) trace(r));
@@ -66,25 +62,21 @@ class TplTest {
 
 }
 
-typedef TData = {
-	?id: Int,
-	?username: String
-};
+typedef TData = { ?id: Int, ?username: String };
 
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class Ttt extends TplPut<TData, {}> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (name == 'f') {
-			final r: Array<String> = [for (i in 0...3) @await sub({ id: i }, null, Ttt, content)];
+			final r: Array<String> = [ for (i in 0...3) @await sub({ id: i }, null, Ttt, content) ];
 			return r.join(arg == null ? '' : arg);
-		} else
+		} else {
 			return @await super.tag(name, content, arg, args, kid);
+		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		if (name == 'username')
 			return 'world';
 		else if (name == 'id')

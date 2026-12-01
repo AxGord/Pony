@@ -9,7 +9,7 @@ class ZeroPlaceCore<T> extends BaseLayoutCore<T> {
 	override public function update(): Void {
 		if (objects == null) return;
 		if (!ready) return;
-		switch (objects.length) {
+		switch objects.length {
 			case 0:
 				_w = 0;
 				_h = 0;

@@ -85,18 +85,15 @@ class Tooltip {
 			longTextField.y = distanceBetweenTextFields + textField.getTextHeight() + textField.y;
 		}
 
-		if (background != null && textField != null) {
+		if (background != null && textField != null)
 			background.height = bgExtraHeight - background.y + textField.getTextHeight() + textField.y;
-		}
-		if (longBackground != null && longTextField != null) {
+		if (longBackground != null && longTextField != null)
 			longBackground.height = longBgExtraHeight - longBackground.y + longTextField.getTextHeight() + longTextField.y;
-		}
 		longBackground.visible = longTextField != null && longTextField.text != '';
-
 	}
 
 	private function listener(e: TouchManagerEvent): Void {
-		switch (e.type) {
+		switch e.type {
 			case TouchEventType.Hover:
 				_tooltip.visible = true;
 				if (_previousTarget != e.target) {

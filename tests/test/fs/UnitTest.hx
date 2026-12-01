@@ -6,8 +6,7 @@ import pony.fs.Dir;
 class UnitTest {
 
 	#if (neko || cpp || nodejs)
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		final v: Dir = '.';
 		Assert.areEqual(v.toString(), '.');
 	}

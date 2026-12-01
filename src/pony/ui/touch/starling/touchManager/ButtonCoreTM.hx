@@ -18,7 +18,7 @@ class ButtonCoreTM extends ButtonCore {
 	}
 
 	public static function eventsTransition(e: TouchManagerEvent, core: ButtonCore): Void {
-		switch (e.type) {
+		switch e.type {
 			case Hover:
 				core.mouseOver(false);
 			case Over:

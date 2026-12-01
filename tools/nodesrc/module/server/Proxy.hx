@@ -45,14 +45,12 @@ import pony.NPM;
 		if (@:nullSafety(Off) (port == null)) throw 'port not set';
 		logf(function() return 'Start proxy server on ${port} to ${target} target');
 		if (@:nullSafety(Off) (slow == null) && cachePath == null) {
-			NPM.http_proxy.createProxyServer({
-				target: target,
-				headers: {'Host': @:nullSafety(Off) '127.0.0.1:${port}'}
-			}).on('error', errorHandler).listen(port);
+			NPM.http_proxy.createProxyServer({ target: target, headers: { 'Host': @:nullSafety(Off) '127.0.0.1:${port}' } })
+				.on('error', errorHandler)
+				.listen(port);
 		} else {
 			proxy = NPM.http_proxy.createProxyServer();
-			if (cachePath != null)
-				proxy.on('proxyRes', proxyResHandler);
+			if (cachePath != null) proxy.on('proxyRes', proxyResHandler);
 			if (@:nullSafety(Off) (slow != null))
 				Http.createServer(httpSlowServerHandler).listen(cast port);
 			else if (cachePath != null)
@@ -63,9 +61,7 @@ import pony.NPM;
 	}
 
 	private function errorHandler(err: Error, req: IncomingMessage, res: ServerResponse): Void {
-		res.writeHead(500, {
-			'Content-Type': 'text/plain'
-		});
+		res.writeHead(500, { 'Content-Type': 'text/plain' });
 		res.end('Something went wrong.');
 	}
 
@@ -82,11 +78,8 @@ import pony.NPM;
 
 	private function httpSlowServerHandler(req: IncomingMessage, res: ServerResponse): Void {
 		log('Slow proxy request: ' + target);
-		Node.setTimeout(function () {
-			proxy.web(req, res, {
-				target: target,
-				changeOrigin: true
-			});
+		Node.setTimeout(function() {
+			proxy.web(req, res, { target: target, changeOrigin: true });
 		}, cast slow);
 	}
 
@@ -96,18 +89,12 @@ import pony.NPM;
 		rpath = StringTools.replace(rpath, '//', '/').split('?')[0];
 		if (FileSystem.exists(rpath)) {
 			if (httpPath != null && cachePath == httpPath)
-				proxy.web(req, res, cast {
-					target: @:nullSafety(Off) 'http://127.0.0.1:$httpPort',
-					changeOrigin: true
-				});
+				proxy.web(req, res, cast { target: @:nullSafety(Off) 'http://127.0.0.1:$httpPort', changeOrigin: true });
 			else
 				throw 'sorry';
 		} else {
 			req.headers.remove('accept-encoding');
-			proxy.web(req, res, cast {
-				target: target,
-				changeOrigin: true
-			});
+			proxy.web(req, res, cast { target: target, changeOrigin: true });
 		}
 	}
 

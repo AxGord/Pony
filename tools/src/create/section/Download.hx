@@ -26,9 +26,7 @@ class Download extends Section {
 	public function result(): Xml {
 		init();
 		set('path', path);
-		for (lib in list) {
-			xml.addChild(lib.xml());
-		}
+		for (lib in list) xml.addChild(lib.xml());
 		return xml;
 	}
 

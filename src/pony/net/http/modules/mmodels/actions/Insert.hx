@@ -66,16 +66,15 @@ class InsertConnect extends ActionConnect {
 			}
 			if (v == null)
 				ca.push(null);
-			else
-				switch (value) {
-					case 'String':
-						ca.push(v.trim());
-					case 'Int':
-						ca.push(Std.parseInt(v));
-					case _:
-						cpq.connection.error('Type ' + value + ' not supported');
-						return true;
-				}
+			else switch value {
+				case 'String':
+					ca.push(v.trim());
+				case 'Int':
+					ca.push(Std.parseInt(v));
+				case _:
+					cpq.connection.error('Type ' + value + ' not supported');
+					return true;
+			}
 		}
 		callCheck(ca, function(r: ActResult) {
 			ma[base.id] = { values: h, result: r };
@@ -96,8 +95,7 @@ class InsertConnect extends ActionConnect {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class InsertPut extends TplPut<InsertConnect, CPQ> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (!a.checkAccess()) return '';
 		if (content == null || args.exists('auto')) {
 			var fixList = [];
@@ -106,16 +104,17 @@ class InsertPut extends TplPut<InsertConnect, CPQ> {
 			var hasFile: Bool = false;
 			final ma: Map<Int, { values: Map<String, String>, result: ActResult }> = cast a.storage;
 			final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.base.id];
-			if (m == null)
+			if (m == null) {
 				for (k in a.base.args.keys()) {
 					r += inputE(k, '', fixList.indexOf(k) != -1);
 					if (isFile(k)) hasFile = true;
 				}
-			else
+			} else {
 				for (k in a.base.args.keys()) {
 					r += inputE(k, m.values.exists(k) ? m.values.get(k) : '', fixList.indexOf(k) != -1);
 					if (isFile(k)) hasFile = true;
 				}
+			}
 			a.clr();
 			final f = hasFile ? ' enctype="multipart/form-data"' : '';
 			return '<form action="" method="POST"$f>'
@@ -147,7 +146,7 @@ class InsertPut extends TplPut<InsertConnect, CPQ> {
 		final m = ma[a.base.id];
 		final r: ActResult = m == null ? null : m.result;
 		var st: String = null;
-		if (r != null) switch (r) {
+		if (r != null) switch r {
 			case OK: st = '';
 			case ERROR(e): st = e.exists(arg) ? e.get(arg) : '';
 			case DBERROR: st = 'DataBase error';
@@ -160,8 +159,7 @@ class InsertPut extends TplPut<InsertConnect, CPQ> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class InsertPutSub extends TplPut<InsertConnect, CPQ> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return a.base.args.exists(name)
 			? @await sub({ o: a, arg: name }, b, InsertPutArg, content)
 			: @await super.tag(name, content, arg, args, kid);
@@ -172,9 +170,8 @@ class InsertPutSub extends TplPut<InsertConnect, CPQ> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class InsertPutArg extends TplPut<{ o: InsertConnect, arg: String }, CPQ> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		switch name {
 			case 'default':
 				return st() == null ? @await tplData(content) : '';
 			case 'ok':
@@ -187,8 +184,7 @@ class InsertPutArg extends TplPut<{ o: InsertConnect, arg: String }, CPQ> {
 		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		if (name == 'error') {
 			final s = st();
 			return s != null ? s : '';
@@ -196,9 +192,9 @@ class InsertPutArg extends TplPut<{ o: InsertConnect, arg: String }, CPQ> {
 		if (name == 'value') {
 			final ma: Map<Int, { values: Map<String, String>, result: ActResult }> = b.connection.sessionStorage.get('modelsActions');
 			final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.o.base.id];
-			if (m == null)
+			if (m == null) {
 				return '';
-			else {
+			} else {
 				// trace(m.values);
 				return m.values.exists(a.arg) ? m.values.get(a.arg) : '';
 			}
@@ -212,7 +208,7 @@ class InsertPutArg extends TplPut<{ o: InsertConnect, arg: String }, CPQ> {
 		final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.o.base.id];
 		final r: ActResult = m == null ? null : m.result;
 		var st: String = null;
-		if (r != null) switch (r) {
+		if (r != null) switch r {
 			case OK: st = '';
 			case ERROR(e): st = e.exists(a.arg) ? e.get(a.arg) : '';
 			case DBERROR: st = 'DataBase error';

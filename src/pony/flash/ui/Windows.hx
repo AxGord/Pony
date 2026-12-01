@@ -21,15 +21,14 @@ abstract Windows(WindowsImpl) {
 
 }
 
-@:nullSafety(Strict)
-private class WindowsImpl {
+@:nullSafety(Strict) private class WindowsImpl {
 
 	private final map: Map<String, Window> = [];
 	private final st: MovieClip;
 
 	public function new(st: MovieClip) {
 		this.st = st;
-		final chs = [for (e in st.childrens()) e];
+		final chs = [ for (e in st.childrens()) e ];
 		for (ch in chs) if (Std.is(ch, Window)) {
 			final e: Window = cast ch;
 			map[e.name] = e;
@@ -44,7 +43,7 @@ private class WindowsImpl {
 	public function blurOn(): Void {
 		final filter = new BlurFilter();
 		filter.quality = 3;
-		switch (st.stage.quality) {
+		switch st.stage.quality {
 			case StageQuality.LOW:
 			case StageQuality.MEDIUM:
 				Lib.current.alpha = 0.05;

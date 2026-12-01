@@ -1,11 +1,6 @@
 package pony.color;
 
-typedef ColorImpl = {
-	a: Int,
-	r: Int,
-	g: Int,
-	b: Int
-}
+typedef ColorImpl = { a: Int, r: Int, g: Int, b: Int }
 
 /**
  * Color, can be negative

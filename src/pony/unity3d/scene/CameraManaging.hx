@@ -35,13 +35,10 @@ using hugs.HUGSWrapper;
 	private var distance: Float = 10.0;
 	private var xActualSpeed: Float = 0.0;
 	private var yActualSpeed: Float = 0.0;
-	@:meta(UnityEngine.HideInInspector)
-	private var x: Float = 0.0;
-	@:meta(UnityEngine.HideInInspector)
-	private var y: Float = 0.0;
+	@:meta(UnityEngine.HideInInspector) private var x: Float = 0.0;
+	@:meta(UnityEngine.HideInInspector) private var y: Float = 0.0;
 	private var isInverted: Bool;
-	@:meta(UnityEngine.HideInInspector)
-	private var vector: unityengine.Vector3;
+	@:meta(UnityEngine.HideInInspector) private var vector: unityengine.Vector3;
 
 	private function clampAngle(angle: Float, min: Float, max: Float) {
 		if (angle < -360) angle -= 360;
@@ -60,7 +57,6 @@ using hugs.HUGSWrapper;
 	}
 
 	private function LateUpdate(): Void {
-
 		var changed: Bool = liveUpdate;
 		#if touchscript
 		if (target.active && Helper.touchDown && !Helper.doubleDown) {
@@ -139,14 +135,14 @@ using hugs.HUGSWrapper;
 			} else if (distance + m <= minDist) {
 				m = minDist - distance;
 				distance = minDist;
-			} else
+			} else {
 				distance += m;
+			}
 
 			transform.Translate(unityengine.Vector3.forward.mul(m));
 		}
 		#else
 		if (isInverted) {
-
 			if (unityengine.Input.GetAxis('Mouse ScrollWheel') < 0 && distance > minDist) {
 				distance -= zoomSpeed;
 				this.transform.Translate(unityengine.Vector3.forward.mul(zoomSpeed));
@@ -179,7 +175,6 @@ using hugs.HUGSWrapper;
 			distance -= zs;
 			transform.Translate(unityengine.Vector3.forward.mul(zs));
 		}
-
 	}
 
 }

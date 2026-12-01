@@ -11,14 +11,12 @@ import pony.text.tpl.TplPut;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MVKPut extends TplPut<MVKConnect, {}> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (name == 'vkontakte') {
-			if (content == null) {
+			if (content == null)
 				return '${a.token}';
-			} else {
+			else
 				return @await sub(a, null, MVKPutSub, content);
-			}
 		} else {
 			return @await super.tag(name, content, arg, args, kid);
 		}

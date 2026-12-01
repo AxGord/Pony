@@ -10,7 +10,7 @@ import pony.net.INet;
  * use with IRPC
  * @author AxGord <axgord@gmail.com>
  */
-class RPC<T:IRPC> extends RPCBase<T> implements HasSignal {
+class RPC<T: IRPC> extends RPCBase<T> implements HasSignal {
 
 	public var socket: INet;
 

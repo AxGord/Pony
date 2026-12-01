@@ -83,12 +83,10 @@ using pony.text.TextTools;
 	private inline function get_fullPath(): Unit return this.fullPath;
 
 	private inline function get_fullDir(): Dir {
-		return [
-			for (e in this.wayStringIterator()) {
-				final r: Null<String> = e.allBeforeLastWithNull('/');
-				r != null ? (r: String) : '.';
-			}
-		];
+		return [ for (e in this.wayStringIterator()) {
+			final r: Null<String> = e.allBeforeLastWithNull('/');
+			r != null ? (r: String) : '.';
+		} ];
 	}
 
 	public inline function copyToFile(to: Unit): Void {

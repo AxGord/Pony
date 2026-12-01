@@ -9,8 +9,7 @@ import pony.ui.touch.TouchableBase;
  * OpenFL TouchableMouse
  * @author AxGord <axgord@gmail.com>
  */
-@:access(pony.ui.touch.TouchableBase)
-class TouchableMouse {
+@:access(pony.ui.touch.TouchableBase) class TouchableMouse {
 
 	public static var down(default, null): Bool = false;
 

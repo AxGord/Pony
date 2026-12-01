@@ -6,33 +6,31 @@ import pony.geom.Point;
  * Matrix
  * @author AxGord <axgord@gmail.com>
  */
-@:forward(push, pop, length) @:nullSafety(Strict)
-abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
+@:forward(push, pop, length)
+@:nullSafety(Strict) abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
 
 	public inline function get(p: Point<Int>): T return this[p.x][p.y];
 
 	public inline function set(p: Point<Int>, value: T): T return this[p.x][p.y] = value;
 
-	public function cut(x: Int, y: Int): Matrix<T> return [for (i in 0...x) [for (j in 0...y) this[i][j]]];
+	public function cut(x: Int, y: Int): Matrix<T> return [ for (i in 0...x) [ for (j in 0...y) this[i][j] ] ];
 
 	public function hor(d: Int): Matrix<T> {
-		return if (d > 0)
-			[
-				for (e in this) [for (i in 0...e.length) if (i + d < e.length)
+		return if (d > 0) [ for (e in this)
+			[ for (i in 0...e.length)
+				if (i + d < e.length)
 					e[i + d]
 				else
 					e[i + d - e.length]
-				]
-			];
-		else if (d < 0)
-			[
-				for (e in this) [for (i in 0...e.length) if (i + d >= 0)
+			]
+		] else if (d < 0) [ for (e in this)
+			[ for (i in 0...e.length)
+				if (i + d >= 0)
 					e[i + d]
 				else
 					e[i + d + e.length]
-				]
-			];
-		else
+			]
+		] else
 			this;
 	}
 
@@ -40,7 +38,7 @@ abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
 	 * Creates a new List by applying function `f` to all matrix elements.
 	 * The order of elements is preserved.
 	**/
-	public function map<B>(f: T -> B): Matrix<B> return [for (x in this) [for (y in x) f(y)]];
+	public function map<B>(f: T -> B): Matrix<B> return [ for (x in this) [ for (y in x) f(y) ] ];
 
 	public function indexOf(e: T): Null<Point<Int>> {
 		for (x in 0...this.length) {
@@ -56,28 +54,34 @@ abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
 	public function iterator(): Iterator<T> {
 		var x: UInt = 0;
 		var y: UInt = 0;
-		return { hasNext: () -> x < this.length && y < this[x].length, next: () -> {
-			final r: T = this[x++][y];
-			if (x >= this.length) {
-				x = 0;
-				y++;
+		return {
+			hasNext: () -> x < this.length && y < this[x].length,
+			next: () -> {
+				final r: T = this[x++][y];
+				if (x >= this.length) {
+					x = 0;
+					y++;
+				}
+				r;
 			}
-			r;
-		} }
+		}
 	}
 
 	#if (haxe_ver >= '4.0.0')
 	extern public inline function keyValueIterator(): KeyValueIterator<Point<UInt>, T> {
 		var x: UInt = 0;
 		var y: UInt = 0;
-		return { hasNext: () -> x < this.length && y < this[x].length, next: () -> {
-			final r: { key: Point<UInt>, value: T } = { key: new Point(x, y), value: this[x++][y] }
-			if (x >= this.length) {
-				x = 0;
-				y++;
+		return {
+			hasNext: () -> x < this.length && y < this[x].length,
+			next: () -> {
+				final r: { key: Point<UInt>, value: T } = { key: new Point(x, y), value: this[x++][y] }
+				if (x >= this.length) {
+					x = 0;
+					y++;
+				}
+				r;
 			}
-			r;
-		} }
+		}
 	}
 	#end
 
@@ -106,7 +110,8 @@ abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
 		return result;
 	}
 
-	public static function create<T>(x: Int, y: Int, v: T): Matrix<T> return [for (_ in 0...x) [for (_ in 0...y) v]];
+	public static function create<T>(x: Int, y: Int, v: T): Matrix<T> return [ for (_ in 0...x) [ for (_ in 0...y) v ] ];
 
 	// todo: ver, rotate, math op
+
 }

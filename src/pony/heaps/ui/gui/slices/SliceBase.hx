@@ -17,8 +17,7 @@ import pony.magic.HasLink;
  * SliceBase
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-final class SliceBase implements HasLink {
+@:nullSafety(Strict) final class SliceBase implements HasLink {
 
 	private final tiles: Array<Tile>;
 	private final groups: Map<Int, TileGroup> = [];

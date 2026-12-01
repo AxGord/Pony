@@ -4,7 +4,7 @@ package pony.magic;
  * ChainUnit
  * @author AxGord <axgord@gmail.com>
  */
-class ChainUnit<T, C:Chain<T>> implements IChain<T, C> {
+class ChainUnit<T, C: Chain<T>> implements IChain<T, C> {
 
 	public var id(default, null): Int;
 	public var nextUnit(default, null): T;

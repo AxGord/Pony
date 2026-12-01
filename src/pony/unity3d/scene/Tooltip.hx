@@ -27,25 +27,20 @@ using hugs.HUGSWrapper;
 	public var colorMod: Color;
 	public var texture: Texture;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var lighted: Bool = false;
+	@:meta(UnityEngine.HideInInspector) private var lighted: Bool = false;
 	private var savedColors: Array<Color>;
 	private var savedColorsNames: Array<String>;
-	@:meta(UnityEngine.HideInInspector)
-	private var subs: Bool;
+	@:meta(UnityEngine.HideInInspector) private var subs: Bool;
 	private var subObjects: Array<Transform>;
-	@:meta(UnityEngine.HideInInspector)
-	private var ovr: MouseHelper;
+	@:meta(UnityEngine.HideInInspector) private var ovr: MouseHelper;
 
 	public function saveColors(): Void {
 		savedColors = [];
 		savedColorsNames = [];
-		for (e in subObjects) {
-			for (cname in colorVariants) if (e.renderer.material.HasProperty(cname)) {
-				savedColors.push(e.renderer.material.GetColor(cname));
-				savedColorsNames.push(cname);
-				break;
-			}
+		for (e in subObjects) for (cname in colorVariants) if (e.renderer.material.HasProperty(cname)) {
+			savedColors.push(e.renderer.material.GetColor(cname));
+			savedColorsNames.push(cname);
+			break;
 		}
 	}
 
@@ -59,12 +54,10 @@ using hugs.HUGSWrapper;
 	public function lightUp(): Void {
 		if (lighted) return;
 		lighted = true;
-		for (e in subObjects) {
-			for (cname in colorVariants) if (e.renderer.material.HasProperty(cname)) {
-				final sColor = e.renderer.material.GetColor(cname);
-				e.renderer.material.SetColor(cname, new Color(sColor.r + colorMod.r, sColor.g + colorMod.g, sColor.b + colorMod.b));
-				break;
-			}
+		for (e in subObjects) for (cname in colorVariants) if (e.renderer.material.HasProperty(cname)) {
+			final sColor = e.renderer.material.GetColor(cname);
+			e.renderer.material.SetColor(cname, new Color(sColor.r + colorMod.r, sColor.g + colorMod.g, sColor.b + colorMod.b));
+			break;
 		}
 	}
 
@@ -72,12 +65,10 @@ using hugs.HUGSWrapper;
 		if (!lighted) return;
 		lighted = false;
 		var i: Int = 0;
-		for (e in subObjects) {
-			try {
-				e.renderer.material.SetColor(savedColorsNames[i], savedColors[i]);
-				i++;
-			} catch (_: Dynamic) {}
-		}
+		for (e in subObjects) try {
+			e.renderer.material.SetColor(savedColorsNames[i], savedColors[i]);
+			i++;
+		} catch (_: Dynamic) {}
 	}
 
 	private function Start(): Void {
@@ -86,16 +77,15 @@ using hugs.HUGSWrapper;
 				colorMod = pony.unity3d.Tooltip.defaultColorMod.value;
 			else
 				pony.unity3d.Tooltip.defaultColorMod.add(onDCL);
-		} else
+		} else {
 			pony.unity3d.Tooltip.defaultColorMod.value = colorMod;
+		}
 		if (pony.unity3d.Tooltip.texture == null) pony.unity3d.Tooltip.texture = texture;
 
 		final it: NativeArrayIterator<Transform> = cast gameObject.getComponentsInChildrenOfType(Transform);
-		subObjects = [for (e in it) if (e != transform && e.renderer != null) e];
+		subObjects = [ for (e in it) if (e != transform && e.renderer != null) e ];
 		subs = subObjects.length > 0;
-		if (!subs) {
-			subObjects = [transform];
-		}
+		if (!subs) subObjects = [transform];
 
 		TouchManager.addListener(this.transform, over, [TouchEventType.Hover, TouchEventType.Over, TouchEventType.Down]);
 		TouchManager.addListener(this.transform, out, [TouchEventType.HoverOut, TouchEventType.Out]);

@@ -52,9 +52,11 @@ class HttpServer {
 
 		if (spdyConf == null) return;
 		trace(spdyConf);
-		final options = { key: Fs.readFileSync('${Node.__dirname}/keys/spdy-key.pem'), cert: Fs.readFileSync(
-			'${Node.__dirname}/keys/spdy-cert.pem'
-		), ca: Fs.readFileSync('${Node.__dirname}/keys/spdy-csr.pem') };
+		final options = {
+			key: Fs.readFileSync('${Node.__dirname}/keys/spdy-key.pem'),
+			cert: Fs.readFileSync('${Node.__dirname}/keys/spdy-cert.pem'),
+			ca: Fs.readFileSync('${Node.__dirname}/keys/spdy-csr.pem')
+		};
 
 		spdyServer = spdy.createServer(options, listen).listen(spdyConf.hasField('port') ? spdyConf.port : 443, createSpdyHandler);
 	}
@@ -88,7 +90,7 @@ class HttpServer {
 		for (k => value in fixedHeaders) res.setHeader(k, value);
 		final multi: String = 'multipart/form-data';
 		final contentType: String = req.headers.field('content-type');
-		switch (req.method) {
+		switch req.method {
 			case 'POST' if (contentType.length >= multi.length && contentType.substr(0, multi.length) == multi):
 				final me: HttpServer = this;
 				final multiparty = Type.createInstance(multipartyForm(), []);
@@ -103,9 +105,7 @@ class HttpServer {
 							a.address + ':' + a.port;
 						}
 						final map: Map<String, String> = [];
-						for (k in fields.fields()) {
-							map[k] = fields.field(k)[0];
-						}
+						for (k in fields.fields()) map[k] = fields.field(k)[0];
 						for (k in files.fields()) {
 							final f: Dynamic = files.field(k)[0];
 							if (f.size > 0) map[k] = f.headers.field('content-type') + ':' + f.path;

@@ -17,7 +17,6 @@ import unityengine.GameObject;
 	private var glast: GameObject;
 
 	override private function Start(): Void {
-
 		core.changeVisual.add(goRestore);
 
 		for (i in 0...goOvers.Length) if (goOvers[i] != null) {

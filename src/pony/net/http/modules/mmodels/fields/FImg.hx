@@ -35,18 +35,15 @@ class FImg extends Field {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 @:keep class FImgPut extends pony.text.tpl.TplPut<FImg, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return @await sub(this, get(name), FImgPutSub, content);
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return get(name);
 	}
 
-	@:async
-	public function html(f: String): String {
+	@:async public function html(f: String): String {
 		return '<img src="${get(f)}" width="200px"/>';
 	}
 
@@ -57,8 +54,7 @@ class FImg extends Field {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 @:keep class FImgPutSub extends pony.text.tpl.Valuator<FImgPut, String> {
 
-	@:async
-	override public function valu(name: String, arg: String): String {
+	@:async override public function valu(name: String, arg: String): String {
 		return switch name {
 			case 'orig': b;
 			case 'small': 'small_' + b;

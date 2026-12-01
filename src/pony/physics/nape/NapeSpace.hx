@@ -13,8 +13,7 @@ import pony.time.DT;
  * NapeSpace
  * @author AxGord <axgord@gmail.com>
  */
-@:forward()
-abstract NapeSpace(NapeSpaceBase) from NapeSpaceBase to NapeSpaceBase {
+@:forward() abstract NapeSpace(NapeSpaceBase) from NapeSpaceBase to NapeSpaceBase {
 
 	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
 		this = new NapeSpaceBase(w, h, gravity);

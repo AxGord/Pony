@@ -85,10 +85,11 @@ import pony.ui.xml.RepeatObject;
 
 	private function update(): Void {
 		if (parent != null) {
-			if (count < targetCount)
+			if (count < targetCount) {
 				while (count < targetCount) add();
-			else
+			} else {
 				while (count > targetCount) rm();
+			}
 		}
 	}
 

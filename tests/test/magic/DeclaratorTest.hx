@@ -6,14 +6,12 @@ import pony.magic.Declarator;
 
 class DeclaratorTest {
 
-	@Test
-	public function staticInit(): Void {
+	@Test public function staticInit(): Void {
 		Assert.areEqual(DeclaratorTestHelper.b, DeclaratorTestHelper.a);
 		Assert.areEqual(DeclaratorTestHelper.b, 'hello');
 	}
 
-	@Test
-	public function const(): Void {
+	@Test public function const(): Void {
 		final d: DeclaratorTestHelper = new DeclaratorTestHelper(5, 6);
 		Assert.areEqual(d.sum(), 11);
 
@@ -21,8 +19,7 @@ class DeclaratorTest {
 		Assert.areEqual(d.sum(), 8);
 	}
 
-	@Test
-	public function subEmpty(): Void {
+	@Test public function subEmpty(): Void {
 		final d: DeclaratorTestHelperSub = new DeclaratorTestHelperSub(3, 5, 6);
 		Assert.areEqual(d.sum(), 33);
 

@@ -78,9 +78,7 @@ class TextTable extends TextTableCore {
 
 		if (align != null) {
 			final pos: Point<Float> = GeomTools.center(
-				new Point<Float>(point.width, point.height),
-				[new Point(t.width, t.height)],
-				style.border, false, align
+				new Point<Float>(point.width, point.height), [new Point(t.width, t.height)], style.border, false, align
 			)[0];
 			t.x = point.x + pos.x;
 			t.y = point.y + pos.y;

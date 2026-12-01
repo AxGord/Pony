@@ -24,9 +24,7 @@ class Server extends Section {
 			add('path', httpPath);
 			add('port', '$httpPort');
 		}
-		if (haxe) {
-			add('haxe', '$haxePort');
-		}
+		if (haxe) add('haxe', '$haxePort');
 		if (sniff) {
 			final sniff: Xml = Xml.createElement('sniff');
 			sniff.addChild(XmlTools.node('server', '3000'));

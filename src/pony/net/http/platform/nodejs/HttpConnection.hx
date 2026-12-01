@@ -72,11 +72,10 @@ class HttpConnection extends pony.net.http.HttpConnection implements IHttpConnec
 		writeCookie();
 		final f: String = file.firstExists;
 		Fs.stat(f, (err: Error, stat: Stats) -> {
-			if (err != null) {
+			if (err != null)
 				error(err.name);
-			} else {
+			else
 				_send(req, f).pipe(res);
-			}
 		});
 	}
 

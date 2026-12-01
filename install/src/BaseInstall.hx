@@ -82,7 +82,7 @@
 
 	private function listInstall(c: String, a: Array<String>, l: Array<String>, ?opt: Array<String>): Void {
 		if (opt == null) opt = [];
-		for (e in l) {
+		for (e in l)
 			if (e.charAt(0) == '!') {
 				final args: Array<String> = a.concat(e.substr(1).split(' '));
 				if (Config.OS == TargetOS.Windows || Utils.isSuper)
@@ -92,7 +92,6 @@
 			} else {
 				cmd(c, a.concat(e.split(' ')).concat(opt));
 			}
-		}
 	}
 
 }

@@ -34,38 +34,35 @@ class StarlingUtils {
 			final rect: Rectangle = new Rectangle();
 			final zeroPoint: Point = new Point(0, 0);
 
-			for (i in 0...xTextures) {
-				for (j in 0...yTextures) {
-					function textureSourceInit(): BitmapData {
-						final textureWidth: Int = i == xTextures - 1 ? data.width - i * 2048 : 2048;
-						final textureHeight: Int = j == yTextures - 1 ? data.height - j * 2048 : 2048;
+			for (i in 0...xTextures) for (j in 0...yTextures) {
+				function textureSourceInit(): BitmapData {
+					final textureWidth: Int = i == xTextures - 1 ? data.width - i * 2048 : 2048;
+					final textureHeight: Int = j == yTextures - 1 ? data.height - j * 2048 : 2048;
 
-						var bmpd: BitmapData = ReusableBitmapData.getPowTwo(textureWidth, textureHeight);
+					var bmpd: BitmapData = ReusableBitmapData.getPowTwo(textureWidth, textureHeight);
 
-						rect.x = i * 2048;
-						rect.y = j * 2048;
-						rect.width = textureWidth;
-						rect.height = textureHeight;
+					rect.x = i * 2048;
+					rect.y = j * 2048;
+					rect.width = textureWidth;
+					rect.height = textureHeight;
 
-						bmpd.copyPixels(data, rect, zeroPoint);
+					bmpd.copyPixels(data, rect, zeroPoint);
 
-						return bmpd;
-					}
-					var texture: Texture = Texture.fromBitmapData(textureSourceInit(), mipMaps);
-					texture.root.onRestore = function(): Void {
-						texture.root.uploadBitmapData(textureSourceInit());
-					}
-
-					if ((i == xTextures - 1) || (j == yTextures - 1)) {
-						texture = new SubTexture(texture, new Rectangle(0, 0, data.width - i * 2048, data.height - j * 2048), true);
-					}
-
-					final image: Image = new Image(texture);
-					image.x = i * 2048;
-					image.y = j * 2048;
-
-					result.addChild(image);
+					return bmpd;
 				}
+				var texture: Texture = Texture.fromBitmapData(textureSourceInit(), mipMaps);
+				texture.root.onRestore = function(): Void {
+					texture.root.uploadBitmapData(textureSourceInit());
+				}
+
+				if ((i == xTextures - 1) || (j == yTextures - 1))
+					texture = new SubTexture(texture, new Rectangle(0, 0, data.width - i * 2048, data.height - j * 2048), true);
+
+				final image: Image = new Image(texture);
+				image.x = i * 2048;
+				image.y = j * 2048;
+
+				result.addChild(image);
 			}
 		}
 
@@ -76,16 +73,12 @@ class StarlingUtils {
 		object.removeFromParent(true);
 		if (Std.is(object, DisplayObjectContainer)) {
 			final container: DisplayObjectContainer = cast object;
-			while (container.numChildren > 0) {
-				disposeWithChildren(container.getChildAt(0));
-			}
+			while (container.numChildren > 0) disposeWithChildren(container.getChildAt(0));
 		}
 		if (Std.is(object, Image)) untyped object.texture.dispose();
 		if (Std.is(object, MovieClip)) {
 			final clip: MovieClip = cast object;
-			for (i in 0...clip.numFrames) {
-				clip.getFrameTexture(i).dispose();
-			}
+			for (i in 0...clip.numFrames) clip.getFrameTexture(i).dispose();
 		}
 
 		if (Std.is(object, Image) || Std.is(object, MovieClip)) untyped object.dispose();

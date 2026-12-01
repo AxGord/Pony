@@ -49,7 +49,6 @@ class HttpConnection extends pony.net.http.HttpConnection implements IHttpConnec
 		php.Web.setReturnCode(302);
 		php.Lib.print('<html><body><a href=".">Click here</a></body></html>');
 		end = true;
-
 	}
 
 	#if (haxe_ver < 4.2) override #end

@@ -116,6 +116,7 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static function _tick(_): Void tick();
+
 	private static inline function _set(): Void set();
 	#elseif (nodejs && nodedt)
 	private static var imm: Dynamic;
@@ -125,6 +126,7 @@ class DeltaTime implements HasSignal {
 		eFixedUpdate.onTake << _ftakeListeners;
 		eFixedUpdate.onLost << _flostListeners;
 	}
+
 	private static function _ftakeListeners(): Void {
 		set();
 		imm = js.Node.setInterval(tick, Std.int(1000 / 60)); // 60 FPS
@@ -189,9 +191,9 @@ class DeltaTime implements HasSignal {
 			100; // d > 100 sec - not normal lag
 		while (sec > 0) {
 			var r: Float = Math.random() * d;
-			if (sec >= r)
+			if (sec >= r) {
 				sec -= r;
-			else {
+			} else {
 				r = sec;
 				sec = 0;
 			}

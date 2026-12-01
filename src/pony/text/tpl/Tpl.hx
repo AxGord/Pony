@@ -24,13 +24,11 @@ class Tpl {
 		data = Parse.parse(t, s);
 	}
 
-	@:async
-	public function gen(?d: Dynamic, ?p: ITplPut): String {
+	@:async public function gen(?d: Dynamic, ?p: ITplPut): String {
 		return @await go(o, d, p, c, data);
 	}
 
-	@:async
-	public static function go(o: Dynamic, d: Dynamic, p: ITplPut, ?c: Class<ITplPut>, content: TplData): String {
+	@:async public static function go(o: Dynamic, d: Dynamic, p: ITplPut, ?c: Class<ITplPut>, content: TplData): String {
 		if (c == null) {
 			c = o.tplPut;
 			if (c == null) throw 'Need tplPut';

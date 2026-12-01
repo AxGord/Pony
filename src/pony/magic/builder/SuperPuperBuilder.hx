@@ -34,11 +34,9 @@ class SuperPuperBuilder {
 		}
 
 		if (Context.getLocalClass().get().meta.has(':final')) {
-			for (field in fields) if (field.meta.checkMeta([':puper', 'puper'])) {
-				switch field.kind {
-					case FFun(fun): convertSuper(fun.expr, field.name, detectMethodLvl(field.name, lvl));
-					case _: throw 'Only functions can be puper!';
-				}
+			for (field in fields) if (field.meta.checkMeta([':puper', 'puper'])) switch field.kind {
+				case FFun(fun): convertSuper(fun.expr, field.name, detectMethodLvl(field.name, lvl));
+				case _: throw 'Only functions can be puper!';
 			}
 
 			return fields;
@@ -50,7 +48,7 @@ class SuperPuperBuilder {
 			switch field.kind {
 				case FFun(fun):
 					convertSuper(fun.expr, field.name, detectMethodLvl(field.name, lvl));
-					final args: Array<haxe.macro.Expr> = [for (arg in fun.args) macro $i{arg.name}];
+					final args: Array<haxe.macro.Expr> = [ for (arg in fun.args) macro $i{arg.name} ];
 					final expr: haxe.macro.Expr = macro return @await $i{'super${lvl}_' + field.name}($a{args});
 					field.kind = FFun({ args: fun.args, ret: fun.ret, expr: expr, params: fun.params });
 				case _:

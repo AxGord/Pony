@@ -6,8 +6,7 @@ import pony.TypedPool;
 
 class PoolTest {
 
-	@Test
-	public function testTypedPool(): Void {
+	@Test public function testTypedPool(): Void {
 		Obj.counter = 0;
 		final p: TypedPool<Obj> = new TypedPool<Obj>();
 		final a: Obj = p.get();
@@ -19,8 +18,7 @@ class PoolTest {
 		Assert.areEqual(c.id, 0);
 	}
 
-	@Test
-	public function testDynPool(): Void {
+	@Test public function testDynPool(): Void {
 		Obj.counter = 0;
 		final p: Pool<Obj> = new Pool<Obj>(Obj);
 		final a: Obj = p.get();

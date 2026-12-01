@@ -24,11 +24,22 @@ using pony.text.TextTools;
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new OggencReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, dirs: [], units: [], to: '', from: '', addext: '', q: 3, rm: false, hash: false, allowCfg: true, cordova: false },
-			configHandler
-		);
+		new OggencReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			dirs: [],
+			units: [],
+			to: '',
+			from: '',
+			addext: '',
+			q: 3,
+			rm: false,
+			hash: false,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: OggencConfig): Void {

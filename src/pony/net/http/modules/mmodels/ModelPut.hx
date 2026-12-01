@@ -15,11 +15,10 @@ class ModelPut extends TplPut<ModelConnect, Dynamic> {
 
 	public function new(a: ModelConnect, b: Dynamic, parent: ITplPut) {
 		super(a, b, parent);
-		list = [for (k in a.actions.keys()) k => a.actions[k].tpl(this)];
+		list = [ for (k in a.actions.keys()) k => a.actions[k].tpl(this) ];
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (list.exists(name))
 			return @await list[name].tag(name, content, arg, args, kid);
 		else

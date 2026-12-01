@@ -18,8 +18,9 @@ class Cookie {
 				// todo: fix double cookie problem
 				oldCookie[kv[0]] = kv[1];
 			}
-		} else if (mapCookie != null)
+		} else if (mapCookie != null) {
 			oldCookie = mapCookie;
+		}
 	}
 
 	public inline function set(name: String, value: String): Void newCookie.set(name, value);
@@ -27,9 +28,7 @@ class Cookie {
 	public function toString(?domain: String): String {
 		// domain = domain != null ? 'domain=$domain' : '';
 		var s: String = '';
-		for (k => value in newCookie) {
-			s += k + '=' + value + ';'; // + ';HttpOnly;$domain';
-		}
+		for (k => value in newCookie) s += k + '=' + value + ';'; // + ';HttpOnly;$domain';
 		return s;
 	}
 

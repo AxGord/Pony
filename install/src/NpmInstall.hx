@@ -40,18 +40,14 @@
 		}
 		final c: String = cast cmds.shift();
 		if (Config.OS == TargetOS.Windows) {
-			final winmap: Map<String, String> = [
-				for (e in Config.settings.winnpm) {
-					final a: Array<String> = e.split('@');
-					a[0] => a[1];
-				}
-			];
-			listInstall(c, cmds, [
-				for (npm in Config.settings.npm) {
-					final n: String = npm.split('@')[0];
-					winmap.exists(n) ? n + '@' + winmap[n] : npm;
-				}
-			]);
+			final winmap: Map<String, String> = [ for (e in Config.settings.winnpm) {
+				final a: Array<String> = e.split('@');
+				a[0] => a[1];
+			} ];
+			listInstall(c, cmds, [ for (npm in Config.settings.npm) {
+				final n: String = npm.split('@')[0];
+				winmap.exists(n) ? n + '@' + winmap[n] : npm;
+			} ]);
 		} else {
 			listInstall(c, cmds, Config.settings.npm);
 		}

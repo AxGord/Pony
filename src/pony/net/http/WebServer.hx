@@ -37,12 +37,10 @@ class WebServer {
 		if (connection.end) return;
 		if (connection.url != '' && sendStatic(connection)) return;
 		final cpq: CPQ = new CPQ(connection, usercontent, tpl.get(defaults.template), defaults.lang);
-		for (m in modules) {
-			switch m.connect(cpq) {
-				case BREAK: return;
-				case REG(obj): cpq.modules[Type.getClassName(Type.getClass(obj))] = obj;
-				case NOTREG:
-			}
+		for (m in modules) switch m.connect(cpq) {
+			case BREAK: return;
+			case REG(obj): cpq.modules[Type.getClassName(Type.getClass(obj))] = obj;
+			case NOTREG:
 		}
 		cpq.run();
 	}

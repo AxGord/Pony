@@ -8,8 +8,7 @@ import pony.geom.Point;
  * Slice9
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-final class Slice9 extends Node {
+@:nullSafety(Strict) final class Slice9 extends Node {
 
 	private final b: SliceBase;
 

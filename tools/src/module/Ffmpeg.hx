@@ -48,12 +48,11 @@ import types.BASection;
 	}
 
 	override private function runNode(cfg: FfmpegConfig): Void {
-		for (unit in cfg.units) {
+		for (unit in cfg.units)
 			if (unit.recursive)
 				convertDir(cfg, unit);
 			else
 				convertUnit(cfg, unit);
-		}
 	}
 
 	/**

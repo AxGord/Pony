@@ -43,7 +43,8 @@ import flash.Lib;
 		#end
 			Lib.current = cast st;
 			callReady();
-		} else {
+		}
+		else {
 			if (ready == null) throw 'Root is not MovieClip, please change it or set ready callback';
 			Lib.current = new MovieClip();
 			function addedHandler(event: Event): Void {

@@ -51,9 +51,7 @@ class TextButton extends Sprite implements IWH {
 				var step: Bool = false;
 				while (pos <= size.x) {
 					var end: Bool = false;
-					if (pos == size.x) {
-						end = true;
-					}
+					if (pos == size.x) end = true;
 					if (step) {
 						g.lineTo(pos, size.y);
 						pos += 5;

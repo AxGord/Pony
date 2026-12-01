@@ -5,8 +5,7 @@ import pony.Or;
 
 class OrTest {
 
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		Assert.areEqual(get(3), 3);
 		Assert.areEqual(get([6]), 6);
 		Assert.areEqual(get('3'), '3');

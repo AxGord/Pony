@@ -5,8 +5,7 @@ import pony.Stream;
 
 class StreamTest {
 
-	@Test
-	public function afterTake(): Void {
+	@Test public function afterTake(): Void {
 		final a: Array<Bool> = [false, false, false];
 		var e: Bool = false;
 		final s: Stream<Int> = new Stream<Int>();
@@ -22,8 +21,7 @@ class StreamTest {
 		Assert.isTrue(e);
 	}
 
-	@Test
-	public function beforeTake(): Void {
+	@Test public function beforeTake(): Void {
 		final a: Array<Bool> = [false, false, false];
 		var e: Bool = false;
 		final s: Stream<Int> = new Stream<Int>();
@@ -38,8 +36,7 @@ class StreamTest {
 		Assert.isTrue(e);
 	}
 
-	@Test
-	public function mapAfter(): Void {
+	@Test public function mapAfter(): Void {
 		final a: Array<Bool> = [false, false, false];
 		var e: Bool = false;
 		final s: Stream<Int> = new Stream<Int>();

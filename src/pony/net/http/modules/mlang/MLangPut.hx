@@ -12,13 +12,12 @@ import pony.text.tpl.TplSystem.Manifest;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MLangPut extends TplPut<MLangConnect, {}> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		switch name {
 			case 'l': {
-				if (args.exists('not'))
+				if (args.exists('not')) {
 					return a.cpq.lang == args['not'] ? '' : @await tplData(content);
-				else {
+				} else {
 					final d: String = kid != null ? @await kid.tplData(content) : @await tplData(content);
 					return l(d, args);
 				}
@@ -31,9 +30,8 @@ final class MLangPut extends TplPut<MLangConnect, {}> {
 		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		switch name {
 			case 'language': return a.cpq.lang;
 			case 'languages': return @await TplPut.manyEasy(null, a.base.langTable.langs.keys(), null, arg == null ? ', ' : arg);
 			case _: return @await super.shortTag(name, arg, kid);

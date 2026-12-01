@@ -46,11 +46,10 @@ class BodyShape extends BodyBase {
 		if (cpolygons == null) {
 			final bi: BytesInput = new BytesInput(sbytes);
 			final pb: Byte = bi.readByte();
-			final a: Array<Vec2> = [
-				while (bi.position < bi.length) {
-					final p: Byte = bi.readByte();
-					new Vec2((p.a - pb.a) * resolution, (p.b - pb.b) * resolution);
-				}
+			final a: Array<Vec2> = [ while (bi.position < bi.length) {
+				final p: Byte = bi.readByte();
+				new Vec2((p.a - pb.a) * resolution, (p.b - pb.b) * resolution);
+			}
 			];
 			cpolygons = new GeomPoly(a).convexDecomposition();
 			CACHE[cid] = cpolygons;

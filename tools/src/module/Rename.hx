@@ -40,11 +40,7 @@ import types.BASection;
 
 }
 
-private typedef RenameConfig = {
-	> types.BAConfig,
-	units: Array<Pair<String, String>>,
-	path: String
-}
+private typedef RenameConfig = { > types.BAConfig, units: Array<Pair<String, String>>, path: String }
 
 @:nullSafety(Strict) private class RenameReader extends BAReader<RenameConfig> {
 

@@ -55,18 +55,16 @@ class Tree extends Sprite implements FLStage {
 		if (_header == null) _xDisplacement = 0;
 		addChild(_nodesSprite);
 
-		if (_header != null) {
-			switch (_header) {
-				case Group(text, _): drawGroup(new IntPoint(0, 0), text);
-				case _:
-			}
+		if (_header != null) switch _header {
+			case Group(text, _): drawGroup(new IntPoint(0, 0), text);
+			case _:
 		}
 	}
 
 	public function setHeaderAndCore(header: TreeElement, core: TreeCore): Void {
 		_header = header;
 		this.core = core;
-		switch (_header) {
+		switch _header {
 			case Group(text, _): drawGroup(new IntPoint(0, 0), text);
 			case _:
 		}
@@ -74,20 +72,18 @@ class Tree extends Sprite implements FLStage {
 	}
 
 	public function draw(): Void {
-		for (n in core.nodes) {
-			switch (n) {
-				case Group(text, t):
-					final subTree: Tree = cast getNewObject(this);
-					subTree.setHeaderAndCore(n, t);
-					subTree.draw();
-					subTree.x = _xDisplacement;
-					subTree.y = this.height;
-					subTree.setHeightChangeCallback(updateNodesPosition);
-					_nodesSprite.addChild(subTree);
-					_nodes.push(subTree);
-				case Unit(text, f):
-					drawUnit(new IntPoint(_xDisplacement, Std.int(this.height)), text, f);
-			}
+		for (n in core.nodes) switch n {
+			case Group(text, t):
+				final subTree: Tree = cast getNewObject(this);
+				subTree.setHeaderAndCore(n, t);
+				subTree.draw();
+				subTree.x = _xDisplacement;
+				subTree.y = this.height;
+				subTree.setHeightChangeCallback(updateNodesPosition);
+				_nodesSprite.addChild(subTree);
+				_nodes.push(subTree);
+			case Unit(text, f):
+				drawUnit(new IntPoint(_xDisplacement, Std.int(this.height)), text, f);
 		}
 		minimized = !core.opened;
 

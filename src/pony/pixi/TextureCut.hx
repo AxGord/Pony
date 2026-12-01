@@ -18,7 +18,8 @@ class TextureCut {
 			texture.frame.y,
 			texture.frame.width,
 			texture.frame.height
-		]: Array<Any>).join(';')) != -1) return;
+		]: Array<Any>).join(';')) != -1)
+			return;
 		texture.frame = new Rectangle(
 			texture.frame.x + crop, texture.frame.y + crop, texture.frame.width - crop * 2, texture.frame.height - crop * 2
 		);

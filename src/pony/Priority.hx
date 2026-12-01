@@ -5,10 +5,7 @@ import pony.magic.HasSignal;
 
 using Lambda;
 
-typedef PriorityIds = Priority<{
-	id: Int,
-	name: String
-}>;
+typedef PriorityIds = Priority<{ id: Int, name: String }>;
 
 /**
  * Priority
@@ -16,7 +13,7 @@ typedef PriorityIds = Priority<{
  * @author AxGord
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:nullSafety(Strict) final class Priority<T:Dynamic> implements HasSignal {
+@:nullSafety(Strict) final class Priority<T: Dynamic> implements HasSignal {
 
 	@:lazy public var onTake: Signal0;
 	@:lazy public var onLost: Signal0;
@@ -172,16 +169,19 @@ typedef PriorityIds = Priority<{
 	public function iterator(): Iterator<T> {
 		final n: Int = counters.push(0) - 1;
 		final i: Int = 0;
-		return { hasNext: function(): Bool {
-			if (counters == null) return false; // if destroy in iteration
-			if (counters.length < n) counters.push(i);
-			if (data.length > counters[n]) {
-				return true;
-			} else {
-				counters.splice(n, 1);
-				return false;
-			}
-		}, next: function(): T return data[counters[n]++] };
+		return {
+			hasNext: function(): Bool {
+				if (counters == null) return false; // if destroy in iteration
+				if (counters.length < n) counters.push(i);
+				if (data.length > counters[n]) {
+					return true;
+				} else {
+					counters.splice(n, 1);
+					return false;
+				}
+			},
+			next: function(): T return data[counters[n]++]
+		};
 	}
 
 	/**
@@ -282,7 +282,7 @@ typedef PriorityIds = Priority<{
 	 * @param	e Element
 	 */
 	public function getPriority(e: T): Null<Int> {
-		final a: Array<Int> = [for (k in hash.keys()) k];
+		final a: Array<Int> = [ for (k in hash.keys()) k ];
 		a.sort(asort);
 		var i: Int = 0;
 		for (k in a) {
@@ -300,7 +300,7 @@ typedef PriorityIds = Priority<{
 	 */
 	public function remove(e: T): Bool {
 		if (lock) {
-			final ns: Array<Pair<T, Int>> = [for (st in addStack) if (!compare(st.a, e)) st];
+			final ns: Array<Pair<T, Int>> = [ for (st in addStack) if (!compare(st.a, e)) st ];
 			addStack = ns;
 		}
 
@@ -311,7 +311,7 @@ typedef PriorityIds = Priority<{
 
 		data.splice(i, 1);
 
-		final a: Array<Int> = [for (k in hash.keys()) k];
+		final a: Array<Int> = [ for (k in hash.keys()) k ];
 		a.sort(asort);
 		for (k in a) {
 			@:nullSafety(Off) var n: Int = hash[k];
@@ -491,7 +491,7 @@ typedef PriorityIds = Priority<{
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function createIds(a: Array<String>): PriorityIds {
 		var i: Int = 0;
-		return new Priority([for (e in a) { id: i++, name: e }]);
+		return new Priority([ for (e in a) { id: i++, name: e } ]);
 	}
 
 }

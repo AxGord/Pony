@@ -35,7 +35,7 @@ class HaxeDevelop {
 			]));
 
 			root.addChild(Xml.createComment(' Other classes to be compiled into your SWF '));
-			final clp: Xml = XmlTools.mapToNode('classpaths', 'class', [for (cp in cps) 'path' => cp]);
+			final clp: Xml = XmlTools.mapToNode('classpaths', 'class', [ for (cp in cps) 'path' => cp ]);
 			clp.addChild(Xml.createComment('example: <class path="..." />'));
 			root.addChild(clp);
 
@@ -50,9 +50,10 @@ class HaxeDevelop {
 			]));
 
 			root.addChild(Xml.createComment(' haxelib libraries '));
-			final libs: Xml = XmlTools.mapToNode('haxelib', 'library', [
-				for (lib in libs.keys()) 'name' => lib + (libs[lib] == null ? '' : ':${libs[lib]}')
-			]);
+			final libs: Xml = XmlTools.mapToNode(
+				'haxelib', 'library',
+				[ for (lib in libs.keys()) 'name' => lib + (libs[lib] == null ? '' : ':${libs[lib]}') ]
+			);
 			libs.addChild(Xml.createComment('example: <library name="..." />'));
 			root.addChild(libs);
 
@@ -81,7 +82,6 @@ class HaxeDevelop {
 			Utils.saveXML(fdname, root);
 
 			sys.io.File.saveContent(fcmd, 'pony $ponycmd %1');
-
 		}
 	}
 

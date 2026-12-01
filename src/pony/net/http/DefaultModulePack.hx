@@ -13,11 +13,7 @@ class DefaultModulePack {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function create(): Array<IModule> {
-		return [
-			cast new MLang(),
-			cast new MTpl(),
-			cast new MLink()
-		];
+		return [cast new MLang(), cast new MTpl(), cast new MLink()];
 	}
 
 }

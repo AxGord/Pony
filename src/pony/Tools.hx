@@ -68,7 +68,7 @@ class Tools {
 	 * Null Or Empty
 	 * @author nadako <nadako@gmail.com>
 	 */
-	public static inline function nore<T:{ var length(default, null): Int; }>(v: T): Bool return v == null || v.length == 0;
+	public static inline function nore<T: { var length(default, null): Int; }>(v: T): Bool return v == null || v.length == 0;
 
 	public static inline function or<T>(v1: Null<T>, v2: T): T return v1 != null ? v1 : v2;
 
@@ -82,7 +82,7 @@ class Tools {
 		final acc: Array<Expr> = [macro var $tempName = $e1];
 		final eThis: Expr = macro $i{tempName};
 		for (e in el) {
-			final e = switch (e) {
+			final e = switch e {
 				case macro $i{s}($a{args}): macro $eThis.$s($a{args});
 				case macro $i{s} = $e: macro $eThis.$s = $e;
 				case macro $i{s} += $e: macro $eThis.$s += $e;
@@ -137,7 +137,7 @@ class Tools {
 				}
 		}
 		// a is Object on Unknown or Class instance
-		switch (Type.typeof(b)) {
+		switch Type.typeof(b) {
 			case TInt, TFloat, TBool, TFunction, TEnum(_), TNull: return false;
 			#if (haxe_ver >= 4.100)
 			case TObject: if (Std.isOfType(b, Class)) return false;
@@ -152,10 +152,10 @@ class Tools {
 			&& (fields.length == 0 || fields.foreach(f -> b.hasField(f) && equal(a.field(f), b.field(f), maxDepth - 1)));
 	}
 
-	public static function clone<T:Dynamic>(obj: T): T {
+	public static function clone<T: Dynamic>(obj: T): T {
 		return switch Type.typeof(obj) {
 			case TEnum(t):
-				Type.createEnumIndex(t, Type.enumIndex(obj), [for (e in Type.enumParameters(obj)) clone(e)]);
+				Type.createEnumIndex(t, Type.enumIndex(obj), [ for (e in Type.enumParameters(obj)) clone(e) ]);
 			#if (haxe_ver >= 4.100)
 			case TObject if (!Std.isOfType(obj, Class)):
 			#else
@@ -164,12 +164,12 @@ class Tools {
 				_clone(obj);
 			case TClass(Array):
 				final obj: Array<Dynamic> = cast obj;
-				cast [for (i in 0...obj.length) clone(obj[i])];
+				cast [ for (i in 0...obj.length) clone(obj[i]) ];
 			case TClass(String):
 				obj;
 			case TClass(haxe.ds.IntMap):
 				final obj: Map<Int, Dynamic> = obj;
-				cast [for (k in obj.keys()) k => clone(obj[k])];
+				cast [ for (k in obj.keys()) k => clone(obj[k]) ];
 			case TClass(_):
 				cast _clone(obj);
 			case _:
@@ -177,7 +177,7 @@ class Tools {
 		}
 	}
 
-	private static function _clone<T:Dynamic>(obj: T): T {
+	private static function _clone<T: Dynamic>(obj: T): T {
 		var n: T = cast {};
 		for (p in obj.fields()) n.setField(p, clone(obj.field(p)));
 		return n;
@@ -185,11 +185,11 @@ class Tools {
 
 	public static function superIndexOf<T>(it: Iterable<T>, v: T, maxDepth: Int = 1): Int {
 		var i: Int = 0;
-		if (maxDepth == 0) { // Avoiding extra function calls on maxDepth == 0
+		if (maxDepth == 0) {
 			for (e in it) {
 				if (e == v) return i;
 				i++;
-			}
+			} // Avoiding extra function calls on maxDepth == 0
 		} else {
 			for (e in it) {
 				if (equal(e, v, maxDepth)) return i;
@@ -232,11 +232,10 @@ class Tools {
 		var flagNull: Bool = true;
 		var cur: Int = -99;
 		while (true) {
-			try {
-				cur = inp.readByte();
-			} catch (_: Dynamic) {
+			try
+				cur = inp.readByte()
+			catch (_: Dynamic)
 				break;
-			}
 			if (cur == 0) {
 				if (!flagNull) flagNull = true;
 				cntNull++;
@@ -253,9 +252,7 @@ class Tools {
 	macro public static function usedLibs(): Expr return macro $v{getUsedLibs()};
 
 	macro public static function usedLibsDirs(): Expr {
-		return macro $v{[
-			for (path in getUsedLibs()) for (dir in sys.FileSystem.readDirectory(path)) dir => path
-		]};
+		return macro $v{[ for (path in getUsedLibs()) for (dir in sys.FileSystem.readDirectory(path)) dir => path ]};
 	}
 
 	macro public static function getLibPath(lib: String): Expr {
@@ -408,7 +405,7 @@ class Tools {
 		for (f in a.fields()) {
 			final d: Array<String> = f.split(delimiter);
 			var obj: Dynamic<Dynamic> = result;
-			for (i in 0...d.length - 1) {
+			for (i in 0...d.length - 1)
 				if (obj.hasField(d[i])) {
 					obj = obj.field(d[i]);
 				} else {
@@ -416,7 +413,6 @@ class Tools {
 					obj.setField(d[i], newObj);
 					obj = newObj;
 				}
-			}
 			obj.setField(d.pop(), a.field(f));
 		}
 		return result;
@@ -467,7 +463,7 @@ class Tools {
 	return m.exists(key) ? m[key] : m[key] = new B();
 
 	#if !cs
-	public static inline function reverse<K:Dynamic, V:Dynamic>(map: Map<K, V>): Map<V, K> return [for (k in map.keys()) map[k] => k];
+	public static inline function reverse<K: Dynamic, V: Dynamic>(map: Map<K, V>): Map<V, K> return [ for (k in map.keys()) map[k] => k ];
 	#end
 
 	public static inline function min(it: IntIterator): Int return it.field('min');
@@ -528,7 +524,7 @@ class IterableTools {
 		return r;
 	}
 
-	public static inline function array<T>(it: Iterator<T>): Array<T> return [for (e in it) e];
+	public static inline function array<T>(it: Iterator<T>): Array<T> return [ for (e in it) e ];
 
 }
 
@@ -557,7 +553,7 @@ class ArrayTools {
 		return a;
 	}
 
-	public static inline function last<T:Dynamic>(a: Array<T>): T return a[a.length - 1];
+	public static inline function last<T: Dynamic>(a: Array<T>): T return a[a.length - 1];
 
 	public static function thereIs<T>(a: Iterable<Array<T>>, b: Array<T>): Bool {
 		return a.exists(e -> Tools.equal(e, b));
@@ -566,11 +562,14 @@ class ArrayTools {
 	public static function kv<T>(a: Array<T>): Iterator<KeyValue<Int, T>> {
 		var i: Int = 0;
 		final it: Iterator<T> = a.iterator();
-		return { hasNext: it.hasNext, next: function() {
-			final p: Pair<Int, T> = new Pair(i, it.next());
-			i++;
-			return p;
-		} };
+		return {
+			hasNext: it.hasNext,
+			next: function() {
+				final p: Pair<Int, T> = new Pair(i, it.next());
+				i++;
+				return p;
+			}
+		};
 	}
 
 	public static function pair<A, B>(a: Iterable<A>, b: Iterable<B>): Iterator<Pair<A, B>> {
@@ -607,7 +606,7 @@ class ArrayTools {
 		return -1;
 	}
 
-	public static function sum<T:Float>(a: Array<T>): T {
+	public static function sum<T: Float>(a: Array<T>): T {
 		var sum: T = cast 0;
 		for (v in a) sum += v;
 		return sum;
@@ -644,7 +643,7 @@ class MapTools {
 		return true;
 	}
 
-	public static inline function addToMap<A, B:Int, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
+	public static inline function addToMap<A, B: Int, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
 		final element: Null<Map<B, T>> = map[a];
 		if (element == null) {
 			map[a] = [b => value];
@@ -695,24 +694,27 @@ class MapTools {
 		#end
 	}
 
-	public static inline function getOrEmptyMap<K:Int, A:Int, B>(map: Map<K, Map<A, B>>, k: K): Map<A, B> {
+	public static inline function getOrEmptyMap<K: Int, A: Int, B>(map: Map<K, Map<A, B>>, k: K): Map<A, B> {
 		final r: Null<Map<A, B>> = map[k];
 		return r != null ? r : new Map<A, B>();
 	}
 
-	public static inline function getOrEmptyArray<K:Int, B>(map: Map<K, ROArray<B>>, k: K): ROArray<B> {
+	public static inline function getOrEmptyArray<K: Int, B>(map: Map<K, ROArray<B>>, k: K): ROArray<B> {
 		final r: Null<ROArray<B>> = map[k];
 		return r != null ? r : [];
 	}
 
-	public static inline function keysArray<T>(m: Map<T, Any>): Array<T> return [for (k in m.keys()) k];
+	public static inline function keysArray<T>(m: Map<T, Any>): Array<T> return [ for (k in m.keys()) k ];
 
 	public static function kv<K, T>(a: Map<K, T>): Iterator<KeyValue<K, T>> {
 		final it: Iterator<K> = a.keys();
-		return { hasNext: it.hasNext, next: function() {
-			final k: K = it.next();
-			return new Pair(k, a[k]);
-		} };
+		return {
+			hasNext: it.hasNext,
+			next: function() {
+				final k: K = it.next();
+				return new Pair(k, a[k]);
+			}
+		};
 	}
 
 	public static function toDynamic<T>(map: Map<String, T>): Dynamic<T> {
@@ -723,7 +725,7 @@ class MapTools {
 
 	public static function toMap<T>(d: Dynamic<T>): Map<String, T> {
 		final fields: Array<String> = d.fields();
-		return [for (field in fields) field => d.field(field)];
+		return [ for (field in fields) field => d.field(field) ];
 	}
 
 	public static function minMaxKey<T>(map: Map<Int, T>): SPair<Int> {

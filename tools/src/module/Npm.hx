@@ -35,11 +35,19 @@ typedef NpmConfig = {
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new NpmReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Prepare, name: null, main: null, path: null, autoinstall: false, list: [], allowCfg: true, cordova: false },
-			configHandler
-		);
+		new NpmReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Prepare,
+			name: null,
+			main: null,
+			path: null,
+			autoinstall: false,
+			list: [],
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: NpmConfig): Void {
@@ -52,8 +60,10 @@ typedef NpmConfig = {
 		} else if (FileSystem.exists(PACKAGE)) {
 			Sys.command('npm', ['install']);
 		}
-		if (cfg.autoinstall) for (module in cfg.list) if (!Utils.isWindows || module.c)
-			Sys.command('npm', ['install', module.a, '--prefix', './'].concat(module.b ? ['-D'] : []));
+		if (cfg.autoinstall)
+			for (module in cfg.list)
+				if (!Utils.isWindows || module.c)
+					Sys.command('npm', ['install', module.a, '--prefix', './'].concat(module.b ? ['-D'] : []));
 		cwd.sw();
 	}
 

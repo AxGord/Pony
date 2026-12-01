@@ -25,10 +25,14 @@ using StringTools;
  * @author meerfolk<meerfolk@gmail.com>
  */
 #if !macro
-@:autoBuild(pony.ui.xml.XmlUiBuilder.build(
-	pony.ui.AssetManager,
-	{ free: openfl.display.Sprite, image: openfl.display.Bitmap, layout: pony.openfl.ui.TLayout, ivlayout: pony.openfl.ui.IntervalLayout, ihlayout: pony.openfl.ui.IntervalLayout, text: openfl.text.TextField }
-))
+@:autoBuild(pony.ui.xml.XmlUiBuilder.build(pony.ui.AssetManager, {
+	free: openfl.display.Sprite,
+	image: openfl.display.Bitmap,
+	layout: pony.openfl.ui.TLayout,
+	ivlayout: pony.openfl.ui.IntervalLayout,
+	ihlayout: pony.openfl.ui.IntervalLayout,
+	text: openfl.text.TextField
+}))
 #end
 #if (haxe_ver >= 4.2) abstract #end
 class OpenflXmlUi extends Sprite implements HasAbstract {
@@ -84,9 +88,7 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 			case 'button':
 				new Button(splitAttr(attrs.skin));
 			case 'text':
-				if (attrs.color != null) {
-					attrs.color = attrs.color.replace('#', '0x');
-				}
+				if (attrs.color != null) attrs.color = attrs.color.replace('#', '0x');
 				final format: TextFormat = new TextFormat(attrs.font, Std.parseInt(attrs.size), Std.parseInt(attrs.color));
 				final t: TextField = new TextField();
 				t.autoSize = TextFieldAutoSize.LEFT;
@@ -97,20 +99,14 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 			case _:
 				customUIElement(name, attrs, content);
 		}
-		if (attrs.r != null) {
-			obj.rotation = Std.parseFloat(attrs.r) * Math.PI / 180;
-		}
-		if (attrs.alpha != null) {
-			obj.alpha = Std.parseFloat(attrs.alpha);
-		}
+		if (attrs.r != null) obj.rotation = Std.parseFloat(attrs.r) * Math.PI / 180;
+		if (attrs.alpha != null) obj.alpha = Std.parseFloat(attrs.alpha);
 		if (attrs.scale != null) {
 			final s = Std.parseFloat(attrs.scale);
 			obj.scaleX = s;
 			obj.scaleY = s;
 		}
-		if (attrs.filters != null) {
-			obj.filters = [for (f in splitAttr(attrs.filters)) FILTERS[f]];
-		}
+		if (attrs.filters != null) obj.filters = [ for (f in splitAttr(attrs.filters)) FILTERS[f] ];
 		if (attrs.x != null) obj.x = Std.parseInt(attrs.x);
 		if (attrs.y != null) obj.y = Std.parseInt(attrs.y);
 		return obj;

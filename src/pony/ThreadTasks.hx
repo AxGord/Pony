@@ -74,9 +74,7 @@ class ThreadTasksWhile {
 			waitandsleep();
 
 			try {
-				while (f(lock, unlock)) {
-					waitandsleep();
-				}
+				while (f(lock, unlock)) waitandsleep();
 			} catch (err: Any) {
 				trace(err);
 				error = true;

@@ -11,8 +11,7 @@ import pony.ui.touch.lime.Touch;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:access(pony.ui.touch.TouchableBase)
-class TouchableTouch {
+@:access(pony.ui.touch.TouchableBase) class TouchableTouch {
 
 	private static var inited: Bool = false;
 

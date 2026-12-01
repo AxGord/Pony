@@ -6,8 +6,7 @@ import pony.time.Timeline;
 
 class TimelineTest {
 
-	@Test
-	public function testPlay(): Void {
+	@Test public function testPlay(): Void {
 		final t: Timeline = new Timeline(['2s', '5s', '12s']);
 		var lastStep: Int = 0;
 		t.onStep << function(step: Int) lastStep = step;
@@ -24,8 +23,7 @@ class TimelineTest {
 		Assert.areEqual(lastStep, 3);
 	}
 
-	@Test
-	public function testPlayWithPause(): Void {
+	@Test public function testPlayWithPause(): Void {
 		final t: Timeline = new Timeline(['2s', '5s', '12s'], true);
 		var lastStep: Int = 0;
 		t.onStep << function(step: Int) lastStep = step;
@@ -50,8 +48,7 @@ class TimelineTest {
 		Assert.areEqual(lastStep, 3);
 	}
 
-	@Test
-	public function testPause(): Void {
+	@Test public function testPause(): Void {
 		final t: Timeline = new Timeline(['2s', '5s', '12s'], true);
 		var lastStep: Int = 0;
 		t.onStep << function(step: Int) lastStep = step;
@@ -66,8 +63,7 @@ class TimelineTest {
 		Assert.areEqual(lastStep, 1);
 	}
 
-	@Test
-	public function testPlayTo(): Void {
+	@Test public function testPlayTo(): Void {
 		final t: Timeline = new Timeline(['2s', '5s', '12s'], true);
 		var lastStep: Int = 0;
 		t.onStep << function(step: Int) lastStep = step;

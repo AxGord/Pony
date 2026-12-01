@@ -203,23 +203,24 @@ abstract UColor(UInt) from UInt to UInt {
 				final d: Array<Null<Int>> = s.substr(1, s.length - 2).split(',').map(Std.parseInt);
 				if (d.length != 3) throw 'Color params error';
 				fromRGB(d[0], d[1], d[2]);
-			} else
+			} else {
 				throw 'Color syntax error';
+			}
 		} else if (s.substr(0, 4) == 'argb') {
 			s = s.substr(4).ltrim();
 			if (s.startsWith('(') && s.endsWith(')')) {
 				final d: Array<Null<Int>> = s.substr(1, s.length - 2).split(',').map(Std.parseInt);
 				if (d.length != 4) throw 'Color params error';
 				fromARGB(d[0], d[1], d[2], d[3]);
-			} else
+			} else {
 				throw 'Color syntax error';
-		} else
-			switch s {
-				case 'red': Color.RED;
-				case 'green': Color.GREEN;
-				case 'blue': Color.BLUE;
-				case _: throw 'Unknown color';
-			});
+			}
+		} else switch s {
+			case 'red': Color.RED;
+			case 'green': Color.GREEN;
+			case 'blue': Color.BLUE;
+			case _: throw 'Unknown color';
+		});
 	}
 
 	private static inline function lim(v: Int): UInt {

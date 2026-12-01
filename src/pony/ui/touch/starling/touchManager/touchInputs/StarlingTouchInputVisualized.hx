@@ -32,13 +32,9 @@ class StarlingTouchInputVisualized extends StarlingTouchInput {
 
 			if (touch == null) return;
 
-			if (touch.phase == TouchPhase.BEGAN) {
-				addVisualizer(touch);
-			}
+			if (touch.phase == TouchPhase.BEGAN) addVisualizer(touch);
 
-			if (touch.phase == TouchPhase.ENDED) {
-				destroyVisualizer(touch);
-			}
+			if (touch.phase == TouchPhase.ENDED) destroyVisualizer(touch);
 
 			if (touch.phase != TouchPhase.MOVED && (touch.phase != TouchPhase.HOVER || InputMode.touchMode())) continue;
 			moveVisualizer(touch);

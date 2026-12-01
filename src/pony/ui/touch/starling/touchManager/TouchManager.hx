@@ -61,11 +61,10 @@ class TouchManager {
 	// Screens:
 
 	public static function addScreen(hitTest: IHitTestSource, pos: Int = -1): Void {
-		if (pos < 0 || pos >= _screens.length) {
+		if (pos < 0 || pos >= _screens.length)
 			_screens.push(hitTest);
-		} else {
+		else
 			_screens.insert(pos, hitTest);
-		}
 	}
 
 	public static function removeScreenByID(screenId: Int): Void {
@@ -81,9 +80,7 @@ class TouchManager {
 
 		if (exists) {
 			final listenersArray: Null<Array<TouchListener>> = _objects.get(displayObject);
-			for (i in 0...listenersArray.length) {
-				if (listenersArray[i].listener == listener) return;
-			}
+			for (i in 0...listenersArray.length) if (listenersArray[i].listener == listener) return;
 		}
 
 		if (!exists) _objects.set(displayObject, new Array<TouchListener>());
@@ -96,11 +93,9 @@ class TouchManager {
 
 		final listenersArray: Null<Array<TouchListener>> = _objects.get(displayObject);
 
-		for (i in 0...listenersArray.length) {
-			if (listenersArray[i].listener == listener) {
-				listenersArray.remove(listenersArray[i]);
-				break;
-			}
+		for (i in 0...listenersArray.length) if (listenersArray[i].listener == listener) {
+			listenersArray.remove(listenersArray[i]);
+			break;
 		}
 
 		if (listenersArray.length == 0) _objects.remove(displayObject);
@@ -109,18 +104,15 @@ class TouchManager {
 	// Events:
 
 	public static function move(x: Float, y: Float, touchInputMode: Bool, id: Int = MOUSE_ID, mouseDown: Bool = false): Void {
-
 		if (_gestureTouches.exists(id)) {
 			// Gesture
 
 			final touch: Touch = _gestureTouches[id];
 			var other: Touch = null;
 
-			for (key => value in _gestureTouches) {
-				if (key != id) {
-					other = value;
-					break;
-				}
+			for (key => value in _gestureTouches) if (key != id) {
+				other = value;
+				break;
 			}
 			if (other == null) return;
 
@@ -153,8 +145,7 @@ class TouchManager {
 
 		dispatch(GLOBAL, Move, true, touch);
 
-		for (i in 0...maxLength) {
-
+		for (i in 0...maxLength)
 			if (!touchInputMode && touch.active == null) {
 				if (!commonParent(newCurrentObjectChain, currentObjectChain, i)) {
 					if (currentObjectChain.length > i) dispatch(currentObjectChain[i], mouseDown ? Out : HoverOut, false, touch);
@@ -175,7 +166,6 @@ class TouchManager {
 				if (activeObjectChain.length > i)
 					dispatch(activeObjectChain[i], Move, commonParent(newCurrentObjectChain, activeObjectChain, i), touch);
 			}
-		}
 
 		touch.current = newCurrentObject;
 	}
@@ -218,9 +208,7 @@ class TouchManager {
 
 			dispatch(GLOBAL, Down, true, touch);
 			final touchObjectChain: Array<Dynamic> = getObjectChain(touchObject);
-			for (i in 0...touchObjectChain.length) {
-				dispatch(touchObjectChain[i], Down, true, touch);
-			}
+			for (i in 0...touchObjectChain.length) dispatch(touchObjectChain[i], Down, true, touch);
 		} else {
 			_mouse.active = getObject(x, y);
 
@@ -235,9 +223,7 @@ class TouchManager {
 			_mouse.current = _mouse.active;
 
 			dispatch(GLOBAL, Down, true, _mouse);
-			for (i in 0...mouseActiveObjectChain.length) {
-				dispatch(mouseActiveObjectChain[i], Down, true, _mouse);
-			}
+			for (i in 0...mouseActiveObjectChain.length) dispatch(mouseActiveObjectChain[i], Down, true, _mouse);
 		}
 	}
 
@@ -252,7 +238,6 @@ class TouchManager {
 			for (key in _gestureTouches.keys()) {
 				if (key != id) _touches[key] = _gestureTouches[key];
 				_gestureTouches.remove(key);
-
 			}
 
 			// trace("Gesture ended");
@@ -271,15 +256,12 @@ class TouchManager {
 
 		dispatch(GLOBAL, Up, true, touch);
 
-		for (i in 0...activeChain.length) {
-			dispatch(activeChain[i], Up, commonParent(activeChain, currentChain, i), touch);
-		}
+		for (i in 0...activeChain.length) dispatch(activeChain[i], Up, commonParent(activeChain, currentChain, i), touch);
 
-		if (touchInputMode) {
+		if (touchInputMode)
 			_touches.remove(id);
-		} else {
+		else
 			_mouse.active = null;
-		}
 	}
 
 	// Dispatching:
@@ -304,9 +286,7 @@ class TouchManager {
 		event.touchID = touch.id;
 		event.target = object;
 
-		if (event.type == Down) {
-			_lastDownEvent = event;
-		}
+		if (event.type == Down) _lastDownEvent = event;
 
 		final listeners: Null<Array<TouchListener>> = _objects.get(object);
 
@@ -399,9 +379,7 @@ class TouchManager {
 	}
 
 	private static function firstKey(map: Map<Int, Touch>, object: Dynamic): Int {
-		for (key => value in map) {
-			if (value.active == object) return key;
-		}
+		for (key => value in map) if (value.active == object) return key;
 
 		return -1;
 	}

@@ -19,20 +19,18 @@ class Button extends Sprite {
 	public function new(states: Array<String>) {
 		super();
 		final created: Map<String, SBitmap> = [];
-		this.states = [
-			for (s in states) {
-				if (s == null)
-					null;
-				else if (created.exists(s))
-					created[s];
-				else {
-					final b: SBitmap = new SBitmap(s);
-					addChild(b);
-					b.visible = false;
-					created[s] = b;
-				}
+		this.states = [ for (s in states) {
+			if (s == null) {
+				null;
+			} else if (created.exists(s)) {
+				created[s];
+			} else {
+				final b: SBitmap = new SBitmap(s);
+				addChild(b);
+				b.visible = false;
+				created[s] = b;
 			}
-		];
+		} ];
 		this.states[0].visible = true;
 		if (this.states.length > 3) {
 			zone = this.states[3] == null ? new SBitmap(states[0]) : this.states[3];
@@ -47,7 +45,6 @@ class Button extends Sprite {
 		addChild(z);
 		core = new ButtonImgN(new Touchable(z));
 		core.onImg << change;
-
 	}
 
 	private function change(img: Int): Void {

@@ -9,8 +9,7 @@ import pony.ui.gui.AlignLayoutCore;
  * AlignLayout
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class AlignLayout extends BaseLayout<AlignLayoutCore<Object>> {
+@:nullSafety(Strict) class AlignLayout extends BaseLayout<AlignLayoutCore<Object>> {
 
 	public function new(?align: Align, ?border: Border<Int>, mask: Bool = false) {
 		super(new AlignLayoutCore<Object>(align, border), mask);

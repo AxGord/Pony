@@ -63,11 +63,10 @@ class FileWriteStream extends WriteStream<Bytes> {
 	private function writeHandler(err: Error, len: Int, buf: Buffer): Void {
 		if (readStream.onData == null) return;
 		position += len;
-		if (err == null) {
+		if (err == null)
 			readStream.next();
-		} else {
+		else
 			cancel();
-		}
 	}
 
 	private function endHandler(b: Bytes): Void {
@@ -77,11 +76,10 @@ class FileWriteStream extends WriteStream<Bytes> {
 
 	private function lastWriteHandler(err: Error, len: Int, buf: Buffer): Void {
 		if (readStream.onData == null) return;
-		if (err == null) {
+		if (err == null)
 			Fs.close(fd, closeHandler);
-		} else {
+		else
 			cancel();
-		}
 	}
 
 	private function closeHandler(err: Error): Void {

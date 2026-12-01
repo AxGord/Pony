@@ -16,8 +16,7 @@ class Valuator<C1, C2> extends TplPut<C1, C2> {
 		super(data, datad, parent);
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		final b: Null<Bool> = @await valuBool(name);
 		if (b != null) {
 			if (args.exists('!'))
@@ -33,17 +32,18 @@ class Valuator<C1, C2> extends TplPut<C1, C2> {
 						return @await tplData(content);
 					else
 						return '';
-				} else if (!args.exists('!'))
+				} else if (!args.exists('!')) {
 					return @await sub(v, null, ValuePut, content);
-				else
+				} else {
 					return '';
-			} else
+				}
+			} else {
 				return @await super.tag(name, content, arg, args, kid);
+			}
 		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		final v: String = @await valu(name, arg);
 		if (v != null)
 			return v;
@@ -51,13 +51,11 @@ class Valuator<C1, C2> extends TplPut<C1, C2> {
 			return @await super.shortTag(name, arg, kid);
 	}
 
-	@:async
-	public function valu(name: String, arg: String): String {
+	@:async public function valu(name: String, arg: String): String {
 		return null;
 	}
 
-	@:async
-	public function valuBool(name: String): Null<Bool> {
+	@:async public function valuBool(name: String): Null<Bool> {
 		return null;
 	}
 

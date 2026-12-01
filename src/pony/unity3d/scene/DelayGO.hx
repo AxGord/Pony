@@ -11,8 +11,7 @@ import pony.time.DTimer;
 	public var go: unityengine.GameObject;
 	public var delay: Float;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var timer: DTimer;
+	@:meta(UnityEngine.HideInInspector) private var timer: DTimer;
 
 	public function OnEnable(): Void timer = DTimer.delay(delay * 1000, run);
 

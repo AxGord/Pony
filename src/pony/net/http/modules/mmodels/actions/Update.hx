@@ -58,16 +58,15 @@ class UpdateConnect extends ActionConnect implements ISubActionConnect {
 			}
 			if (v == null)
 				ca.push(null);
-			else
-				switch (value) {
-					case 'String':
-						ca.push(v.trim());
-					case 'Int':
-						ca.push(Std.parseInt(v));
-					case _:
-						cpq.connection.error('Type ' + value + ' not supported');
-						return true;
-				}
+			else switch value {
+				case 'String':
+					ca.push(v.trim());
+				case 'Int':
+					ca.push(Std.parseInt(v));
+				case _:
+					cpq.connection.error('Type ' + value + ' not supported');
+					return true;
+			}
 		}
 		callCheck(ca, function(r: ActResult) {
 			storage[base.id] = { values: h, result: r };
@@ -83,7 +82,7 @@ class UpdateConnect extends ActionConnect implements ISubActionConnect {
 		final m = storage[base.id];
 		final r: ActResult = m == null ? null : m.result;
 		var st: String = null;
-		if (r != null) switch (r) {
+		if (r != null) switch r {
 			case OK: st = '';
 			case ERROR(e): st = e.exists(arg) ? e.get(arg) : '';
 			case DBERROR: st = 'DataBase error';
@@ -96,8 +95,7 @@ class UpdateConnect extends ActionConnect implements ISubActionConnect {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class UpdatePut extends TplPut<UpdateConnect, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (!a.checkAccess()) return '';
 		if (content == null || args.exists('auto')) {
 			var fixList = [];
@@ -105,19 +103,17 @@ class UpdatePut extends TplPut<UpdateConnect, Dynamic> {
 			var r: String = '';
 			final ma: Map<Int, { values: Map<String, String>, result: ActResult }> = cast a.storage;
 			final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.base.id];
-			if (m == null)
-				for (k in a.base.args.keys()) {
-					r += inputE(k, Reflect.field(b, k), fixList.indexOf(k) != -1);
-				}
-			else
+			if (m == null) {
+				for (k in a.base.args.keys()) r += inputE(k, Reflect.field(b, k), fixList.indexOf(k) != -1);
+			} else {
 				for (k in a.base.args.keys()) {
 					trace(m.values.get(k));
 					r += inputE(k, m.values.exists(k) ? m.values.get(k) : '', fixList.indexOf(k) != -1);
 				}
+			}
 			a.clr();
-			return '<form action="" method="POST">'
-				+ (content != null ? '<div class="capition">' + @await tplData(content) + '</div>' : '') + r
-				+ '<button>Send</button> <a href="" class="action">Clear</a></form>';
+			return '<form action="" method="POST">' + (content != null ? '<div class="capition">' + @await tplData(content) + '</div>' : '')
+				+ r + '<button>Send</button> <a href="" class="action">Clear</a></form>';
 		}
 		trace(name);
 		trace('------------');
@@ -145,13 +141,11 @@ class UpdatePut extends TplPut<UpdateConnect, Dynamic> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class UpdatePutSub extends TplPut<UpdateConnect, Dynamic> {
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return a.base.args.exists(name) ? '${Reflect.field(b, name)}' : @await super.shortTag(name, arg, kid);
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return a.base.args.exists(name)
 			? @await sub({ o: a, arg: name }, Reflect.field(b, name), UpdatePutArg, content)
 			: @await super.tag(name, content, arg, args, kid);
@@ -162,9 +156,8 @@ class UpdatePutSub extends TplPut<UpdateConnect, Dynamic> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class UpdatePutArg extends TplPut<{ o: UpdateConnect, arg: String }, String> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		switch name {
 			case 'default':
 				return a.o.st(a.arg) == null ? @await tplData(content) : '';
 			case 'ok':
@@ -177,9 +170,8 @@ class UpdatePutArg extends TplPut<{ o: UpdateConnect, arg: String }, String> {
 		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		switch name {
 			case 'error':
 				final s = a.o.st(a.arg);
 				if (s != null)
@@ -189,11 +181,10 @@ class UpdatePutArg extends TplPut<{ o: UpdateConnect, arg: String }, String> {
 			case 'value':
 				final ma: Map<Int, Dynamic> = a.o.cpq.connection.sessionStorage.get('modelsActions');
 				final m = ma[a.o.base.id];
-				if (m == null) {
+				if (m == null)
 					return b;
-				} else {
+				else
 					return m.values.exists(a.arg) ? m.values.get(a.arg) : b;
-				}
 			case _:
 				return @await super.shortTag(name, arg, kid);
 		}

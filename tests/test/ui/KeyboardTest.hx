@@ -11,21 +11,18 @@ class KeyboardTest {
 
 	private var helper: KeyboardTestHelper;
 
-	@Before
-	public function setup(): Void {
+	@Before public function setup(): Void {
 		helper = new KeyboardTestHelper();
 		Reflect.setField(Keyboard, 'km', helper);
 	}
 
-	@After
-	public function end(): Void {
+	@After public function end(): Void {
 		Keyboard.click.clear();
 		Keyboard.down.clear();
 		Keyboard.up.clear();
 	}
 
-	@Test
-	public function down(): Void {
+	@Test public function down(): Void {
 		var kb: Bool = false;
 		var kc: Bool = false;
 		Keyboard.down.sub(Key.B).add(function() kb = true);
@@ -38,8 +35,7 @@ class KeyboardTest {
 		Assert.isTrue(kc);
 	}
 
-	@Test
-	public function up(): Void {
+	@Test public function up(): Void {
 		var kb: Bool = false;
 		var kc: Bool = false;
 		Keyboard.up.sub(Key.B).add(function() kb = true);
@@ -52,8 +48,7 @@ class KeyboardTest {
 		Assert.isTrue(kc);
 	}
 
-	@Test
-	public function click(): Void {
+	@Test public function click(): Void {
 		var kb: Bool = false;
 		var kc: Bool = false;
 		Keyboard.click.sub(Key.B).add(function() kb = true);

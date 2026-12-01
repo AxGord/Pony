@@ -11,8 +11,7 @@ import pony.ui.touch.Mouse as M;
  * PixiJS Mouse
  * @author AxGord <axgord@gmail.com>
  */
-@:access(pony.ui.touch.Mouse)
-class Mouse {
+@:access(pony.ui.touch.Mouse) class Mouse {
 
 	public static var inited(default, null): Bool = false;
 

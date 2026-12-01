@@ -16,9 +16,7 @@ import pony.time.DeltaTime;
  * Heaps Touchable
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety
-@:access(pony.ui.touch.Mouse)
-class Touchable extends TouchableBase {
+@:nullSafety @:access(pony.ui.touch.Mouse) class Touchable extends TouchableBase {
 
 	public static var down(default, null): Bool = false;
 	public static var downRight(default, null): Bool = false;
@@ -153,11 +151,10 @@ class Touchable extends TouchableBase {
 	private function upHandler(event: Event): Void {
 		if (outover || event.button > 1) return;
 		final right: Bool = event.button == 1;
-		if (right) {
+		if (right)
 			_downRight = false;
-		} else {
+		else
 			_down = false;
-		}
 		if (propagateUp) event.propagate = true;
 		_globUpHandler(getTouchId(event), right);
 	}
@@ -171,16 +168,16 @@ class Touchable extends TouchableBase {
 		denyUp = true;
 		DeltaTime.fixedUpdate < unlockUp;
 		if (right) {
-			if (over) {
+			if (over)
 				dispatchUp(id, true);
-			} else if (_downRight != null)
+			else if (_downRight != null)
 				dispatchOutUp(id, true);
 			_downRight = null;
 			downRight = false;
 		} else {
-			if (over) {
+			if (over)
 				dispatchUp(id);
-			} else if (_down != null)
+			else if (_down != null)
 				dispatchOutUp(id);
 			_down = null;
 			down = false;

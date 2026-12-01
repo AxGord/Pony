@@ -19,7 +19,6 @@ class StarlingCreator {
 	private final _initialHeight: Int;
 
 	public function new(showStats: Bool) {
-
 		Starling.handleLostContext = true;
 		Starling.multitouchEnabled = true;
 

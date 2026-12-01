@@ -24,9 +24,9 @@ using hugs.HUGSWrapper;
 	private var childrenMaterials: Array<Material>;
 
 	private inline function click(mode: Int): Void {
-		if (mode == 2)
+		if (mode == 2) {
 			for (e in getComponentsInChildrenOfType(Renderer)) e.material = untransparentTexture;
-		else {
+		} else {
 			var i: Int = 0;
 			for (e in getComponentsInChildrenOfType(Renderer)) e.material = childrenMaterials[i++];
 		}
@@ -35,7 +35,7 @@ using hugs.HUGSWrapper;
 
 	override private function Start(): Void {
 		super.Start();
-		childrenMaterials = [for (e in getComponentsInChildrenOfType(Renderer)) e.material];
+		childrenMaterials = [ for (e in getComponentsInChildrenOfType(Renderer)) e.material ];
 		buttonSlice = buttonForSlice.getTypedComponent(TintButton).core;
 		buttonSlice.click.add(click);
 	}

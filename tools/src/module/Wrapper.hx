@@ -18,11 +18,17 @@ class Wrapper extends CfgModule<WrapperConfig> {
 	public function init(): Void initSections(PRIORITY);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new WrapperReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Build, file: null, pre: '', post: '', allowCfg: true, cordova: false },
-			configHandler
-		);
+		new WrapperReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Build,
+			file: null,
+			pre: '',
+			post: '',
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: WrapperConfig): Void {
@@ -39,12 +45,7 @@ class Wrapper extends CfgModule<WrapperConfig> {
 
 }
 
-private typedef WrapperConfig = {
-	> types.BAConfig,
-	pre: String,
-	post: String,
-	file: String
-}
+private typedef WrapperConfig = { > types.BAConfig, pre: String, post: String, file: String }
 
 private class WrapperReader extends BAReader<WrapperConfig> {
 

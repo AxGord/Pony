@@ -33,18 +33,17 @@ final class MLang implements IModule {
 			}
 			return BREAK;
 		}
-		if (cpq.connection.params.exists('tryLanguage'))
+		if (cpq.connection.params.exists('tryLanguage')) {
 			cpq.lang = cpq.connection.params['tryLanguage'];
-		else {
+		} else {
 			final st: Map<String, Dynamic> = cpq.connection.sessionStorage;
 			if (st.exists('language'))
 				cpq.lang = st['language'];
-			else {
+			else
 				for (l in cpq.connection.languages) if (langTable.langs.exists(l)) {
 					cpq.lang = l;
 					break;
 				}
-			}
 		}
 		return REG(cast new MLangConnect(this, cpq));
 	}

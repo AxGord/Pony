@@ -62,13 +62,13 @@ class ActionConnect extends ModuleConnect<Action> {
 	public function callCheck(args: Array<Dynamic>, cb: ActResult -> Void): Void {
 		if (methodCheck != null) {
 			final r: Errors = _callCheck(args);
-			if (r.empty()) {
+			if (r.empty())
 				call(args, (b: Bool) -> cb(b ? OK : DBERROR));
-			} else {
+			else
 				cb(ERROR(r.result));
-			}
-		} else
+		} else {
 			call(args, (b: Bool) -> cb(b ? OK : DBERROR));
+		}
 	}
 
 	private function initTpl(): Void {

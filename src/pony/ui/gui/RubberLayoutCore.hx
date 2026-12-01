@@ -90,7 +90,7 @@ using pony.Tools;
 			}
 		} else {
 			final positions: Array<IntPoint> = GeomTools.pointsCeil(
-				GeomTools.center(size, [for (obj in objects) getObjSize(obj)], vert, border, padding, align)
+				GeomTools.center(size, [ for (obj in objects) getObjSize(obj) ], vert, border, padding, align)
 			);
 			for (p in objects.pair(positions)) {
 				setXpos(p.a, p.b.x);

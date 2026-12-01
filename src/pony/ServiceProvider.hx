@@ -177,13 +177,12 @@ private typedef Export = { typeName: String, name: String };
 			}
 		}
 		final service: Null<Dynamic> = try get(typeName, name) catch (_: Dynamic) null;
-		if (service != null) {
+		if (service != null)
 			callw(wcb, service);
-		} else if (parent != null) {
+		else if (parent != null)
 			parent.waitReadyWcb(typeName, name, wcb);
-		} else {
+		else
 			throw new Exception('Service not exists: type=$typeName name=$name');
-		}
 	}
 
 }

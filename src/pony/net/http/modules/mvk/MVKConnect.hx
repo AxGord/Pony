@@ -24,9 +24,9 @@ final class MVKConnect extends ModuleConnect<MVK> {
 	}
 
 	private function request(f: String, args: Dynamic, cb: String -> Void): Void {
-		if (token == null)
+		if (token == null) {
 			cb(null);
-		else {
+		} else {
 			base.vk.setToken(token);
 			base.vk.request(f, args, cb);
 		}

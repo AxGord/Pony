@@ -9,17 +9,14 @@ import pony.magic.HasListener;
 import pony.magic.HasSignal;
 
 enum abstract Phase(Int) {
-
 	final Idle;
 	final Ground;
 	final Air;
-
 }
 
 class HasListenerTest {
 
-	@Test
-	public function testListenAndUnlisten(): Void {
+	@Test public function testListenAndUnlisten(): Void {
 		final clock: Event0 = new Event0();
 		final keys: Event1<Int> = new Event1<Int>();
 		final target: Plain = new Plain(clock, keys);
@@ -33,8 +30,7 @@ class HasListenerTest {
 		Assert.areEqual('tick,key,key', target.log.join(','));
 	}
 
-	@Test
-	public function testConditionFollowsState(): Void {
+	@Test public function testConditionFollowsState(): Void {
 		final clock: Event0 = new Event0();
 		final target: Machine = new Machine(clock);
 		clock.dispatch();
@@ -53,8 +49,7 @@ class HasListenerTest {
 	 * A conditional `@:listenOnce` re-arms on every entry into the state, so it fires once per
 	 * visit rather than once per lifetime.
 	 */
-	@Test
-	public function testListenOnceReArmsPerVisit(): Void {
+	@Test public function testListenOnceReArmsPerVisit(): Void {
 		final clock: Event0 = new Event0();
 		final target: Machine = new Machine(clock);
 		target.phase = Phase.Air;
@@ -69,8 +64,7 @@ class HasListenerTest {
 	}
 
 	/** Every bindable in the condition drives the re-check, not just the first one. */
-	@Test
-	public function testCompoundCondition(): Void {
+	@Test public function testCompoundCondition(): Void {
 		final clock: Event0 = new Event0();
 		final target: Compound = new Compound(clock);
 		clock.dispatch();
@@ -93,8 +87,7 @@ class HasListenerTest {
 	}
 
 	/** A constant in the condition is not a bindable and must not be tracked. */
-	@Test
-	public function testConditionWithConstant(): Void {
+	@Test public function testConditionWithConstant(): Void {
 		final clock: Event0 = new Event0();
 		final target: Compound = new Compound(clock);
 		target.running = true;
@@ -110,8 +103,7 @@ class HasListenerTest {
 	}
 
 	/** The condition may read a bindable of another object through a field. */
-	@Test
-	public function testConditionThroughField(): Void {
+	@Test public function testConditionThroughField(): Void {
 		final clock: Event0 = new Event0();
 		final horse: Horse = new Horse();
 		final target: Rider = new Rider(clock, horse);
@@ -126,8 +118,7 @@ class HasListenerTest {
 	}
 
 	/** Lower priority runs earlier, whatever the declaration order. */
-	@Test
-	public function testPriorityOrdersHandlers(): Void {
+	@Test public function testPriorityOrdersHandlers(): Void {
 		final clock: Event0 = new Event0();
 		final target: Ordered = new Ordered(clock);
 		clock.dispatch();
@@ -151,8 +142,7 @@ private class Plain implements HasListener {
 
 	@:listen(clock) private function tick(): Void log.push('tick');
 
-	@:listen(keys - 1)
-	@:listen(keys - 2)
+	@:listen(keys - 1) @:listen(keys - 2)
 	private function key(): Void log.push('key');
 
 }
@@ -168,11 +158,14 @@ private class Machine implements HasSignal implements HasListener {
 
 	public function new(clock: Event0) this.clock = clock;
 
-	@:listen(clock, phase == Phase.Air) private function fly(): Void log.push('fly');
+	@:listen(clock, phase == Phase.Air)
+	private function fly(): Void log.push('fly');
 
-	@:listen(clock, phase == Phase.Ground) private function run(): Void log.push('run');
+	@:listen(clock, phase == Phase.Ground)
+	private function run(): Void log.push('run');
 
-	@:listenOnce(clock, phase == Phase.Air) private function cut(): Void log.push('cut');
+	@:listenOnce(clock, phase == Phase.Air)
+	private function cut(): Void log.push('cut');
 
 }
 
@@ -197,11 +190,14 @@ private class Compound implements HasSignal implements HasListener {
 		return result;
 	}
 
-	@:listen(clock, running && grounded) private function both(): Void log.push('both');
+	@:listen(clock, running && grounded)
+	private function both(): Void log.push('both');
 
-	@:listen(clock, !grounded) private function air(): Void log.push('air');
+	@:listen(clock, !grounded)
+	private function air(): Void log.push('air');
 
-	@:listen(clock, running && count > LIMIT) private function over(): Void log.push('over');
+	@:listen(clock, running && count > LIMIT)
+	private function over(): Void log.push('over');
 
 }
 
@@ -225,7 +221,8 @@ private class Rider implements HasSignal implements HasListener {
 		this.horse = horse;
 	}
 
-	@:listen(clock, horse.phase != Phase.Idle) private function ride(): Void log.push('ride');
+	@:listen(clock, horse.phase != Phase.Idle)
+	private function ride(): Void log.push('ride');
 
 }
 
@@ -238,10 +235,12 @@ private class Ordered implements HasListener {
 
 	public function new(clock: Event0) this.clock = clock;
 
-	@:listen(clock, priority = 10) private function late(): Void log.push('late');
+	@:listen(clock, priority = 10)
+	private function late(): Void log.push('late');
 
 	@:listen(clock) private function mid(): Void log.push('mid');
 
-	@:listen(clock, priority = -10) private function early(): Void log.push('early');
+	@:listen(clock, priority = -10)
+	private function early(): Void log.push('early');
 
 }

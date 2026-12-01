@@ -19,12 +19,11 @@ abstract AnimSmoothMode(Int) to Int from Int {
 	@:from public static function fromString(s: String): AnimSmoothMode {
 		return if (s == null)
 			None;
-		else
-			switch s.trim().toLowerCase() {
-				case 'simple': Simple;
-				case 'super': Super;
-				case _: None;
-			}
+		else switch s.trim().toLowerCase() {
+			case 'simple': Simple;
+			case 'super': Super;
+			case _: None;
+		}
 	}
 
 }
@@ -46,18 +45,15 @@ class AnimTextureCore extends AnimCore {
 		super(frameTime, fixedTime);
 		this.smooth = smooth;
 		this.additionalSrc = additionalSrc;
-		if (additionalSrc == 1)
-			switch smooth {
-				case AnimSmoothMode.None: onFrame << frameNoneOddHandler;
-				case AnimSmoothMode.Simple: onFrame << frameSimpleOddHandler;
-				case AnimSmoothMode.Super: onFrame << frameSuperOddHandler;
-			}
-		else
-			switch smooth {
-				case AnimSmoothMode.None: onFrame << frameNoneHandler;
-				case AnimSmoothMode.Simple: onFrame << frameSimpleHandler;
-				case AnimSmoothMode.Super: onFrame << frameSuperHandler;
-			}
+		if (additionalSrc == 1) switch smooth {
+			case AnimSmoothMode.None: onFrame << frameNoneOddHandler;
+			case AnimSmoothMode.Simple: onFrame << frameSimpleOddHandler;
+			case AnimSmoothMode.Super: onFrame << frameSuperOddHandler;
+		} else switch smooth {
+			case AnimSmoothMode.None: onFrame << frameNoneHandler;
+			case AnimSmoothMode.Simple: onFrame << frameSimpleHandler;
+			case AnimSmoothMode.Super: onFrame << frameSuperHandler;
+		}
 	}
 
 	#if (haxe_ver < 4.2)

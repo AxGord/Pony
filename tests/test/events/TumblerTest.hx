@@ -5,8 +5,7 @@ import pony.Tumbler;
 
 class TumblerTest {
 
-	@Test
-	public function testDisable(): Void {
+	@Test public function testDisable(): Void {
 		var flag: Bool = false;
 		final t: Tumbler = new Tumbler();
 		t.onDisable << function() flag = true;
@@ -14,8 +13,7 @@ class TumblerTest {
 		Assert.isTrue(flag);
 	}
 
-	@Test
-	public function testEnable(): Void {
+	@Test public function testEnable(): Void {
 		var flag: Bool = false;
 		final t: Tumbler = new Tumbler(false);
 		t.onEnable << function() flag = true;
@@ -23,8 +21,7 @@ class TumblerTest {
 		Assert.isTrue(flag);
 	}
 
-	@Test
-	public function testSet(): Void {
+	@Test public function testSet(): Void {
 		var flag: Bool = false;
 		var flag2: Bool = false;
 		final t: Tumbler = new Tumbler();

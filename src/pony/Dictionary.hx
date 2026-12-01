@@ -65,7 +65,7 @@ class Dictionary<K, V> {
 	}
 
 	public function toString(): String {
-		final a: Array<String> = [for (k in keys()) k + ': ' + get(k)];
+		final a: Array<String> = [ for (k in keys()) k + ': ' + get(k) ];
 		return '[${a.join(', ')}]';
 	}
 

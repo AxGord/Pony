@@ -107,7 +107,7 @@ class MathTools {
 		return s / count;
 	}
 
-	public static function arraySum<T:Float>(a: Iterable<T>): T {
+	public static function arraySum<T: Float>(a: Iterable<T>): T {
 		var s: T = cast 0;
 		for (e in a) s += e;
 		return s;
@@ -138,17 +138,17 @@ class MathTools {
 
 	public static function clipSmoothOdd(n: Int, count: Int): Map<Int, Int> {
 		final f: Array<Int> = clipSmoothFrames(n, count);
-		return [for (e in clipSmoothOddPlan(n, count)) e => f.shift()];
+		return [ for (e in clipSmoothOddPlan(n, count)) e => f.shift() ];
 	}
 
 	public static function clipSmoothOddSimple(n: Int, count: Int): Map<Int, Int> {
 		final f: Array<Int> = clipSmoothFrames(n, count);
-		return [for (e in clipSmoothOddPlanSimple(n, count)) e => f.shift()];
+		return [ for (e in clipSmoothOddPlanSimple(n, count)) e => f.shift() ];
 	}
 
 	public static function clipSmooth(n: Int, count: Int): Map<Int, Int> {
 		final f: Array<Int> = clipSmoothFrames(n, count);
-		return [for (i in 0...3) i => f.shift()];
+		return [ for (i in 0...3) i => f.shift() ];
 	}
 
 	public static function clipSmoothFrames(a: Int, count: Int): Array<Int> {
@@ -174,6 +174,11 @@ class MathTools {
 		final p: Array<Int> = clipSmoothOddPlan(n, count);
 		p.pop();
 		return p;
+	}
+
+	/** Three-way numeric order, to hand to `Array.sort` bare: a typed static, so hxcpp does not compare through `Dynamic`. */
+	public static function compare(a: Int, b: Int): Int {
+		return a < b ? -1 : a > b ? 1 : 0;
 	}
 
 }

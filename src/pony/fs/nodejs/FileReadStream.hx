@@ -76,11 +76,10 @@ class FileReadStream extends ReadStream<Bytes> {
 		Fs.read(fd, buffer, 0, len, position, readHandler);
 		position += len;
 
-		if (position == size) {
+		if (position == size)
 			readLast = true;
-		} else if (position > size) {
+		else if (position > size)
 			writeStream.error();
-		}
 	}
 
 	private function readHandler(err: Error, bytesRead: Int, buffer: Buffer): Void {

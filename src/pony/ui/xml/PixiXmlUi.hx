@@ -62,12 +62,45 @@ using pony.pixi.PixiExtends;
  * @author AxGord <axgord@gmail.com>
  */
 #if !macro
-@:autoBuild(pony.ui.xml.XmlUiBuilder.build(
-	pony.ui.AssetManager,
-	{ free: pixi.core.sprites.Sprite, mask: pony.pixi.ui.Mask, vgrad: pony.pixi.ui.Gradient, hgrad: pony.pixi.ui.Gradient, spinloader: pony.pixi.ui.SpinLoader, layout: pony.pixi.ui.TLayout, zeroplace: pony.pixi.ui.ZeroPlace, image: pixi.core.sprites.Sprite, tile: pixi.extras.TilingSprite, text: pony.pixi.ui.BText, bar: pony.pixi.ui.Bar, vscroll: pony.pixi.ui.ScrollBox, progressbar: pony.pixi.ui.ProgressBar, timebar: pony.pixi.ui.TimeBar, button: pony.pixi.ui.Button, rectbutton: pony.pixi.ui.RectButton, autobutton: pony.pixi.ui.AutoButton, fsbutton: pony.pixi.ui.FSButton, lbutton: pony.pixi.ui.LabelButton, textbox: pony.pixi.ui.TextBox, rect: pixi.core.graphics.Graphics, line: pixi.core.graphics.Graphics, circle: pixi.core.graphics.Graphics, textbutton: pony.pixi.ui.TextButton, clip: pixi.extras.AnimatedSprite, fastclip: pixi.core.sprites.Sprite, slider: pony.pixi.ui.StepSlider, slice: pony.pixi.ui.slices.SliceSprite, video: pony.pixi.ui.HtmlVideoUI, fsvideo: pony.pixi.ui.HtmlVideoUIFS, html: pony.pixi.ui.HtmlContainer, subapp: pony.pixi.ui.SubApp, render: pony.pixi.ui.RenderBox, drawshape: pony.pixi.ui.DrawShapeView, #if pixi_particles
+@:autoBuild(pony.ui.xml.XmlUiBuilder.build(pony.ui.AssetManager, {
+	free: pixi.core.sprites.Sprite,
+	mask: pony.pixi.ui.Mask,
+	vgrad: pony.pixi.ui.Gradient,
+	hgrad: pony.pixi.ui.Gradient,
+	spinloader: pony.pixi.ui.SpinLoader,
+	layout: pony.pixi.ui.TLayout,
+	zeroplace: pony.pixi.ui.ZeroPlace,
+	image: pixi.core.sprites.Sprite,
+	tile: pixi.extras.TilingSprite,
+	text: pony.pixi.ui.BText,
+	bar: pony.pixi.ui.Bar,
+	vscroll: pony.pixi.ui.ScrollBox,
+	progressbar: pony.pixi.ui.ProgressBar,
+	timebar: pony.pixi.ui.TimeBar,
+	button: pony.pixi.ui.Button,
+	rectbutton: pony.pixi.ui.RectButton,
+	autobutton: pony.pixi.ui.AutoButton,
+	fsbutton: pony.pixi.ui.FSButton,
+	lbutton: pony.pixi.ui.LabelButton,
+	textbox: pony.pixi.ui.TextBox,
+	rect: pixi.core.graphics.Graphics,
+	line: pixi.core.graphics.Graphics,
+	circle: pixi.core.graphics.Graphics,
+	textbutton: pony.pixi.ui.TextButton,
+	clip: pixi.extras.AnimatedSprite,
+	fastclip: pixi.core.sprites.Sprite,
+	slider: pony.pixi.ui.StepSlider,
+	slice: pony.pixi.ui.slices.SliceSprite,
+	video: pony.pixi.ui.HtmlVideoUI,
+	fsvideo: pony.pixi.ui.HtmlVideoUIFS,
+	html: pony.pixi.ui.HtmlContainer,
+	subapp: pony.pixi.ui.SubApp,
+	render: pony.pixi.ui.RenderBox,
+	drawshape: pony.pixi.ui.DrawShapeView,
+	#if pixi_particles
 	particles: pony.pixi.ui.Particles
-	#end }
-))
+	#end
+}))
 #end
 #if (haxe_ver >= 4.2) abstract #end
 class PixiXmlUi extends LogableSprite implements HasAbstract {
@@ -218,10 +251,8 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				final data = if (attrs.name != null) {
 					final a = attrs.name.split('|');
 					final p = a[1].split('...');
-					[
-						for (n in new IntIterator(
-							Std.parseInt(p[0]), Std.parseInt(p[1])
-						)) a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
+					[ for (n in new IntIterator(Std.parseInt(p[0]), Std.parseInt(p[1])))
+						a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
 					];
 				} else {
 					attrs.frames.split(',').map(StringTools.trim);
@@ -235,10 +266,8 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				final data = if (attrs.name != null) {
 					final a = attrs.name.split('|');
 					final p = a[1].split('...');
-					[
-						for (n in new IntIterator(
-							Std.parseInt(p[0]), Std.parseInt(p[1])
-						)) a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
+					[ for (n in new IntIterator(Std.parseInt(p[0]), Std.parseInt(p[1])))
+						a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
 					];
 				} else {
 					attrs.frames.split(',').map(StringTools.trim);
@@ -364,9 +393,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				);
 				if (attrs.div.isTrue()) {
 					final div = js.Browser.document.createDivElement();
-					if (attrs.src != null) {
-						div.innerHTML = PixiAssets.text(attrs.src);
-					}
+					if (attrs.src != null) div.innerHTML = PixiAssets.text(attrs.src);
 					if (attrs.color != null) div.style.backgroundColor = attrs.color;
 					app.element.appendChild(div);
 					c.targetStyle = div.style;
@@ -375,12 +402,12 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				c;
 
 			case 'subapp':
-				final c: SubApp = new SubApp(
-					{ x: parseAndScaleInt(attrs.x), y: parseAndScaleInt(attrs.y), width: parseAndScaleInt(attrs.w), height: parseAndScaleInt(
-						attrs.h
-					) },
-					app, !attrs.ceil.isFalse(), attrs.fixed.isTrue()
-				);
+				final c: SubApp = new SubApp({
+					x: parseAndScaleInt(attrs.x),
+					y: parseAndScaleInt(attrs.y),
+					width: parseAndScaleInt(attrs.w),
+					height: parseAndScaleInt(attrs.h)
+				}, app, !attrs.ceil.isFalse(), attrs.fixed.isTrue());
 				if (!attrs.div.isFalse()) {
 					final div = js.Browser.document.createDivElement();
 					if (attrs.color != null) div.style.backgroundColor = attrs.color;
@@ -430,12 +457,8 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 			obj.interactiveChildren = false;
 			obj.hitArea = new Rectangle(0, 0, 0, 0);
 		}
-		if (attrs.r != null) {
-			obj.rotation = Std.parseFloat(attrs.r) * Math.PI / 180;
-		}
-		if (attrs.alpha != null) {
-			obj.alpha = Std.parseFloat(attrs.alpha);
-		}
+		if (attrs.r != null) obj.rotation = Std.parseFloat(attrs.r) * Math.PI / 180;
+		if (attrs.alpha != null) obj.alpha = Std.parseFloat(attrs.alpha);
 		if (attrs.scale != null) {
 			final a = attrs.scale.split(' ');
 			if (a.length == 1)
@@ -498,9 +521,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 			PixiExtends.flipYpos(cast obj);
 		}
 
-		if (attrs.visible.isFalse()) {
-			obj.visible = false;
-		}
+		if (attrs.visible.isFalse()) obj.visible = false;
 
 		return obj;
 	}
@@ -519,7 +540,6 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 	}
 
 	private function createFilters(data: Dynamic<Dynamic<String>>): Void {
-
 		for (name in Reflect.fields(data)) {
 			final d: Dynamic<String> = Reflect.field(data, name);
 			if (d.nomobile.isTrue() && JsTools.isMobile) continue;
@@ -540,7 +560,6 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 			//	Reflect.setProperty(f, n, Std.parseFloat(Reflect.field(d, n)));
 			FILTERS[name] = f;
 		}
-
 	}
 
 	private static function textTransform(text: String, transform: String): String {

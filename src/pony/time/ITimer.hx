@@ -6,7 +6,7 @@ import pony.events.Signal1;
  * ITimer
  * @author AxGord <axgord@gmail.com>
  */
-interface ITimer<T:ITimer<Dynamic>> {
+interface ITimer<T: ITimer<Dynamic>> {
 
 	#if !flash
 	var update(get, never): Signal1<Time>;

@@ -35,11 +35,27 @@ typedef ElectronConfig = {
 	public function init(): Void initSections(PRIORITY, BASection.Electron);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ElectronReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Electron, allowCfg: true, path: 'bin/', pack: false, cordova: false, config: null, name: null, version: null, author: null, description: null, artifactName: null, productName: null, copyright: null, category: null, os: [], arch: [] },
-			configHandler
-		);
+		new ElectronReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Electron,
+			allowCfg: true,
+			path: 'bin/',
+			pack: false,
+			cordova: false,
+			config: null,
+			name: null,
+			version: null,
+			author: null,
+			description: null,
+			artifactName: null,
+			productName: null,
+			copyright: null,
+			category: null,
+			os: [],
+			arch: []
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: ElectronConfig): Void {

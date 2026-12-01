@@ -5,8 +5,7 @@ import pony.Tumbler;
 
 class TumblerTest {
 
-	@Test
-	public function test(): Void {
+	@Test public function test(): Void {
 		var on: Bool = false;
 		var off: Bool = false;
 		final t: Tumbler = new Tumbler();

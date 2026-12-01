@@ -101,7 +101,7 @@ class Timer implements ITimer<Timer> implements Declarator implements HasSignal 
 			currentTime -= _frequency;
 		} else {
 			currentTime += _frequency;
-			if (currentTime >= time.max)
+			if (currentTime >= time.max) {
 				while (currentTime >= time.max) {
 					currentTime -= time.length;
 					dispatchUpdate();
@@ -112,8 +112,9 @@ class Timer implements ITimer<Timer> implements Declarator implements HasSignal 
 					}
 					if (repeatCount > 0) repeatCount--;
 				}
-			else
+			} else {
 				dispatchUpdate();
+			}
 		}
 	}
 

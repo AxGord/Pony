@@ -16,17 +16,9 @@ import pony.events.Waiter;
 typedef Lang = LangBase<String>;
 private typedef LangLoaded = LangBase<LanguageConfiguration>;
 
-private typedef LangBase<T> = {
-	name: String,
-	ext: String,
-	tm: String,
-	?conf: T
-}
+private typedef LangBase<T> = { name: String, ext: String, tm: String, ?conf: T }
 
-private typedef GrammarDef = {
-	format: String,
-	content: String
-}
+private typedef GrammarDef = { format: String, content: String }
 
 /**
  * Monaco editor
@@ -162,7 +154,7 @@ class MonacoEditor extends pony.Logable {
 	private function _init(): Void {
 		final registry = Type.createInstance(NPM.monaco_textmate.Registry, [{ getGrammarDefinition: getGrammarDefinition }]);
 
-		final grammars: JsMap<String, String> = pony.JsTools.mapToJSMap([for (l in langs) l.name => 'source.' + l.ext]);
+		final grammars: JsMap<String, String> = pony.JsTools.mapToJSMap([ for (l in langs) l.name => 'source.' + l.ext ]);
 		for (l in langs) {
 			monaco.languages.register({ id: l.name, extensions: [l.ext] });
 			if (l.conf != null) monaco.languages.setLanguageConfiguration(l.name, l.conf);
@@ -176,11 +168,7 @@ class MonacoEditor extends pony.Logable {
 
 	private function getGrammarDefinition(scopeName: String): GrammarDef {
 		log('get tm: $scopeName');
-		for (l in langs) {
-			if (scopeName == 'source.' + l.ext) {
-				return { format: 'json', content: l.tm };
-			}
-		}
+		for (l in langs) if (scopeName == 'source.' + l.ext) return { format: 'json', content: l.tm };
 		return null;
 	}
 

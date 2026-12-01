@@ -127,13 +127,14 @@ class Keyboard implements IKeyboard implements HasSignal {
 	public inline function disable(): Void DeltaTime.fixedUpdate.remove(update);
 
 	private function update(): Void {
-		if (Input.anyKeyDown)
+		if (Input.anyKeyDown) {
 			for (k in keys) {
 				if (Input.GetKeyDown(k)) dispatchKey(down, k);
 				if (Input.GetKeyUp(k)) dispatchKey(up, k);
 			}
-		else
+		} else {
 			for (k in keys) if (Input.GetKeyUp(k)) dispatchKey(up, k);
+		}
 	}
 
 	private function dispatchKey(s: Signal1<Keyboard, Key>, sk: KeyCode): Void {

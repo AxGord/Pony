@@ -16,18 +16,14 @@ final class WebServerPut extends TplPut<WebServer, CPQ> {
 	public function new(o: WebServer, d: CPQ, parent: ITplPut) {
 		super(o, d, parent);
 		t = parent;
-		for (m in d.modules) {
-			t = m.tpl(t);
-		}
+		for (m in d.modules) t = m.tpl(t);
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return @await t.tag(name, content, arg, args, kid);
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return @await t.shortTag(name, arg, kid);
 	}
 

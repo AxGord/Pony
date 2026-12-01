@@ -24,8 +24,7 @@ using hugs.HUGSWrapper;
 	public var tooltip: String = '';
 	public var core: ButtonCore;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var prevState: Bool = false;
+	@:meta(UnityEngine.HideInInspector) private var prevState: Bool = false;
 	private var autoSwith: NativeArray<Int>;
 
 	public function new() {
@@ -34,7 +33,7 @@ using hugs.HUGSWrapper;
 	}
 
 	private function Start(): Void {
-		core.sw = [for (v in new NativeArrayIterator(autoSwith)) v];
+		core.sw = [ for (v in new NativeArrayIterator(autoSwith)) v ];
 		if (tooltip != '') {
 			core.change.sub(ButtonStates.Focus).add(over);
 			core.change.sub(ButtonStates.Default).add(out);
@@ -42,7 +41,6 @@ using hugs.HUGSWrapper;
 			core.change.sub(ButtonStates.Leave).add(out);
 		}
 		DeltaTime.fixedUpdate < function() core.mode = defaultMode;
-
 	}
 
 	private function out(): Void Tooltip.hideText(this);

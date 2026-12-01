@@ -53,16 +53,15 @@ class DeleteConnect extends ActionConnect implements ISubActionConnect {
 			}
 			if (v == null)
 				ca.push(null);
-			else
-				switch (value) {
-					case 'String':
-						ca.push(v.trim());
-					case 'Int':
-						ca.push(Std.parseInt(v));
-					case _:
-						cpq.connection.error('Type ' + value + ' not supported');
-						return true;
-				}
+			else switch value {
+				case 'String':
+					ca.push(v.trim());
+				case 'Int':
+					ca.push(Std.parseInt(v));
+				case _:
+					cpq.connection.error('Type ' + value + ' not supported');
+					return true;
+			}
 		}
 		call(ca, function(b: Bool) {
 			clr();
@@ -80,13 +79,11 @@ class DeleteConnect extends ActionConnect implements ISubActionConnect {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class DeletePut extends TplPut<DeleteConnect, Dynamic> {
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return @await tag(name, null, arg, new Map(), kid);
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (!a.checkAccess()) return '';
 		if (content == null || args.exists('auto')) {
 			var fixList = [];
@@ -94,14 +91,11 @@ class DeletePut extends TplPut<DeleteConnect, Dynamic> {
 			var r: String = '';
 			final ma: Map<Int, Dynamic> = a.storage;
 			final m = ma[a.base.id];
-			if (m == null)
-				for (k in a.base.args.keys()) {
-					r += input(k, Reflect.field(b, k));
-				}
-			else
-				for (k in a.base.args.keys()) {
-					r += input(k, m.values.exists(k) ? m.values.get(k) : '');
-				}
+			if (m == null) {
+				for (k in a.base.args.keys()) r += input(k, Reflect.field(b, k));
+			} else {
+				for (k in a.base.args.keys()) r += input(k, m.values.exists(k) ? m.values.get(k) : '');
+			}
 			a.clr();
 			return '<form action="" method="POST">$r<button>' + (content != null ? @await tplData(content) : 'Delete') + '</button></form>';
 		}
@@ -119,8 +113,7 @@ class DeletePut extends TplPut<DeleteConnect, Dynamic> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class DeletePutSub extends TplPut<DeleteConnect, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return Reflect.field(b, name);
 	}
 

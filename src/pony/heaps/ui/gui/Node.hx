@@ -20,8 +20,7 @@ import pony.magic.HasSignal;
  * Node
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class Node extends Object implements HasSignal implements HasLink implements INode implements IWH {
+@:nullSafety(Strict) class Node extends Object implements HasSignal implements HasLink implements INode implements IWH {
 
 	public var interactive(default, null): Null<Interactive>;
 

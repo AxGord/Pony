@@ -17,15 +17,13 @@ enum abstract RotorMode(Int) to Int {
  * L298
  * @author AxGord <axgord@gmail.com>
  */
-@:forward(push)
-abstract Rotors(RotorsObj) {
+@:forward(push) abstract Rotors(RotorsObj) {
 
 	public inline function new(serial: SerialPort, count: Int) {
 		this = new RotorsObj(serial, count);
 	}
 
-	@:arrayAccess
-	public inline function get(key: Int): Rotor {
+	@:arrayAccess public inline function get(key: Int): Rotor {
 		return this.rotors[key];
 	}
 
@@ -39,13 +37,11 @@ class RotorsObj {
 
 	public function new(serial: SerialPort, count: Int) {
 		this.serial = serial;
-		rotors = [
-			for (_ in 0...count) {
-				final r: Rotor = new Rotor();
-				r.onUpdate << updateHandler;
-				r;
-			}
-		];
+		rotors = [ for (_ in 0...count) {
+			final r: Rotor = new Rotor();
+			r.onUpdate << updateHandler;
+			r;
+		} ];
 	}
 
 	public function push(): Void {

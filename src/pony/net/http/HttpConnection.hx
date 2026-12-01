@@ -95,20 +95,18 @@ class HttpConnection implements HasAbstract {
 	private function parseData(pb: ParseBoy<Void>): Map<String, String> {
 		final params: Map<String, String> = [];
 		var loop: Bool = true;
-		while (loop) {
-			switch (pb.gt(['=', '&'])) {
-				case 0:
-					final v: String = pb.str();
-					if (pb.gt(['&']) == -1) loop = false;
-					params[v] = pb.str();
-				case 1:
-					final p: String = pb.str();
-					if (p != '') params[p] = null;
-				case _:
-					final p: String = pb.str();
-					if (p != '') params[p] = null;
-					loop = false;
-			}
+		while (loop) switch pb.gt(['=', '&']) {
+			case 0:
+				final v: String = pb.str();
+				if (pb.gt(['&']) == -1) loop = false;
+				params[v] = pb.str();
+			case 1:
+				final p: String = pb.str();
+				if (p != '') params[p] = null;
+			case _:
+				final p: String = pb.str();
+				if (p != '') params[p] = null;
+				loop = false;
 		}
 		return params;
 	}

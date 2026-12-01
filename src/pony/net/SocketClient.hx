@@ -12,7 +12,8 @@ import pony.events.Signal2;
  * @author AxGord <axgord@gmail.com>
  */
 #if (!js || nodejs || openfl)
-@:nullSafety(Strict) class SocketClient #if nodejs extends pony.net.nodejs.SocketClient #elseif cs extends pony.net.cs.SocketClient  #elseif flash extends pony.net.flash.SocketClient  #elseif openfl extends pony.net.openfl.SocketClient  #elseif neko extends pony.net.neko.SocketClient #end
+@:nullSafety(Strict)
+class SocketClient #if nodejs extends pony.net.nodejs.SocketClient #elseif cs extends pony.net.cs.SocketClient  #elseif flash extends pony.net.flash.SocketClient  #elseif openfl extends pony.net.openfl.SocketClient  #elseif neko extends pony.net.neko.SocketClient #end
 		implements ISocketClient {
 
 	private static inline var DEFAULT_LEN_BLOCK_SIZE: Int = 4;

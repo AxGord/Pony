@@ -34,7 +34,6 @@ class RemoteClient extends Logable {
 		protocol.log.onLog << eLog;
 		protocol.onReady < readyHandler;
 		protocol.onZipLog << zipLogHandler;
-
 	}
 
 	public function createProtocol(host: String, port: Int, key: String): Null<RemoteProtocol> {

@@ -6,8 +6,7 @@ using pony.text.TextTools;
 
 class TextToolsTest {
 
-	@Test
-	public function testTab(): Void {
+	@Test public function testTab(): Void {
 		final data: String = 'lvl1
 		lvl2
 		lvl2b';

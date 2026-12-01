@@ -59,13 +59,16 @@ class GridCore {
 		totalHeight = height;
 		cx = Math.ceil(width / slotWidth) - 1;
 		cy = Math.ceil(height / slotHeight) - 1;
-		slots = [for (_ in 0...cy) [for (_ in 0...cx) false]];
+		slots = [ for (_ in 0...cy) [ for (_ in 0...cx) false ] ];
 	}
 
 	public inline function intRect(rect: Rect<Float>): Rect<Int>
-		return { x: Math.floor((rect.x + slotWidth / 2) / slotWidth), y: Math.floor((rect.y + slotHeight / 2) / slotHeight), width: Math.ceil(
-			(rect.width - gap) / slotWidth
-		), height: Math.ceil((rect.height - gap) / slotHeight) };
+		return {
+			x: Math.floor((rect.x + slotWidth / 2) / slotWidth),
+			y: Math.floor((rect.y + slotHeight / 2) / slotHeight),
+			width: Math.ceil((rect.width - gap) / slotWidth),
+			height: Math.ceil((rect.height - gap) / slotHeight)
+		};
 
 	public inline function intPoint(rect: Rect<Float>): Point<Int>
 		return { x: Math.floor((rect.x + slotWidth / 2) / slotWidth), y: Math.floor((rect.y + slotHeight / 2) / slotHeight) };

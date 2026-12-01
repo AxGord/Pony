@@ -5,8 +5,7 @@ import pony.magic.SuperPuper;
 
 class SuperPuperTest {
 
-	@Test
-	public function testExample(): Void {
+	@Test public function testExample(): Void {
 		final obj: SecondChildClass = new SecondChildClass();
 		var result;
 		obj.test('Hello', r -> result = r);

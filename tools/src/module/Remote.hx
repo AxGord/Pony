@@ -21,11 +21,18 @@ class Remote extends NModule<RemoteConfig> {
 	}
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new RemoteConfigReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: BASection.Remote, allowCfg: true, host: null, port: null, key: null, commands: [], cordova: false },
-			configHandler
-		);
+		new RemoteConfigReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Remote,
+			allowCfg: true,
+			host: null,
+			port: null,
+			key: null,
+			commands: [],
+			cordova: false
+		}, configHandler);
 	}
 
 	#if (haxe_ver < 4.2) override #end

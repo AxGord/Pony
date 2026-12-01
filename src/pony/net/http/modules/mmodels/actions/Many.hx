@@ -43,8 +43,7 @@ class ManyConnect extends ActionConnect {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 class ManyPut extends pony.text.tpl.TplPut<ManyConnect, CPQ> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (!a.checkAccess()) return '';
 
 		final mp: ModelPut = cast parent;
@@ -58,29 +57,28 @@ class ManyPut extends pony.text.tpl.TplPut<ManyConnect, CPQ> {
 			@await many(a, ManyPutSub, content, arg);
 	}
 
-	@:async
-	private function div(arg: String, args: Map<String, String>, a: Array<Dynamic>): String {
+	@:async private function div(arg: String, args: Map<String, String>, a: Array<Dynamic>): String {
 		final n: String = args['div'] == null ? 'many' : args['div'];
 		final na: Array<String> = [];
-		if (args.exists('cols'))
+		if (args.exists('cols')) {
 			for (e in a) {
 				var s: String = '<div class="$n">';
 				for (f in args['cols'].split(',').map(StringTools.trim)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
 				s += '</div>';
 				na.push(s);
 			}
-		else
+		} else {
 			for (e in a) {
 				var s: String = '<div class="$n">';
 				for (f in Reflect.fields(e)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
 				s += '</div>';
 				na.push(s);
 			}
+		}
 		return na.join(arg == null ? '' : arg);
 	}
 
-	@:async
-	private function html(e: Dynamic, f: String): String {
+	@:async private function html(e: Dynamic, f: String): String {
 		final c = a.base.model.columns[f];
 		if (c.tplPut == null) return Reflect.field(e, f);
 		final o: Dynamic = Type.createInstance(c.tplPut, [c, e, this]);
@@ -96,11 +94,9 @@ class ManyPut extends pony.text.tpl.TplPut<ManyConnect, CPQ> {
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class ManyPutSub extends Valuator<ManyPut, Dynamic> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (a.a.model.subactions.exists(name)) {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		if (a.a.model.subactions.exists(name))
 			return @await a.a.model.subactions[name].subtpl(parent, b).tag(name, content, arg, args, kid);
-		}
 		if (name == 'selected') {
 			final f1 = a.a.checkActivePath(b);
 			final f2 = !args.exists('!');
@@ -116,11 +112,8 @@ final class ManyPutSub extends Valuator<ManyPut, Dynamic> {
 		return @await o.tag(name, content, arg, args, kid);
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (a.a.model.subactions.exists(name)) {
-			return @await a.a.model.subactions[name].subtpl(parent, b).shortTag(name, arg, kid);
-		}
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		if (a.a.model.subactions.exists(name)) return @await a.a.model.subactions[name].subtpl(parent, b).shortTag(name, arg, kid);
 		if (!a.a.base.model.columns.exists(name)) return '%$name%';
 		final c = a.a.base.model.columns[name];
 		if (c == null || c.tplPut == null) return @await super.shortTag(name, arg, kid);
@@ -128,8 +121,7 @@ final class ManyPutSub extends Valuator<ManyPut, Dynamic> {
 		return @await o.shortTag(name, arg, kid);
 	}
 
-	@:async
-	override public function valu(name: String, arg: String): String {
+	@:async override public function valu(name: String, arg: String): String {
 		return Reflect.hasField(b, name) ? '${Reflect.field(b, name)}' : null;
 	}
 

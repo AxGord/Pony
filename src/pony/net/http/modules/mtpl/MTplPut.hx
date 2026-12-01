@@ -12,9 +12,8 @@ import pony.text.tpl.TplSystem;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MTplPut extends TplPut<MTpl, CPQ> {
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		switch name {
 			case 'templates': {
 				return @await many(a.server.tpl, MTplPutSub, content, arg);
 			}
@@ -23,9 +22,8 @@ final class MTplPut extends TplPut<MTpl, CPQ> {
 		}
 	}
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		switch (name) {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		switch name {
 			case 'static' if (arg != null):
 				#if php
 				return '/${b.template._static[arg].firstExists}'; // todo: site directory

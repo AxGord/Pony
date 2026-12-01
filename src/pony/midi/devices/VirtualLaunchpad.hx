@@ -25,9 +25,7 @@ class VirtualLaunchpad extends Logable implements ILaunchpad {
 	}
 
 	public inline function setAreaPoint(p: IntPoint, color: LaunchpadColor = AmberFull): Void {
-		if (areaState.get(p) != color) {
-			areaState.set(p, color);
-		}
+		if (areaState.get(p) != color) areaState.set(p, color);
 	}
 
 	public inline function setMatrixCI(m: Matrix<Int>): Void setMatrix(m.map(LaunchpadColor.fromIndex));
@@ -38,21 +36,17 @@ class VirtualLaunchpad extends Logable implements ILaunchpad {
 	}
 
 	public function setTop(p: Int, color: LaunchpadColor = AmberFull): Void {
-		if (topState[p] != color) {
-			topState[p] = color;
-		}
+		if (topState[p] != color) topState[p] = color;
 	}
 
 	public function setRight(p: Int, color: LaunchpadColor = AmberFull): Void {
-		if (rightState[p] != color) {
-			rightState[p] = color;
-		}
+		if (rightState[p] != color) rightState[p] = color;
 	}
 
 	public function reset(): Void {
-		areaState = [for (_ in 0...8) [for (_ in 0...8) Off]];
-		topState = [for (_ in 0...8) Off];
-		rightState = [for (_ in 0...8) Off];
+		areaState = [ for (_ in 0...8) [ for (_ in 0...8) Off ] ];
+		topState = [ for (_ in 0...8) Off ];
+		rightState = [ for (_ in 0...8) Off ];
 	}
 
 }

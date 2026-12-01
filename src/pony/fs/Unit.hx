@@ -10,8 +10,7 @@ using StringTools;
  * File system Unit
  * @author AxGord <axgord@gmail.com>
  */
-@:forward(map)
-@:nullSafety(Strict) abstract Unit(Priority<String>) {
+@:forward(map) @:nullSafety(Strict) abstract Unit(Priority<String>) {
 
 	public var isDir(get, never): Bool;
 	public var isFile(get, never): Bool;
@@ -31,17 +30,15 @@ using StringTools;
 	}
 
 	private function get_parent(): Dir {
-		return [
-			for (u in this) {
-				final p: String = u.endsWith('/') ? u.substr(0, -1) : u;
-				final i: Int = p.lastIndexOf('/');
-				return i > 0 ? p.substr(0, i) : '';
-			}
-		];
+		return [ for (u in this) {
+			final p: String = u.endsWith('/') ? u.substr(0, -1) : u;
+			final i: Int = p.lastIndexOf('/');
+			return i > 0 ? p.substr(0, i) : '';
+		} ];
 	}
 
 	private function get_takeExists(): Array<String> {
-		final a: Array<String> = [for (e in this) if (FileSystem.exists(e)) e];
+		final a: Array<String> = [ for (e in this) if (FileSystem.exists(e)) e ];
 		return a;
 	}
 
@@ -59,7 +56,7 @@ using StringTools;
 		return Lambda.exists(this, e -> FileSystem.exists(e) && !FileSystem.isDirectory(e));
 	}
 
-	private inline function get_fullPath(): Unit return [for (e in this) FileSystem.fullPath(e).replace('\\', '/')];
+	private inline function get_fullPath(): Unit return [ for (e in this) FileSystem.fullPath(e).replace('\\', '/') ];
 
 	private inline function get_dir(): Dir return this;
 
@@ -74,7 +71,7 @@ using StringTools;
 
 	public inline function rename(to: Unit): Void FileSystem.rename(first, to.first);
 
-	@:op(A + B) public inline function addString(a: String): Unit return [for (e in this) e + (a.indexOf('/') == 0 ? '' : '/') + a];
+	@:op(A + B) public inline function addString(a: String): Unit return [ for (e in this) e + (a.indexOf('/') == 0 ? '' : '/') + a ];
 
 	@:to public inline function toString(): String return this.join('; ');
 

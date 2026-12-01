@@ -55,9 +55,9 @@ import pony.time.TimeInterval;
 
 	public inline function equal(pos: TimeInterval): Bool return !completed && timer.time.min == pos.min && timer.time.max == getMax(pos);
 
-	public inline function addEffect<T:Effect>(e: T): T return channel.addEffect(e);
+	public inline function addEffect<T: Effect>(e: T): T return channel.addEffect(e);
 
-	public inline function getEffect<T:Effect>(etype: Class<T>): T return channel.getEffect(etype);
+	public inline function getEffect<T: Effect>(etype: Class<T>): T return channel.getEffect(etype);
 
 	public inline function removeEffect(e: Effect): Void channel.removeEffect(e);
 

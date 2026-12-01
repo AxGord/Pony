@@ -25,7 +25,8 @@ import pony.ui.gui.slices.SliceTools;
 using StringTools;
 using pony.text.TextTools;
 
-#if (haxe_ver >= 4.2) enum #else @:enum #end abstract Ext(String) to String {
+#if (haxe_ver >= 4.2) enum #else @:enum #end
+abstract Ext(String) to String {
 
 	final ATLAS = 'atlas';
 	final PNG = 'png';
@@ -52,7 +53,8 @@ using pony.text.TextTools;
 
 }
 
-#if (haxe_ver >= 4.2) enum #else @:enum #end abstract HAError(String) to String {
+#if (haxe_ver >= 4.2) enum #else @:enum #end
+abstract HAError(String) to String {
 
 	final ERROR_NOT_SUPPORTED = 'Type not supported';
 	final ERROR_NAME_NOT_SET = 'Name not set';

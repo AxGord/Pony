@@ -17,8 +17,7 @@ import unityengine.Texture;
 
 	private static inline final tint: Single = 0.2;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var sclr: Color;
+	@:meta(UnityEngine.HideInInspector) private var sclr: Color;
 
 	override private function Start(): Void {
 		super.Start();

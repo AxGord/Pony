@@ -10,8 +10,7 @@ using pony.text.TextTools;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:nullSafety(Strict)
-class SliceTools {
+@:nullSafety(Strict) class SliceTools {
 
 	/** Prefixes that tell an `{anim...}` extra field apart from a plain delay. */
 	private static inline final REST: String = 'rest';
@@ -80,8 +79,7 @@ class SliceTools {
 			slice(name, 6, 'h');
 		else if (check(name, 9))
 			slice(name, 9);
-		else
-			[name];
+		else [name];
 	}
 
 	public static function clean(name: String): String {
@@ -148,13 +146,13 @@ class SliceTools {
 		var boost: Null<Float> = null;
 		for (i in 1...fields.length) {
 			final field: String = fields[i].trim();
-			if (field.startsWith(REST))
+			if (field.startsWith(REST)) {
 				rest = parseField(Std.parseInt(field.substr(REST.length)), field);
-			else if (field.startsWith(MAX))
+			} else if (field.startsWith(MAX)) {
 				maxSpeed = parseField(nanToNull(Std.parseFloat(field.substr(MAX.length))), field);
-			else if (field.startsWith(BOOST))
+			} else if (field.startsWith(BOOST)) {
 				boost = parseField(nanToNull(Std.parseFloat(field.substr(BOOST.length))), field);
-			else if (field != '') {
+			} else if (field != '') {
 				// Every time Time understands opens with a digit or a minus, so anything else here
 				// is a misspelled field name rather than a delay, and reads far better as one.
 				final time: Null<String> = startsWithNumber(field) ? field : null;
@@ -181,7 +179,7 @@ class SliceTools {
 
 	private static function slice(name: String, n: Int, letter: String = ''): Array<String> {
 		final s: Array<String> = name.split('{slice$n$letter}');
-		return [for (i in 0...n) s[0] + i + s[1]];
+		return [ for (i in 0...n) s[0] + i + s[1] ];
 	}
 
 }

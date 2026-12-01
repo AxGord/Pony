@@ -61,9 +61,8 @@ class AtlasCreator {
 		var preloadedTextures: Dynamic = null;
 		var dPivot: Point;
 		if (frame != -1) {
-			if (!ignoreCache && _framesLoadedTextures.exists(className) && _framesLoadedTextures[className].exists(frame)) {
+			if (!ignoreCache && _framesLoadedTextures.exists(className) && _framesLoadedTextures[className].exists(frame))
 				preloadedTextures = _framesLoadedTextures[className][frame].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
-			}
 		} else if (!ignoreCache && _loadedTextures.exists(className)) {
 			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
 		}
@@ -117,9 +116,8 @@ class AtlasCreator {
 		var preloadedTextures: Dynamic = null;
 		var dPivot: Point = null;
 
-		if (_loadedTextures.exists(className)) {
+		if (_loadedTextures.exists(className))
 			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
-		}
 		if (preloadedTextures != null) {
 			textures = preloadedTextures.data;
 			dPivot = preloadedTextures.dPivot;
@@ -225,9 +223,7 @@ class AtlasCreator {
 	}
 
 	public function showAtlases(): Void {
-		for (i in 0..._atlases.length) {
-			_atlases[i].drawOnScreen();
-		}
+		for (i in 0..._atlases.length) _atlases[i].drawOnScreen();
 	}
 
 	public function generate(): Void {
@@ -270,15 +266,18 @@ class AtlasCreator {
 				// TODO support for larger textures?
 				if (bufferRect.width > Atlas.size - 2 * _border) bufferRect.width = nonAlphaRect.width = Atlas.size - 2 * _border;
 				if (bufferRect.height > Atlas.size - 2 * _border) bufferRect.height = nonAlphaRect.height = Atlas.size - 2 * _border;
-				return
-					{ nonAlphaRect: nonAlphaRect, bitmapData: buffer, bitmapDataRect: bufferRect, restorationCallback: bitmapDataRestorationCallback.bind(
+				return {
+					nonAlphaRect: nonAlphaRect,
+					bitmapData: buffer,
+					bitmapDataRect: bufferRect,
+					restorationCallback: bitmapDataRestorationCallback.bind(
 						Std.int(rect.width + additionalSize * 2), Std.int(rect.height + additionalSize * 2), source, matrix
-					) };
+					)
+				};
 			}
 		}
 
 		throw 'Object $source is too big';
-
 	}
 
 	private function bitmapDataRestorationCallback(sizeX: Int, sizeY: Int, source: DisplayObject, matrix: Matrix): BitmapData {
@@ -425,9 +424,7 @@ private class Atlas {
 
 	private function textureRestore(): Void {
 		var bitmapData = ReusableBitmapData.getPowTwo(size, size);
-		for (i in 0..._bitmapDataRestoration.length) {
-			_bitmapDataRestoration[i](bitmapData);
-		}
+		for (i in 0..._bitmapDataRestoration.length) _bitmapDataRestoration[i](bitmapData);
 		texture.root.uploadBitmapData(bitmapData);
 	}
 
@@ -455,10 +452,9 @@ private class TextureStorage {
 	public function get(a: Float, b: Float, c: Float, d: Float, filters: Dynamic): Dynamic {
 		if (!_allowsAddition) return null;
 
-		for (i => texture in _textures) {
+		for (i => texture in _textures)
 			if ((texture.a == a) && (texture.b == b) && (texture.c == c) && (texture.d == d) && (filtersEqual(texture.filters, filters)))
 				return texture;
-		}
 
 		return null;
 	}
@@ -466,69 +462,63 @@ private class TextureStorage {
 	public function filtersEqual(a: Dynamic, b: Dynamic): Bool {
 		if (a.length != b.length) return false;
 
-		for (i in 0...a.length) {
-			if (Type.getClass(a[i]) != Type.getClass(b[i])) return false;
-		}
+		for (i in 0...a.length) if (Type.getClass(a[i]) != Type.getClass(b[i])) return false;
 
-		for (i in 0...a.length) {
-			switch (Type.getClass(a[i])) {
-				case BevelFilter:
-					if (a[i].angle != b[i].angle) return false;
-					if (a[i].blurX != b[i].blurX) return false;
-					if (a[i].blurY != b[i].blurY) return false;
-					if (a[i].distance != b[i].distance) return false;
-					if (a[i].highlightAlpha != b[i].highlightAlpha) return false;
-					if (a[i].highlightColor != b[i].highlightColor) return false;
-					if (a[i].knockout != b[i].knockout) return false;
-					if (a[i].quality != b[i].quality) return false;
-					if (a[i].shadowAlpha != b[i].shadowAlpha) return false;
-					if (a[i].shadowColor != b[i].shadowColor) return false;
-					if (a[i].strength != b[i].strength) return false;
-					if (a[i].type != b[i].type) return false;
-				case BlurFilter:
-					if (a[i].blurX != b[i].blurX) return false;
-					if (a[i].blurY != b[i].blurY) return false;
-					if (a[i].quality != b[i].quality) return false;
-				case ColorMatrixFilter:
-					for (j in 0...20) {
-						if (a[i].matrix[j] != b[i].matrix[j]) return false;
-					}
-				case ConvolutionFilter:
-					if (a[i].alpha != b[i].alpha) return false;
-					if (a[i].bias != b[i].bias) return false;
-					if (a[i].clamp != b[i].clamp) return false;
-					if (a[i].color != b[i].color) return false;
-					if (a[i].divisor != b[i].divisor) return false;
-					if (a[i].matrixX != b[i].matrixX) return false;
-					if (a[i].matrixY != b[i].matrixY) return false;
-					if (a[i].preserveAlpha != b[i].preserveAlpha) return false;
-					for (j in 0...Std.int(a[i].matrixX * a[i].matrixY)) {
-						if (a[i].matrix[j] != b[i].matrix[j]) return false;
-					}
-				case DropShadowFilter:
-					if (a[i].alpha != b[i].alpha) return false;
-					if (a[i].angle != b[i].angle) return false;
-					if (a[i].blurX != b[i].blurX) return false;
-					if (a[i].blurY != b[i].blurY) return false;
-					if (a[i].color != b[i].color) return false;
-					if (a[i].distance != b[i].distance) return false;
-					if (a[i].hideObject != b[i].hideObject) return false;
-					if (a[i].inner != b[i].inner) return false;
-					if (a[i].knockout != b[i].knockout) return false;
-					if (a[i].quality != b[i].quality) return false;
-					if (a[i].strength != b[i].strength) return false;
-				case GlowFilter:
-					if (a[i].alpha != b[i].alpha) return false;
-					if (a[i].blurX != b[i].blurX) return false;
-					if (a[i].blurY != b[i].blurY) return false;
-					if (a[i].color != b[i].color) return false;
-					if (a[i].inner != b[i].inner) return false;
-					if (a[i].knockout != b[i].knockout) return false;
-					if (a[i].quality != b[i].quality) return false;
-					if (a[i].strength != b[i].strength) return false;
-				case _:
+		for (i in 0...a.length) switch Type.getClass(a[i]) {
+			case BevelFilter:
+				if (a[i].angle != b[i].angle) return false;
+				if (a[i].blurX != b[i].blurX) return false;
+				if (a[i].blurY != b[i].blurY) return false;
+				if (a[i].distance != b[i].distance) return false;
+				if (a[i].highlightAlpha != b[i].highlightAlpha) return false;
+				if (a[i].highlightColor != b[i].highlightColor) return false;
+				if (a[i].knockout != b[i].knockout) return false;
+				if (a[i].quality != b[i].quality) return false;
+				if (a[i].shadowAlpha != b[i].shadowAlpha) return false;
+				if (a[i].shadowColor != b[i].shadowColor) return false;
+				if (a[i].strength != b[i].strength) return false;
+				if (a[i].type != b[i].type) return false;
+			case BlurFilter:
+				if (a[i].blurX != b[i].blurX) return false;
+				if (a[i].blurY != b[i].blurY) return false;
+				if (a[i].quality != b[i].quality) return false;
+			case ColorMatrixFilter:
+				for (j in 0...20) if (a[i].matrix[j] != b[i].matrix[j])
 					return false;
-			}
+			case ConvolutionFilter:
+				if (a[i].alpha != b[i].alpha) return false;
+				if (a[i].bias != b[i].bias) return false;
+				if (a[i].clamp != b[i].clamp) return false;
+				if (a[i].color != b[i].color) return false;
+				if (a[i].divisor != b[i].divisor) return false;
+				if (a[i].matrixX != b[i].matrixX) return false;
+				if (a[i].matrixY != b[i].matrixY) return false;
+				if (a[i].preserveAlpha != b[i].preserveAlpha) return false;
+				for (j in 0...Std.int(a[i].matrixX * a[i].matrixY)) if (a[i].matrix[j] != b[i].matrix[j])
+					return false;
+			case DropShadowFilter:
+				if (a[i].alpha != b[i].alpha) return false;
+				if (a[i].angle != b[i].angle) return false;
+				if (a[i].blurX != b[i].blurX) return false;
+				if (a[i].blurY != b[i].blurY) return false;
+				if (a[i].color != b[i].color) return false;
+				if (a[i].distance != b[i].distance) return false;
+				if (a[i].hideObject != b[i].hideObject) return false;
+				if (a[i].inner != b[i].inner) return false;
+				if (a[i].knockout != b[i].knockout) return false;
+				if (a[i].quality != b[i].quality) return false;
+				if (a[i].strength != b[i].strength) return false;
+			case GlowFilter:
+				if (a[i].alpha != b[i].alpha) return false;
+				if (a[i].blurX != b[i].blurX) return false;
+				if (a[i].blurY != b[i].blurY) return false;
+				if (a[i].color != b[i].color) return false;
+				if (a[i].inner != b[i].inner) return false;
+				if (a[i].knockout != b[i].knockout) return false;
+				if (a[i].quality != b[i].quality) return false;
+				if (a[i].strength != b[i].strength) return false;
+			case _:
+				return false;
 		}
 
 		return true;

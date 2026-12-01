@@ -29,8 +29,9 @@ class Templates {
 				final ts: TplSystem = new TplSystem(d, c, o);
 				ts.manifest = manifest;
 				list[d.name] = ts;
-			} else
+			} else {
 				list[d.name] = new TplSystem(d, c, o);
+			}
 		}
 	}
 

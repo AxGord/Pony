@@ -7,11 +7,7 @@ import pony.magic.Declarator;
 import pony.magic.HasSignal;
 import pony.time.DeltaTime;
 
-typedef TO = {
-	x: Float,
-	y: Float,
-	id: Int
-}
+typedef TO = { x: Float, y: Float, id: Int }
 
 /**
  * Flash Touch

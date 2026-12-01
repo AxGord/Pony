@@ -66,8 +66,9 @@ class OpenflAssets {
 			};
 
 			loader.addEventListener(Event.COMPLETE, handler);
-		} catch (e: Dynamic)
+		} catch (e: Dynamic) {
 			error(e);
+		}
 	}
 
 	public static function bytesToBitmapData(bytes: ByteArray, ok: BitmapData -> Void, ?error: Dynamic -> Void): Void {
@@ -86,8 +87,9 @@ class OpenflAssets {
 					var src: BitmapData = new BitmapData(e.target.content.width, e.target.content.height);
 					src.draw(e.target.content);
 					ok(src);
-				} catch (e: Dynamic)
+				} catch (e: Dynamic) {
 					error(e);
+				}
 			}
 			removeEvents = function() {
 				loader.removeEventListener(IOErrorEvent.IO_ERROR, errorHandler);
@@ -96,18 +98,15 @@ class OpenflAssets {
 
 			loader.contentLoaderInfo.addEventListener(Event.COMPLETE, handler);
 			loader.loadBytes(bytes);
-		} catch (e: Dynamic)
+		} catch (e: Dynamic) {
 			error(e);
+		}
 	}
 
 	public static function image(asset: String): Bitmap {
-		if (Assets.exists(asset)) {
-			return try cast new Bitmap(Assets.getBitmapData(asset)) catch (e: Error) null;
-		}
+		if (Assets.exists(asset)) return try cast new Bitmap(Assets.getBitmapData(asset)) catch (e: Error) null;
 		asset = AssetManager.baseUrl + asset;
-		if (assets.exists(asset)) {
-			return try cast assets[asset] catch (e: Error) null;
-		}
+		if (assets.exists(asset)) return try cast assets[asset] catch (e: Error) null;
 		return null;
 	}
 
@@ -126,4 +125,5 @@ class OpenflAssets {
 		public static function cTexture(asset:String, useSpriteSheet:Bool):Texture {
 			return useSpriteSheet ? Texture.fromFrame(asset) : Texture.fromImage(AssetManager.baseUrl + asset);
 	}*/
+
 }

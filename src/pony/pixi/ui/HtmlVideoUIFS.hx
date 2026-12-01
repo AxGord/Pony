@@ -69,9 +69,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 			fullscreen.onDisable << closeFullScreenHandler;
 			video.style.cursor = 'pointer';
 
-			if (fscss != null) {
-				fsCss = JsTools.normalizeCss(fscss);
-			}
+			if (fscss != null) fsCss = JsTools.normalizeCss(fscss);
 		}
 		createShowAndHideTransitions();
 	}
@@ -164,7 +162,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 		if (tr == null) return;
 		final a: Array<String> = tr.split(' ');
 		final t = a.shift();
-		final r = [for (e in a) '$e $t'].join(', ');
+		final r = [ for (e in a) '$e $t' ].join(', ');
 		transition = getTransition(r);
 		transitionDelay = DTimer.createFixedTimer((t: Time) + 10);
 		transitionDelay.complete << removeTransition;
@@ -206,7 +204,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 	private function rmTransition(tr: String): Void {
 		final css = JsTools.splitCss(video.style.cssText);
 		final t = JsTools.splitCss(tr);
-		final ncss: Array<String> = [for (e in css) if (t.indexOf(e) == -1) e];
+		final ncss: Array<String> = [ for (e in css) if (t.indexOf(e) == -1) e ];
 		video.style.cssText = ncss.join('');
 	}
 
@@ -225,9 +223,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 		if (a != null) {
 			ncss = [];
 			final r = JsTools.splitCss(a);
-			for (e in css) {
-				if (r.indexOf(e) == -1) ncss.push(e);
-			}
+			for (e in css) if (r.indexOf(e) == -1) ncss.push(e);
 		} else {
 			ncss = css;
 		}

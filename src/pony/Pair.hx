@@ -1,9 +1,6 @@
 package pony;
 
-typedef PairImpl<A, B> = {
-	a: A,
-	b: B
-}
+typedef PairImpl<A, B> = { a: A, b: B }
 
 /**
  * Pair

@@ -89,9 +89,7 @@ class PixiSound implements HasSignal {
 	}
 
 	private function timeUpdate(): Void {
-		if (core.currentTime * 1000 + shift + ending >= waitTime.totalMs) {
-			dispatchEnd();
-		}
+		if (core.currentTime * 1000 + shift + ending >= waitTime.totalMs) dispatchEnd();
 	}
 
 	private function endHandler(): Void {
@@ -100,19 +98,17 @@ class PixiSound implements HasSignal {
 	}
 
 	private function _play(): Void {
-		if (JsTools.isMobile) {
+		if (JsTools.isMobile)
 			core.volume = _volume;
-		} else {
+		else
 			core.play();
-		}
 	}
 
 	private function _stop(): Void {
-		if (JsTools.isMobile) {
+		if (JsTools.isMobile)
 			core.volume = 0;
-		} else {
+		else
 			core.pause();
-		}
 	}
 
 }

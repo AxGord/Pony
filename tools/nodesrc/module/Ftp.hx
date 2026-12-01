@@ -54,14 +54,13 @@ using pony.text.TextTools;
 		super();
 		path = cfg.path;
 		output = cfg.output;
-		for (e in cfg.input) {
+		for (e in cfg.input)
 			if (e.charCodeAt(e.length - 1) == '*'.code) {
 				final dir: Dir = path + e.substr(0, -1);
 				for (unit in dir.content(true)) input.push(unit.toString().substr(path.length));
 			} else {
 				input.push(e);
 			}
-		}
 		ftp = Type.createInstance(NPM.ftp, []);
 		ftp.on('ready', readyHandler);
 		ftp.on('error', errorHandler);
@@ -136,8 +135,8 @@ using pony.text.TextTools;
 			final fullunit: String = fileIterator.next();
 			final unit: String = fullunit.substr(path.length);
 			final a: Array<String> = unit.split('/');
-			final na: Array<String> = [for (e in a) if (e != '') e];
-			final dir: String = [for (i in 0...na.length - 1) na[i]].join('/');
+			final na: Array<String> = [ for (e in a) if (e != '') e ];
+			final dir: String = [ for (i in 0...na.length - 1) na[i] ].join('/');
 			final _ftp: Dynamic = ftp;
 			final file: String = na.join('/');
 			log('Makedir: $dir');

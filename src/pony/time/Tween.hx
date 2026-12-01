@@ -7,7 +7,8 @@ import pony.math.MathTools;
 
 using StringTools;
 
-#if (haxe_ver >= 4.2) enum #else @:enum #end abstract TweenType(Int) {
+#if (haxe_ver >= 4.2) enum #else @:enum #end
+abstract TweenType(Int) {
 
 	final Linear = 0;
 	final Square = 1;
@@ -67,8 +68,9 @@ class Tween implements HasSignal implements Declarator {
 		if (pingpong) {
 			if (skipTime == null) skipTime = time / HALF_SECOND;
 			onComplete << invertInvert;
-		} else if (skipTime == null)
+		} else if (skipTime == null) {
 			skipTime = time / SECOND;
+		}
 		this.skipTime = skipTime;
 		onComplete << endPlay;
 		if (loop) onComplete << play;
@@ -120,8 +122,9 @@ class Tween implements HasSignal implements Declarator {
 		}
 		if (invert) {
 			if (progress == 0) progress = 1;
-		} else if (progress == 1)
+		} else if (progress == 1) {
 			progress = 0;
+		}
 		if (invert) {
 			updateSignal << backward;
 			if ((dt: Null<Float>) != null) backward(dt);

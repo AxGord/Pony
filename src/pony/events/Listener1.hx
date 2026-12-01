@@ -12,10 +12,7 @@ enum Listener1Type<T1> {
 	LBind1(s: Event2<T1, Dynamic>, v1: Dynamic);
 }
 
-typedef Listener1Impl<T1> = {
-	once: Bool,
-	listener: Listener1Type<T1>
-}
+typedef Listener1Impl<T1> = { once: Bool, listener: Listener1Type<T1> }
 
 /**
  * Listener1

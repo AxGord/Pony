@@ -11,7 +11,7 @@ import types.BAConfig;
  */
 @:nullSafety(Strict)
 #if (haxe_ver >= 4.2) abstract #end
-class NModule<T:BAConfig> extends CfgModule<T> {
+class NModule<T: BAConfig> extends CfgModule<T> {
 
 	private static inline final PORT_TRIES: Int = 1000;
 	private static final NODE_PATH: String = 'NODE_PATH';
@@ -30,7 +30,6 @@ class NModule<T:BAConfig> extends CfgModule<T> {
 		} else {
 			writeCfg(protocol, cfg);
 		}
-
 	}
 
 	@:nullSafety(Off) private function listenServer(): Void {
@@ -79,14 +78,12 @@ class NModule<T:BAConfig> extends CfgModule<T> {
 		if (server != null) return;
 		timeout.complete << Utils.error.bind('Timeout');
 		var n: Int = 0;
-		while (true) {
-			try {
-				server = new SocketServer(port);
-				break;
-			} catch (_: Any) {
-				if (n++ > PORT_TRIES) Utils.error('Can\'t create socket server');
-				port++;
-			}
+		while (true) try {
+			server = new SocketServer(port);
+			break;
+		} catch (_: Any) {
+			if (n++ > PORT_TRIES) Utils.error('Can\'t create socket server');
+			port++;
 		}
 		protocol = @:nullSafety(Off) new NProtocol(server);
 	}

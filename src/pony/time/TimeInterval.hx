@@ -4,10 +4,7 @@ import pony.math.MathTools;
 
 using Reflect;
 
-private typedef TimeIntervalImpl = {
-	min: Time,
-	max: Time
-}
+private typedef TimeIntervalImpl = { min: Time, max: Time }
 
 /**
  * TimeInterval

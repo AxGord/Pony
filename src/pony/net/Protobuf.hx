@@ -8,16 +8,13 @@ import pony.magic.Declarator;
 import pony.Queue;
 import pony.time.DeltaTime;
 
-typedef ProtobufBuilder = {
-	function new(): Void;
-}
+typedef ProtobufBuilder = { function new(): Void; }
 
 /**
  * Protobuf helper
  * @author AxGord <axgord@gmail.com>
  */
-@:generic
-class Protobuf<A:ProtobufBuilder, B:ProtobufBuilder> implements Declarator {
+@:generic class Protobuf<A: ProtobufBuilder, B: ProtobufBuilder> implements Declarator {
 
 	@:arg public var socket(default, null): INet;
 

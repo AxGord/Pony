@@ -135,7 +135,7 @@ class ConsoleView extends PrinterBase implements Printer {
 	 */
 	override function printLine(color: ConsoleColor, line: String, pos: PosInfos): Void {
 		final format = new TextFormat();
-		format.color = switch (color) {
+		format.color = switch color {
 			case none: 0x839496;
 			case white: 0xffffff;
 			case blue: 0x248bd2;

@@ -32,13 +32,11 @@ class MidiDevice implements IMidiDevice implements HasSignal {
 		final name = input.getPortName(id);
 		trace('Open midi: $name($id)');
 		input.openPort(id);
-		for (i in 0...output.getPortCount()) {
-			if (name.indexOf(output.getPortName(i)) == 0) {
-				trace(output.getPortName(i));
-				trace(name);
-				output.openPort(i);
-				break;
-			}
+		for (i in 0...output.getPortCount()) if (name.indexOf(output.getPortName(i)) == 0) {
+			trace(output.getPortName(i));
+			trace(name);
+			output.openPort(i);
+			break;
 		}
 		input.on('message', function(deltaTime, message) {
 			e.dispatch({ chanel: message[0], key: message[1], value: message[2] }, deltaTime);
@@ -55,7 +53,7 @@ class MidiDevice implements IMidiDevice implements HasSignal {
 
 	public static inline function count(): Int return preCore.getPortCount();
 
-	public static function list(): Array<String> return [for (i in 0...preCore.getPortCount()) preCore.getPortName(i)];
+	public static function list(): Array<String> return [ for (i in 0...preCore.getPortCount()) preCore.getPortName(i) ];
 
 	public static function listWithName(name: String): Map<Int, String> {
 		final m: Map<Int, String> = [];

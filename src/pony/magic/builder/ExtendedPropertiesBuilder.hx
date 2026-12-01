@@ -27,33 +27,29 @@ class ExtendedPropertiesBuilder {
 	macro public static function hidden(): Array<Field> {
 		final fields: Array<Field> = Context.getBuildFields();
 		final fs: Array<Field> = [];
-		final funs: Array<String> = [for (f in fields) if (f.kind.match(FFun(_))) f.name];
-		for (f in fields) {
-			switch f.kind {
-				case FProp('_', s, t, e):
-					f.kind = FProp('get', s, t);
-					fs.push(f);
-					fs.push(
-						{ kind: FVar(t, e), name: hprefix + f.name, pos: f.pos, access: f.access.indexOf(AStatic) != -1 ? [AStatic] : [] }
-					);
-					repList.push(f.name);
-					final fn: String = 'get_${f.name}';
-					if (funs.indexOf(fn) == -1) {
-						fs.push({ kind: FFun({ args: [], ret: t, expr: macro return $i{hprefix + f.name} }), name: fn, pos: f.pos, access: f.access.indexOf(
-							AStatic
-						) != -1
-							? [AStatic, APrivate, AInline]
-							: [APrivate, AInline] });
-					}
-				case _:
-					fs.push(f);
-			}
+		final funs: Array<String> = [ for (f in fields) if (f.kind.match(FFun(_))) f.name ];
+		for (f in fields) switch f.kind {
+			case FProp('_', s, t, e):
+				f.kind = FProp('get', s, t);
+				fs.push(f);
+				fs.push({ kind: FVar(t, e), name: hprefix + f.name, pos: f.pos, access: f.access.indexOf(AStatic) != -1 ? [AStatic] : [] });
+				repList.push(f.name);
+				final fn: String = 'get_${f.name}';
+				if (funs.indexOf(fn) == -1)
+					fs.push({
+						kind: FFun({ args: [], ret: t, expr: macro return $i{hprefix + f.name} }),
+						name: fn,
+						pos: f.pos,
+						access: f.access.indexOf(AStatic) != -1 ? [AStatic, APrivate, AInline] : [APrivate, AInline]
+					});
+			case _:
+				fs.push(f);
 		}
 		used = [];
 		for (f in fs) switch f.kind {
 			case FFun(f):
 				lvl = 0;
-				used[lvl] = [for (a in f.args) a.name];
+				used[lvl] = [ for (a in f.args) a.name ];
 				f.expr = ExprTools.map(f.expr, repl);
 			case FVar(_, e) if (e != null):
 				e.expr = ExprTools.map(e, repl).expr;
@@ -64,27 +60,30 @@ class ExtendedPropertiesBuilder {
 
 	macro public static function f2p(): Array<Field> {
 		final fs: Array<Field> = [];
-		for (f in Context.getBuildFields()) {
-			switch f.kind {
-				case FFun(fun) if (Tools.checkMeta(f.meta, pmeta)):
-					final access: Array<Access> = f.access.copy();
-					access.remove(AInline);
-					fs.push({ kind: FProp('get', 'never', fun.ret), name: f.name, pos: f.pos, access: access });
-					final access: Array<Access> = [];
-					if (f.access.indexOf(AStatic) != -1) access.push(AStatic);
-					if (f.access.indexOf(AInline) != -1) access.push(AInline);
-					fs.push({ kind: f.kind, name: 'get_${f.name}', pos: f.pos, access: access });
-				case FVar(t, e) if (Tools.checkMeta(f.meta, pmeta)):
-					final access: Array<Access> = f.access.copy();
-					access.remove(AInline);
-					fs.push({ kind: FProp('get', 'never', t), name: f.name, pos: f.pos, access: access });
-					final access: Array<Access> = [];
-					if (f.access.indexOf(AStatic) != -1) access.push(AStatic);
-					if (f.access.indexOf(AInline) != -1) access.push(AInline);
-					fs.push({ kind: FFun({ args: [], params: [], ret: t, expr: macro return $e }), name: 'get_${f.name}', pos: f.pos, access: access });
-				case _:
-					fs.push(f);
-			}
+		for (f in Context.getBuildFields()) switch f.kind {
+			case FFun(fun) if (Tools.checkMeta(f.meta, pmeta)):
+				final access: Array<Access> = f.access.copy();
+				access.remove(AInline);
+				fs.push({ kind: FProp('get', 'never', fun.ret), name: f.name, pos: f.pos, access: access });
+				final access: Array<Access> = [];
+				if (f.access.indexOf(AStatic) != -1) access.push(AStatic);
+				if (f.access.indexOf(AInline) != -1) access.push(AInline);
+				fs.push({ kind: f.kind, name: 'get_${f.name}', pos: f.pos, access: access });
+			case FVar(t, e) if (Tools.checkMeta(f.meta, pmeta)):
+				final access: Array<Access> = f.access.copy();
+				access.remove(AInline);
+				fs.push({ kind: FProp('get', 'never', t), name: f.name, pos: f.pos, access: access });
+				final access: Array<Access> = [];
+				if (f.access.indexOf(AStatic) != -1) access.push(AStatic);
+				if (f.access.indexOf(AInline) != -1) access.push(AInline);
+				fs.push({
+					kind: FFun({ args: [], params: [], ret: t, expr: macro return $e }),
+					name: 'get_${f.name}',
+					pos: f.pos,
+					access: access
+				});
+			case _:
+				fs.push(f);
 		}
 		return fs;
 	}

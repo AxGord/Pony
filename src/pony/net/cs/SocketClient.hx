@@ -32,26 +32,22 @@ class SocketClient extends SocketClientBase {
 	/**
 	 * Indicates if a client sended first or second datagramm; the first one is being sended if isSet is false, true instead.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var isSet: Bool = false;
+	@:allow(pony.net.cs.SocketServer) private var isSet: Bool = false;
 
 	/**
 	 * A receive buffer; by default, connection is considered to be with length so default size is 4.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var receiveBuffer: NativeArray<UInt8> = new NativeArray(4);
+	@:allow(pony.net.cs.SocketServer) private var receiveBuffer: NativeArray<UInt8> = new NativeArray(4);
 
 	/**
 	 * An event that signals if send callback ends. Using in destroy function.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var eventSend: ManualResetEvent = new ManualResetEvent(true);
+	@:allow(pony.net.cs.SocketServer) private var eventSend: ManualResetEvent = new ManualResetEvent(true);
 
 	/**
 	 * An event that signals if receive callback ends. Using in destroy function.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var eventReceive: ManualResetEvent = new ManualResetEvent(true);
+	@:allow(pony.net.cs.SocketServer) private var eventReceive: ManualResetEvent = new ManualResetEvent(true);
 
 	/**
 	 * A flag that indicates if client is connected.
@@ -61,20 +57,17 @@ class SocketClient extends SocketClientBase {
 	/**
 	 * A client socket used to begin and end asynchronous operations.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var client: Socket;
+	@:allow(pony.net.cs.SocketServer) private var client: Socket;
 
 	/**
 	 * A queue using to synchronize sending.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var sendQueue: Queue<BytesOutput -> Void>;
+	@:allow(pony.net.cs.SocketServer) private var sendQueue: Queue<BytesOutput -> Void>;
 
 	/**
 	 * A flag that indicates if send-receive process is running.
 	**/
-	@:allow(pony.net.cs.SocketServer)
-	private var isRunning: Bool;
+	@:allow(pony.net.cs.SocketServer) private var isRunning: Bool;
 
 	override public function new(aHost: String = '127.0.0.1', aPort: Int, aReconnect: Int = -1, aIsWithLength: Bool = true) {
 		isRunning = true;
@@ -156,8 +149,7 @@ class SocketClient extends SocketClientBase {
 		client.BeginReceive(receiveBuffer, 0, receiveBuffer.Length, SocketFlags.None, new AsyncCallback(receiveCallback), this);
 	}
 
-	@:allow(pony.net.cs.SocketServer)
-	private function _send(data: BytesOutput): Void {
+	@:allow(pony.net.cs.SocketServer) private function _send(data: BytesOutput): Void {
 		final buffer: NativeArray<UInt8> = new NativeArray(data.length);
 		final b_out: BytesOutput = new BytesOutput();
 		final size: Int = buffer.Length;
@@ -177,17 +169,14 @@ class SocketClient extends SocketClientBase {
 		eventSend.Set();
 	}
 
-	@:allow(pony.net.cs.SocketServer)
-	private function receiveCallback(ar: IAsyncResult): Void {
+	@:allow(pony.net.cs.SocketServer) private function receiveCallback(ar: IAsyncResult): Void {
 		if (isRunning) {
 			eventReceive.Reset();
 			try {
 				final bytesRead: Int = client.EndReceive(ar);
 				if (0 != bytesRead) {
 					final b_out: BytesOutput = new BytesOutput();
-					for (i in 0...bytesRead) {
-						b_out.writeByte(receiveBuffer[i]);
-					}
+					for (i in 0...bytesRead) b_out.writeByte(receiveBuffer[i]);
 					final b_in: BytesInput = new BytesInput(b_out.getBytes());
 					if (isSet) {
 						// eventReceive.Set(); //Threre is a trouble like this: if eventReceive is set,
@@ -203,7 +192,6 @@ class SocketClient extends SocketClientBase {
 							if (client != null && client.Connected)
 								client.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, new AsyncCallback(receiveCallback), this); // Костыль для убиения бага.
 						});
-
 					} else {
 						var buffer: NativeArray<UInt8>;
 						if (isWithLength) {
@@ -219,10 +207,8 @@ class SocketClient extends SocketClientBase {
 							if (client != null && client.Connected)
 								client.BeginReceive(buffer, 0, buffer.Length, SocketFlags.None, new AsyncCallback(receiveCallback), this);
 						});
-
 					}
 				} else {}
-
 			} catch (ex: Dynamic) {
 				error(ex);
 			}

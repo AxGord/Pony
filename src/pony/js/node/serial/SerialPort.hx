@@ -30,10 +30,7 @@ typedef SerialPortConfig = {
 	?notWaitFirstMessage: Bool
 };
 
-private typedef SerialPortFullConfig = {
-	> SerialPortConfig,
-	?disconnectedCallback: Void -> Void
-};
+private typedef SerialPortFullConfig = { > SerialPortConfig, ?disconnectedCallback: Void -> Void };
 
 typedef SerialId = {
 	?comName: String,
@@ -74,16 +71,15 @@ class SerialPort extends Logable implements Declarator {
 	}
 
 	public static function getList(cb: Array<SerialId> -> Void, err: String -> ?PosInfos -> Void): Void {
-		try {
+		try
 			NPM.serialport.list(function(e: Error, ports: Array<SerialId>): Void {
 				if (e != null)
 					err(e.message);
 				else
 					cb(ports);
-			});
-		} catch (e: Error) {
+			})
+		catch (e: Error)
 			err(e.message);
-		}
 	}
 
 	private function dataHandler(bi: BytesInput): Void {
@@ -119,18 +115,17 @@ class SerialPort extends Logable implements Declarator {
 			fcfg.disconnectedCallback = reconnect;
 			sp = Type.createInstance(NPM.serialport, [e.comName, fcfg, false]);
 			sp.open(function(err: Error) {
-				if (err != null && err.message != 'Port is opening') {
+				if (err != null && err.message != 'Port is opening')
 					error('Error opening port: ${err.message}');
-				} else if (cfg.notWaitFirstMessage) {
+				else if (cfg.notWaitFirstMessage)
 					sp.drain(function(err: Dynamic) {
 						if (err == null)
 							haxe.Timer.delay(openHandler, 1000);
 						else
 							error('Error opening port: $err');
 					});
-				} else {
+				else
 					sp.once('data', openHandler);
-				}
 			});
 			sp.on('error', error);
 			sp.on('close', closeHandler);
@@ -171,11 +166,10 @@ class SerialPort extends Logable implements Declarator {
 
 	private function reconnect(): Void {
 		connected = false;
-		try {
-			sp.close(_reconnect);
-		} catch (err: Dynamic) {
+		try
+			sp.close(_reconnect)
+		catch (err: Dynamic)
 			_reconnect();
-		}
 	}
 
 	private function _reconnect(): Void {
@@ -196,7 +190,7 @@ class SerialPort extends Logable implements Declarator {
 
 	public function writeAsync(b: BytesOutput, ok: Void -> Void, ?error: String -> ?PosInfos -> Void): Void {
 		if (check()) return;
-		try {
+		try
 			sp.write(Buffer.hxFromBytes(b.getBytes()), function(err: Dynamic) {
 				if (err == null)
 					sp.drain(function(err: Dynamic) {
@@ -207,10 +201,9 @@ class SerialPort extends Logable implements Declarator {
 					});
 				else if (error != null)
 					error(err);
-			});
-		} catch (e: js.Error) {
+			})
+		catch (e: js.Error)
 			error(e.message);
-		}
 	}
 
 	public function write(b: BytesOutput): Void {

@@ -52,12 +52,11 @@ import types.BASection;
 	}
 
 	override private function runNode(cfg: ResizeConfig): Void {
-		for (unit in cfg.units) {
+		for (unit in cfg.units)
 			if (unit.recursive)
 				resampleDir(cfg, unit);
 			else
 				resample(cfg.from + unit.input, cfg.to + unit.output, unit.size);
-		}
 	}
 
 	/**
@@ -160,12 +159,9 @@ private typedef ResizeConfig = {
 
 	private function addUnit(xml: Fast, recursive: Bool): Void {
 		final input: String = normalize(xml.innerData);
-		cfg.units.push({
-			input: input,
-			output: xml.has.to ? normalize(xml.att.to) : input,
-			size: readSize(xml, cfg.size),
-			recursive: recursive
-		});
+		cfg.units.push(
+			{ input: input, output: xml.has.to ? normalize(xml.att.to) : input, size: readSize(xml, cfg.size), recursive: recursive }
+		);
 	}
 
 	#if (haxe_ver < 4.2) override #end

@@ -10,8 +10,7 @@ class LoaderTest {
 	private var loader: Loader;
 	private var progress: Int;
 
-	@Before
-	public function setup(): Void {
+	@Before public function setup(): Void {
 		flag = false;
 		loader = new Loader();
 		loader.total++;
@@ -20,8 +19,7 @@ class LoaderTest {
 		loader.init();
 	}
 
-	@Test
-	public function basicLoad(): Void {
+	@Test public function basicLoad(): Void {
 		DeltaTime.testRun(1);
 		Assert.isFalse(flag);
 		Assert.areEqual(progress, 0);
@@ -31,8 +29,7 @@ class LoaderTest {
 		Assert.areEqual(progress, 100);
 	}
 
-	@Test
-	public function loadTasks(): Void {
+	@Test public function loadTasks(): Void {
 		var b: Bool = false;
 		loader.addAction(() -> b = true);
 		DeltaTime.testRun(1);

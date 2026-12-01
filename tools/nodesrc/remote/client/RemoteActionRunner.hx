@@ -30,16 +30,15 @@ class RemoteActionRunner extends Logable {
 	public function run(): Void runNext();
 
 	private function runNext(): Void {
-		if (commands.length > 0) {
+		if (commands.length > 0)
 			switch cast commands.shift() {
 				case Get(file): listen(new RemoteActionGet(protocol, file));
 				case Send(file): listen(new RemoteActionSend(protocol, file));
 				case Exec(command): listen(new RemoteActionExec(protocol, command));
 				case Command(command): listen(new RemoteActionCommand(protocol, command));
 			}
-		} else {
+		else
 			onEnd();
-		}
 	}
 
 	private function listen(action: RemoteAction): Void {

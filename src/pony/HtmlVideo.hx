@@ -212,11 +212,10 @@ class HtmlVideo implements HasSignal implements HasLink {
 
 	private function playVideo(): Void {
 		if (!loadProgress.run || loader.isPlaying) return;
-		try {
-			videoElement.play();
-		} catch (_: Any) {
+		try
+			videoElement.play()
+		catch (_: Any)
 			DTimer.fixedDelay(1000, playVideo);
-		}
 		if (!JsTools.isMobile) videoElement.muted = muted.enabled;
 	}
 
@@ -495,11 +494,10 @@ class HtmlVideo implements HasSignal implements HasLink {
 			targetTime = v;
 			progress.allow = v.totalSeconds + bufferingTreshhold;
 			if (progress.total != -1 && enabled) {
-				if (posOnBegin) {
+				if (posOnBegin)
 					startLoadHandler();
-				} else {
+				else
 					eQualityDown.dispatch();
-				}
 				posOnBegin = false;
 			}
 		}

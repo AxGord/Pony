@@ -23,11 +23,21 @@ using pony.text.TextTools;
 	public function init(): Void initSections(PRIORITY, BASection.Prepare);
 
 	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new CopyReader(
-			xml,
-			{ debug: ac.debug, app: ac.app, before: false, section: Prepare, dirs: [], units: [], to: '', from: '', fromLib: null, hash: false, addext: '', allowCfg: true, cordova: false },
-			configHandler
-		);
+		new CopyReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			dirs: [],
+			units: [],
+			to: '',
+			from: '',
+			fromLib: null,
+			hash: false,
+			addext: '',
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
 	}
 
 	override private function runNode(cfg: CopyConfig): Void {

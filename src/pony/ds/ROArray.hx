@@ -11,8 +11,7 @@ import pony.Tools.ArrayTools;
 @:forward(length, concat, join, toString, indexOf, lastIndexOf, copy, iterator, map, filter)
 abstract ROArray<T>(Array<T>) from Array<T> to Iterable<T> {
 
-	@:arrayAccess
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:arrayAccess #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function arrayAccess(key: Int): T return this[key];
 
 	#if (haxe_ver >= '4.0.0')

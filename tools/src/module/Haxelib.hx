@@ -10,24 +10,21 @@ import types.BASection;
 
 using pony.text.XmlTools;
 
-typedef HaxelibConfig = {
-	> BAConfig,
-	list: Array<{
-		name: String,
-		version: Null<String>,
-		mute: Bool,
-		git: Null<String>,
-		warning: Bool,
-		pony: Null<String>,
-		haxe: Null<String>,
-		haxelib: Null<String>,
-		path: Null<String>,
-		parent: Null<String>,
-		y: Bool,
-		commit: Null<String>,
-		keepDev: Bool
-	}>
-}
+typedef HaxelibConfig = { > BAConfig, list: Array<{
+	name: String,
+	version: Null<String>,
+	mute: Bool,
+	git: Null<String>,
+	warning: Bool,
+	pony: Null<String>,
+	haxe: Null<String>,
+	haxelib: Null<String>,
+	path: Null<String>,
+	parent: Null<String>,
+	y: Bool,
+	commit: Null<String>,
+	keepDev: Bool
+}> }
 
 @SuppressWarnings('checkstyle:MagicNumber')
 #if (haxe_ver >= 4.2) enum #else @:enum #end
@@ -66,10 +63,9 @@ abstract Source(String) from String to String {
 			if (!lib.keepDev) Utils.command('haxelib', ['dev', lib.name]);
 			final args: Array<String> = if (lib.version == GIT)
 				@:nullSafety(Off) [GIT, lib.name, lib.git]
-			else if (lib.version == DEV && lib.path != null)
-				[DEV, lib.name, getLibPath(lib)] else if (lib.version != null)
-				['install', lib.name, lib.version] else
-				['install', lib.name];
+			else if (
+				lib.version == DEV && lib.path != null
+			) [DEV, lib.name, getLibPath(lib)] else if (lib.version != null) ['install', lib.name, lib.version] else ['install', lib.name];
 			if (lib.version == GIT && lib.commit != null) args.push(lib.commit);
 			Sys.println('haxelib ${args.join(' ')}');
 			final process: Process = new Process('haxelib', args);
@@ -154,21 +150,21 @@ abstract Source(String) from String to String {
 			case 'lib':
 				final a: Array<String> = normalize(xml.innerData).split(' ');
 				@:nullSafety(Off) var name: String = a[0];
-				cfg.list.push({ name: name, version: a[1], git: xml.has.git
-					? normalize(xml.att.git)
-					: null, mute: xml.isTrue('mute'), warning: !xml.isFalse('warning'), pony: xml.has.pony
-					? normalize(xml.att.pony)
-					: null, haxe: xml.has.haxe
-					? normalize(xml.att.haxe)
-					: null, haxelib: xml.has.haxelib
-					? normalize(xml.att.haxelib)
-					: null, path: xml.has.path
-					? normalize(xml.att.path)
-					: null, parent: xml.has.parent
-					? normalize(xml.att.parent)
-					: null, y: xml.isTrue('y'), commit: xml.has.commit
-					? normalize(xml.att.commit)
-					: null, keepDev: xml.isTrue('keepDev') });
+				cfg.list.push({
+					name: name,
+					version: a[1],
+					git: xml.has.git ? normalize(xml.att.git) : null,
+					mute: xml.isTrue('mute'),
+					warning: !xml.isFalse('warning'),
+					pony: xml.has.pony ? normalize(xml.att.pony) : null,
+					haxe: xml.has.haxe ? normalize(xml.att.haxe) : null,
+					haxelib: xml.has.haxelib ? normalize(xml.att.haxelib) : null,
+					path: xml.has.path ? normalize(xml.att.path) : null,
+					parent: xml.has.parent ? normalize(xml.att.parent) : null,
+					y: xml.isTrue('y'),
+					commit: xml.has.commit ? normalize(xml.att.commit) : null,
+					keepDev: xml.isTrue('keepDev')
+				});
 			case _:
 				super.readNode(xml);
 		}

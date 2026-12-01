@@ -67,11 +67,10 @@ import sys.io.Process;
 	public static inline function endColor(): Void beginColor(0);
 
 	public static inline function md(dir: String): Int {
-		try {
-			@:nullSafety(Off) return isSuper ? new Process('mkdir', [dir]).exitCode() : new Process('sudo', ['mkdir', dir]).exitCode();
-		} catch (err: Dynamic) {
+		try
+			@:nullSafety(Off) return isSuper ? new Process('mkdir', [dir]).exitCode() : new Process('sudo', ['mkdir', dir]).exitCode()
+		catch (err: Dynamic)
 			return -1;
-		}
 	}
 
 	public static inline function getPerm(dir: String): Int {

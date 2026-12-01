@@ -33,10 +33,7 @@ class Url extends CfgModule<UrlConfig> {
 
 }
 
-private typedef UrlConfig = {
-	> types.BAConfig,
-	url: Array<String>
-}
+private typedef UrlConfig = { > types.BAConfig, url: Array<String> }
 
 private class UrlReader extends BAReader<UrlConfig> {
 

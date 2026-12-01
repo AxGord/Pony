@@ -6,8 +6,7 @@ import pony.db.mysql.Config;
  * MySQL
  * @author AxGord <axgord@gmail.com>
  */
-@:forward()
-abstract MySQL(CMySQL) {
+@:forward() abstract MySQL(CMySQL) {
 
 	public function new(config: Config): Void {
 		this = new CMySQL(config);

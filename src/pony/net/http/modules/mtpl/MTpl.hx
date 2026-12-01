@@ -37,7 +37,6 @@ final class MTpl implements IModule {
 			if (st.exists('template')) cpq.template = server.tpl.get(st['template']);
 		}
 		return REG(cast new MTplConnect(this, cpq));
-
 	}
 
 }

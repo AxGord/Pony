@@ -29,11 +29,9 @@ using hugs.HUGSWrapper;
 	public var target: GameObject;
 	public var wards: Array<Transform>;
 
-	@:meta(UnityEngine.HideInInspector)
-	private var rn: Single = 0;
+	@:meta(UnityEngine.HideInInspector) private var rn: Single = 0;
 	private var toN: Null<Int>;
-	@:meta(UnityEngine.HideInInspector)
-	private var toObj: Transform;
+	@:meta(UnityEngine.HideInInspector) private var toObj: Transform;
 
 	public function new(): Void {
 		super();

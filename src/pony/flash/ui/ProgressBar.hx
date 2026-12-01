@@ -8,8 +8,7 @@ import pony.time.DeltaTime;
  * ProgressBar
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict)
-class ProgressBar extends MovieClip {
+@:nullSafety(Strict) class ProgressBar extends MovieClip {
 
 	#if !starling
 	@:isVar public var auto(default, set): Null<Void -> Float> = null;
@@ -18,6 +17,7 @@ class ProgressBar extends MovieClip {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	@:nullSafety(Off) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	private var bar: MovieClip;
+
 	private var total: Float = 0;
 
 	public function new() {

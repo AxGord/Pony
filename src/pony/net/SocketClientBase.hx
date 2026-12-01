@@ -147,8 +147,7 @@ import pony.magic.HasSignal;
 	}
 
 	#if (!js || nodejs)
-	@:access(pony.net.SocketServer)
-	public function init(server: ISocketServer, id: Int): Void {
+	@:access(pony.net.SocketServer) public function init(server: ISocketServer, id: Int): Void {
 		eData = new Event2<BytesInput, ISocketClient>();
 		eString = new Event2<String, ISocketClient>();
 		eClose = new Event0();
@@ -206,7 +205,6 @@ import pony.magic.HasSignal;
 				}
 				waitBuf = new BytesOutput();
 			}
-
 		} else {
 			eData.dispatch(bi, cast this);
 		}

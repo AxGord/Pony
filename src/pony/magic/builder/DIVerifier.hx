@@ -29,11 +29,7 @@ typedef ProducerEntry = {
 /**
  * Consumer entry collected from a DI class's `@:use` field.
  */
-typedef ConsumerEntry = {
-	final fieldName: String;
-	final consumerTypeName: String;
-	final pos: Position;
-};
+typedef ConsumerEntry = { final fieldName: String; final consumerTypeName: String; final pos: Position; };
 
 /**
  * Resolved producer reference for a consumer field. Stored per (className, fieldName)
@@ -91,7 +87,14 @@ typedef DIClassSummary = {
 	public static function beginClass(
 		typeName: String, pos: Position, ?superTypeName: String, usesProviderDirectly: Bool = false
 	): DIClassSummary {
-		final summary: DIClassSummary = { typeName: typeName, pos: pos, superTypeName: superTypeName, producers: [], consumers: [], usesProviderDirectly: usesProviderDirectly };
+		final summary: DIClassSummary = {
+			typeName: typeName,
+			pos: pos,
+			superTypeName: superTypeName,
+			producers: [],
+			consumers: [],
+			usesProviderDirectly: usesProviderDirectly
+		};
 		summaries[typeName] = summary;
 		if (!analyzerInstalled) {
 			analyzerInstalled = true;
@@ -149,10 +152,9 @@ typedef DIClassSummary = {
 		final parentsOf: Map<String, Array<String>> = buildParentMap();
 		final subclassesOf: Map<String, Array<String>> = buildSubclassMap();
 		final rootExports: Map<String, Array<ProducerEntry>> = collectRootExports(parentsOf);
-		for (typeName => summary in summaries) if (
-			hasInstantiationParent(typeName, parentsOf) || !hasSubclassesInRegistry(typeName, subclassesOf)
-		)
-			verifyClass(summary, parentsOf, rootExports);
+		for (typeName => summary in summaries)
+			if (hasInstantiationParent(typeName, parentsOf) || !hasSubclassesInRegistry(typeName, subclassesOf))
+				verifyClass(summary, parentsOf, rootExports);
 	}
 
 	private static function buildParentMap(): Map<String, Array<String>> {
@@ -255,8 +257,9 @@ typedef DIClassSummary = {
 		final mergedConsumers: Array<ConsumerEntry> = collectMergedConsumers(summary);
 		if (mergedConsumers.length == 0) return;
 		final paths: Array<Array<String>> = enumeratePaths(summary.typeName, parentsOf);
-		for (consumer in mergedConsumers) for (path in paths) if (!checkConsumerOnPath(summary.typeName, consumer, path, rootExports))
-			break;
+		for (consumer in mergedConsumers)
+			for (path in paths)
+				if (!checkConsumerOnPath(summary.typeName, consumer, path, rootExports)) break;
 	}
 
 	private static function collectMergedConsumers(summary: DIClassSummary): Array<ConsumerEntry> {
@@ -314,20 +317,22 @@ typedef DIClassSummary = {
 			if (candidates.length == 0) continue;
 			if (candidates.length == 1) {
 				final producer: ProducerEntry = candidates[0];
-				recordResolution(
-					verifiedClass, consumer.fieldName,
-					{ ownerClass: levelClass, fieldName: producer.fieldName, scopeLevel: i, fromRootExport: exports != null
-					&& !locals.contains(producer) }
-				);
+				recordResolution(verifiedClass, consumer.fieldName, {
+					ownerClass: levelClass,
+					fieldName: producer.fieldName,
+					scopeLevel: i,
+					fromRootExport: exports != null && !locals.contains(producer)
+				});
 				return true;
 			}
 			final named: Null<ProducerEntry> = candidates.find(p -> p.fieldName == consumer.fieldName);
 			if (named != null) {
-				recordResolution(
-					verifiedClass, consumer.fieldName,
-					{ ownerClass: levelClass, fieldName: named.fieldName, scopeLevel: i, fromRootExport: exports != null
-					&& !locals.contains(named) }
-				);
+				recordResolution(verifiedClass, consumer.fieldName, {
+					ownerClass: levelClass,
+					fieldName: named.fieldName,
+					scopeLevel: i,
+					fromRootExport: exports != null && !locals.contains(named)
+				});
 				return true;
 			}
 			emitAmbiguityError(consumer, levelClass, candidates);
@@ -390,9 +395,9 @@ typedef DIClassSummary = {
 	 */
 	private static function recordResolution(className: String, fieldName: String, ref: Null<ResolvedRef>): Void {
 		final existing: Null<Map<String, Null<ResolvedRef>>> = resolutions[className];
-		final classMap: Map<String, Null<ResolvedRef>> = if (existing != null)
-			existing
-		else {
+		final classMap: Map<String, Null<ResolvedRef>> = if (existing != null) {
+			existing;
+		} else {
 			final fresh: Map<String, Null<ResolvedRef>> = [];
 			resolutions[className] = fresh;
 			fresh;
@@ -406,9 +411,7 @@ typedef DIClassSummary = {
 			return;
 		}
 		final prior: Null<ResolvedRef> = classMap[fieldName];
-		if (prior == null || prior.ownerClass != ref.ownerClass || prior.fieldName != ref.fieldName) {
-			classMap[fieldName] = null;
-		}
+		if (prior == null || prior.ownerClass != ref.ownerClass || prior.fieldName != ref.fieldName) classMap[fieldName] = null;
 	}
 
 }

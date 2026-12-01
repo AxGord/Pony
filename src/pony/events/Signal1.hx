@@ -115,8 +115,7 @@ import pony.events.Listener1;
 	private inline function not_op0(a1: T1): Signal0 return not(a1);
 
 	@SuppressWarnings('checkstyle:InnerAssignment')
-	@:op(A /= B)
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	@:op(A /= B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function removeNot(a1: T1): Bool return this.remove({ once: false, listener: LNot(cast null, a1) });
 
 	@:from #if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -142,14 +141,20 @@ import pony.events.Listener1;
 		final ns: Event2<T1, T2> = new Event2<T1, T2>();
 		var listener1: Listener1<T1> = cast null;
 		var listener2: Listener1<T2> = cast null;
-		listener1 = { once: true, listener: Listener1.Listener1Type.LFunction1(function(a: T1) {
-			s.remove(listener2);
-			s.add({ once: true, listener: Listener1.Listener1Type.LFunction1(ns.dispatch.bind(a)) });
-		}) };
-		listener2 = { once: true, listener: Listener1.Listener1Type.LFunction1(function(b: T2) {
-			remove(listener1);
-			add({ once: true, listener: Listener1.Listener1Type.LFunction1(ns.dispatch.bind(_, b)) });
-		}) };
+		listener1 = {
+			once: true,
+			listener: Listener1.Listener1Type.LFunction1(function(a: T1) {
+				s.remove(listener2);
+				s.add({ once: true, listener: Listener1.Listener1Type.LFunction1(ns.dispatch.bind(a)) });
+			})
+		};
+		listener2 = {
+			once: true,
+			listener: Listener1.Listener1Type.LFunction1(function(b: T2) {
+				remove(listener1);
+				add({ once: true, listener: Listener1.Listener1Type.LFunction1(ns.dispatch.bind(_, b)) });
+			})
+		};
 		add(listener1);
 		s.add(listener2);
 		return ns;

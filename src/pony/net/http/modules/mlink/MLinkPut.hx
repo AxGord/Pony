@@ -11,14 +11,11 @@ import pony.text.tpl.TplPut;
 @:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
 final class MLinkPut extends TplPut<MLinkConnect, {}> {
 
-	@:async
-	override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		return name == 'link' ? '/' + (arg == null ? '' : arg) : @await super.shortTag(name, arg, kid);
 	}
 
-	@:async
-	override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		if (name != 'link') return @await super.tag(name, content, arg, args, kid);
 		arg = arg == null ? '' : arg;
 		if (!args.exists('a')) return @await sub(this, arg, MLinkPutSub, content);

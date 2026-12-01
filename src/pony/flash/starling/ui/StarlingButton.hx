@@ -86,7 +86,6 @@ class StarlingButton extends Sprite {
 	public static function builder(
 		atlasCreator: AtlasCreator, source: Button, coordinateSpace: flash.display.DisplayObject, disposeable: Bool = false
 	): starling.display.DisplayObject {
-
 		var mc: flash.display.MovieClip = cast source;
 		final movies: Array<starling.display.MovieClip> = [];
 		var j: Int = 0;
@@ -95,7 +94,6 @@ class StarlingButton extends Sprite {
 			var clip: starling.display.MovieClip = null;
 			final v: Vector<Texture> = new Vector<Texture>();
 			for (o in mc.childrens()) if (Std.is(o, flash.display.MovieClip)) {
-
 				var m: flash.display.MovieClip = cast o;
 
 				var str = null;

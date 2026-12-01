@@ -3,8 +3,7 @@ import pony.Logable;
 
 class LogableTest {
 
-	@Test
-	public function complex(): Void {
+	@Test public function complex(): Void {
 		final first: Logable = new Logable('First');
 		final second: Logable = new Logable('Second');
 		second.listenErrorAndLog(first);
