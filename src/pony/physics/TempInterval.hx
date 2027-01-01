@@ -1,8 +1,6 @@
 package pony.physics;
 
-import pony.Interval;
 import pony.Pair;
-import pony.physics.Temp;
 
 /**
  * TempInterval
@@ -15,15 +13,10 @@ abstract TempInterval(Interval<Temp>) from Interval<Temp> to Interval<Temp> {
 	public var mid(get, never): Temp;
 
 	public inline function new(v: Interval<Temp>) this = v;
-
 	private inline function get_min(): Temp return this.min;
-
 	private inline function get_max(): Temp return this.max;
-
 	private inline function get_mid(): Temp return this.mid;
-
 	@:to private inline function toStringInterval(): Interval<String> return new Interval<String>(new Pair<String, String>(min, max));
-
 	@:to private inline function toString(): String return toStringInterval();
 
 	@:from public static inline function fromString(s: String): TempInterval return Interval.fromString(s);

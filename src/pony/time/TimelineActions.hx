@@ -30,11 +30,8 @@ class TimelineActions implements HasSignal {
 	}
 
 	public inline function reset(): Void timeline.reset();
-
 	public dynamic function setSpeed(v: Float): Void {}
-
 	public dynamic function pause(): Void {}
-
 	public dynamic function play(): Void {}
 
 	public function jumpTo(n: Int): Void {

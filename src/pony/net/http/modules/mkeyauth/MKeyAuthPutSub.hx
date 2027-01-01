@@ -12,22 +12,13 @@ import pony.text.tpl.TplPut;
 final class MKeyAuthPutSub extends TplPut<MKeyAuthConnect, ITplPut> {
 
 	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (name == 'logout') {
-			final url: String = '?${MKeyAuth.PARAM}';
-			if (arg == 'a') {
-				final lang: MLangConnect = cast a.cpq.modules['MLang'];
-				var text: String = 'Logout';
-				if (lang != null) text = lang.translate('en', text);
-				return '<a href="$url">$text</a>';
-			} else {
-				return url;
-			}
-		} else {
-			if (b != null)
-				return @await b.shortTag(name, arg, kid);
-			else
-				return @await super.shortTag(name, arg, kid);
-		}
+		if (name != 'logout') return b != null ? @await b.shortTag(name, arg, kid) : @await super.shortTag(name, arg, kid);
+		final url: String = '?${MKeyAuth.PARAM}';
+		if (arg != 'a') return url;
+		final lang: MLangConnect = cast a.cpq.modules['MLang'];
+		var text: String = 'Logout';
+		if (lang != null) text = lang.translate('en', text);
+		return '<a href="$url">$text</a>';
 	}
 
 }

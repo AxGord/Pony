@@ -52,20 +52,17 @@ class HttpConnection extends pony.net.http.HttpConnection implements IHttpConnec
 				final a: Array<String> = s.toLowerCase().split('-');
 				if (a.length == 1) {
 					langPush(a[0] + '-' + a[0]);
-					langPush(a[0]);
 				} else {
 					langPush(a[0] + '-' + a[1]);
 					langPush(a[1]);
-					langPush(a[0]);
 				}
+				langPush(a[0]);
 			} while (n != -1);
 		}
 		cookie = new Cookie(req.headers.get('cookie'));
 		sessionStorage = storage.getClient(cookie);
 		rePost();
 	}
-
-	private static inline function get__send(): Dynamic return __send != null ? __send : __send = Node.require('send');
 
 	#if (haxe_ver < 4.2) override #end
 	public function sendFile(file: File): Void {
@@ -175,5 +172,7 @@ class HttpConnection extends pony.net.http.HttpConnection implements IHttpConnec
 		}
 		end = true;
 	}
+
+	private static inline function get__send(): Dynamic return __send != null ? __send : __send = Node.require('send');
 
 }

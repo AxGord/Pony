@@ -7,6 +7,7 @@ package pony;
 interface IPool<T> {
 
 	#if !cs
+
 	function get(): T;
 	function ret(obj: T): Void;
 	function destroy(): Void;

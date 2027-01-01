@@ -13,7 +13,9 @@ class Chars {
 		#if (haxe_ver >= 4.000)
 		final chars: Array<Fast> = x.node.font.node.chars.nodes.char;
 		final rs: neko.Utf8 = new neko.Utf8(chars.length);
+
 		#else
+
 		final chars: List<Fast> = x.node.font.node.chars.nodes.char;
 		final rs: haxe.Utf8 = new haxe.Utf8();
 		#end

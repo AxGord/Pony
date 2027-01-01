@@ -28,7 +28,7 @@ class UnityHitTestSource implements IHitTestSource {
 	}
 
 	public function parent(object: Dynamic): Dynamic {
-		return !Std.is(object, Transform) ? null : object.parent;
+		return Std.is(object, Transform) ? object.parent : null;
 	}
 
 }

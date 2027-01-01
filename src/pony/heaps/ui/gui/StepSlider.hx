@@ -2,7 +2,6 @@ package pony.heaps.ui.gui;
 
 import h2d.Interactive;
 import h2d.Object;
-import h2d.col.Bounds;
 import pony.geom.Border;
 import pony.geom.Point;
 import pony.magic.HasLink;
@@ -59,7 +58,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	private function convertPos(p: Point<Float>): Point<Float> return globalToLocal(p);
-
 	private function trackClickHandler(t: Touch): Void sliderCore.stepMoveToPoint(t.point);
 
 	private function changeXHandler(v: Float): Void {

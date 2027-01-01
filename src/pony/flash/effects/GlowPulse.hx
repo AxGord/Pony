@@ -38,11 +38,11 @@ class GlowPulse {
 		filter.strength += d * dt;
 		if (filter.strength > maxStrength) {
 			d = -1;
-			var ddt = dt - (filter.strength - maxStrength);
+			var ddt: DT = dt - (filter.strength - maxStrength);
 			filter.strength += d * dt;
 		} else if (filter.strength <= 0) {
 			d = 1;
-			var ddt = dt + filter.strength;
+			var ddt: DT = dt + filter.strength;
 			filter.strength += d * dt;
 		}
 		targer.filters = [filter];

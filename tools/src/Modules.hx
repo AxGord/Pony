@@ -52,7 +52,7 @@ using Lambda;
 	}
 
 	public function checkXml(): Void {
-		if (xml == null) error(Utils.MAIN_FILE + ' not exists');
+		if (xml == null) error('${Utils.MAIN_FILE} not exists');
 	}
 
 	public function register<T: Module>(module: T): Void {
@@ -72,8 +72,8 @@ using Lambda;
 
 	public function checkAllowGroups(groups: Null<Array<String>>): Bool {
 		if (groups != null) {
-			if (deny.length > 0) for (group in groups) if (deny.indexOf(group) != -1) return false;
-			if (allow.length > 0) for (group in groups) if (allow.indexOf(group) != -1) return true;
+			if (deny.length > 0) for (group in groups) if (deny.contains(group)) return false;
+			if (allow.length > 0) for (group in groups) if (allow.contains(group)) return true;
 		}
 		return allow.length == 0;
 	}

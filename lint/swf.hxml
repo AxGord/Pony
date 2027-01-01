@@ -1,0 +1,9 @@
+# Compiler oracle entry for `hxq lint` (apqlint.json -> compilerOracle): flash.
+# The include list mirrors docgen/DocInclude.hx fl(). Typecheck only (--no-output).
+-cp src
+--no-output
+-lib hxbitmini
+-lib continuation
+-swf bin/lint-oracle.swf
+-swf-version 11.8
+--macro include('pony', true, ['pony.openfl', 'pony.ui.touch.openfl', 'pony.ui.touch.lime', 'pony.ui.xml.OpenflXmlUi', 'pony.ui.touch.starling', 'pony.flash.starling', 'pony.cs', 'pony.pixi', 'pony.ui.touch.pixi', 'pony.ui.xml.PixiXmlUi', 'pony.heaps', 'pony.ui.touch.heaps', 'pony.ui.xml.HeapsXmlUi', 'pony.ui.keyboard.heaps', 'pony.cc', 'pony.unity3d', 'pony.ui.touch.starling.touchManager.hitTestSources.UnityHitTestSource', 'pony.ui.keyboard.unity', 'pony.html', 'pony.HtmlVideo', 'pony.js', 'pony.JsTools', 'pony.ui.keyboard.js', 'pony.nodejs', 'pony.sys.nodejs', 'pony.fs.nodejs', 'pony.midi', 'pony.NPM', 'pony.net.http', 'pony.xr', 'pony.electron', 'pony.text.tpl.Templates', 'pony.text.tpl.TplSystem', 'pony.text.tpl.TplDir', 'pony.LangTable', 'pony.net.rpc.RPCFileTransport', 'pony.db', 'pony.net.Protobuf', 'pony.magic', 'pony.macro', 'pony.ZipTool', 'pony.ThreadTasks', 'pony.time.MainLoop', 'pony.flash.GetFromStage', 'pony.flash.Exterface', 'pony.flash.mconsole', 'pony.physics.nape'])

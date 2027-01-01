@@ -47,7 +47,6 @@ class Input extends TextureButton implements IFocus {
 	}
 
 	private inline function get_gt(): GUIText return this.getComponentInChildrenOfType(GUIText);
-
 	private inline function get_y(): Int return Math.ceil(guiTexture.pixelInset.y);
 
 	private function set_y(v: Int): Int {

@@ -25,9 +25,9 @@ class Tooltip {
 	public var dataSetFunction: IDisplayObject -> Dynamic -> Void;
 
 	private final _data: Map<IDisplayObject, Dynamic> = [];
+	private final _container: IDisplayObjectContainer = #if starling untyped Starling.current.root #else untyped Lib.current #end;
 	private final _tooltip: IDisplayObject;
 
-	private final _container: IDisplayObjectContainer = #if starling untyped Starling.current.root #else untyped Lib.current #end;
 	private var _previousTarget: Dynamic;
 
 	public function new(tooltip: IDisplayObject) {
@@ -58,17 +58,17 @@ class Tooltip {
 		final background: IDisplayObject = untyped tooltip.getChildByName('background');
 		final longBackground: IDisplayObject = untyped tooltip.getChildByName('longBackground');
 
-		var distanceBetweenTextFields: Int = 0;
-		if (textField != null && longTextField != null)
-			distanceBetweenTextFields = Std.int(longTextField.y - (textField.getTextHeight() + textField.y));
+		final distanceBetweenTextFields: Int = textField != null && longTextField != null
+			? Std.int(longTextField.y - (textField.getTextHeight() + textField.y))
+			: 0;
 
-		var bgExtraHeight: Int = 0;
-		if (background != null && textField != null)
-			bgExtraHeight = Std.int(background.y + background.height - (textField.getTextHeight() + textField.y));
+		final bgExtraHeight: Int = background != null && textField != null
+			? Std.int(background.y + background.height - (textField.getTextHeight() + textField.y))
+			: 0;
 
-		var longBgExtraHeight: Int = 0;
-		if (longBackground != null && longTextField != null)
-			longBgExtraHeight = Std.int(longBackground.y + longBackground.height - (longTextField.getTextHeight() + longTextField.y));
+		final longBgExtraHeight: Int = longBackground != null && longTextField != null
+			? Std.int(longBackground.y + longBackground.height - (longTextField.getTextHeight() + longTextField.y))
+			: 0;
 
 		final text: String = Std.is(data, String) ? data : data.text;
 		final longText: String = Std.is(data, String) ? '' : data.longText;
@@ -109,7 +109,7 @@ class Tooltip {
 	}
 
 	private function place(x: Float, y: Float): Void {
-		final point = _tooltip.parent.globalToLocal(new Point(x, y));
+		final point: Point = _tooltip.parent.globalToLocal(new Point(x, y));
 		final rect = _tooltip.getBounds(_tooltip);
 		_tooltip.x = Std.int(point.x - rect.width / 2);
 		_tooltip.y = Std.int(point.y - rect.height - distanceFromMouse);

@@ -11,16 +11,12 @@ import hl.Bytes;
 final class Native {
 
 	#if mobile
+
 	public static inline var BUFFER_SIZE: Int = 1024 * 1000;
-
-	private static inline final SIZE_LEN: UInt = 4;
-
 	public static var assetBytesAvailable(default, null): Int = 0;
 
 	private static function get_asset(name: Bytes): Int return 0;
-
 	private static function get_asset_bytes(len: Int): Bytes return null;
-
 	private static function finish_get_asset(): Void {}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -62,6 +58,7 @@ final class Native {
 	}
 
 	#if sys
+
 	private static function get_sdl_error(): Bytes return null;
 
 	@SuppressWarnings('checkstyle:MagicNumber')

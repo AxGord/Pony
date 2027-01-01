@@ -15,8 +15,9 @@ import pony.math.MathTools;
 class TurningCore implements Declarator implements ExtendedProperties implements HasSignal {
 
 	public var currentAngle(_, set): Angle;
-	@:auto public var changeAngle: Signal1<Angle>;
 	public var current(_, set): Float;
+
+	@:auto public var changeAngle: Signal1<Angle>;
 	@:auto public var change: Signal1<Float>;
 	public var minAngle: Null<Angle>;
 	public var maxAngle: Null<Angle>;
@@ -46,6 +47,15 @@ class TurningCore implements Declarator implements ExtendedProperties implements
 		return v;
 	}
 
+	private function set_current(v: Float): Float {
+		if (v == current) return v;
+		current = v;
+		eChangeAngle.dispatch(currentAngle = valueToAngle(v));
+		return v;
+	}
+
+	public inline function toPoint(p: Point<Float>): Void set_currentAngle(Math.atan2(p.y, p.x) * 180 / Math.PI);
+
 	private function angleToValue(a: Angle): Float {
 		if (minAngle == null || maxAngle == null) return MathTools.percentBackCalc(a, 0, 360);
 		final m: Angle = 360 - minAngle;
@@ -57,14 +67,5 @@ class TurningCore implements Declarator implements ExtendedProperties implements
 		final m: Angle = 360 - minAngle;
 		return MathTools.percentCalc(v, 0, maxAngle + m) - m;
 	}
-
-	private function set_current(v: Float): Float {
-		if (v == current) return v;
-		current = v;
-		eChangeAngle.dispatch(currentAngle = valueToAngle(v));
-		return v;
-	}
-
-	public inline function toPoint(p: Point<Float>): Void set_currentAngle(Math.atan2(p.y, p.x) * 180 / Math.PI);
 
 }

@@ -1,9 +1,7 @@
 package pony.openfl.ui;
 
 import openfl.display.DisplayObject;
-import openfl.display.DisplayObjectContainer;
 import openfl.display.Sprite;
-import openfl.text.TextField;
 import pony.geom.IWH;
 import pony.geom.Point;
 import pony.ui.gui.BaseLayoutCore;
@@ -48,12 +46,10 @@ class BaseLayout<T: BaseLayoutCore<DisplayObject>> extends Sprite implements IWH
 
 	private function destroyChild(obj: DisplayObject): Void {
 		if (!Std.is(obj, DisplayObject)) return;
-		var s: DisplayObject = cast obj;
-		removeChild(s);
+		removeChild(obj);
 	}
 
 	private function setXpos(obj: DisplayObject, v: Float): Void obj.x = v;
-
 	private function setYpos(obj: DisplayObject, v: Float): Void obj.y = v;
 
 	private function getSize(o: DisplayObject): Point<Float> {

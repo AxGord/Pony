@@ -35,7 +35,7 @@ class NinjaBuilder {
 		for (field in fields) switch field.kind {
 			case FFun(fun) if (check(field)):
 				for (e in extract(fun.expr)) switch e.expr {
-					case EBinop(OpAssign, { expr: EConst(CIdent(s)), pos: _ }, _) if (vars.indexOf(s) != -1): used.push(s);
+					case EBinop(OpAssign, { expr: EConst(CIdent(s)), pos: _ }, _) if (vars.contains(s)): used.push(s);
 					case _:
 				}
 			case _:
@@ -49,7 +49,7 @@ class NinjaBuilder {
 						final nowUsed = [];
 						final na = [];
 						for (e in a) switch e.expr {
-							case EBinop(OpAssign, { expr: EConst(CIdent(s)), pos: _ }, e2) if (used.indexOf(s) != -1):
+							case EBinop(OpAssign, { expr: EConst(CIdent(s)), pos: _ }, e2) if (used.contains(s)):
 								final e1: { pos: Position, expr: ExprDef } = {
 									expr: EField({ expr: EConst(CIdent('__obj__')), pos: e2.pos }, s),
 									pos: e2.pos
@@ -87,6 +87,7 @@ class NinjaBuilder {
 	}
 
 	#if macro
+
 	private static function check(field: Field): Bool return Tools.checkMeta(field.meta, [':n', 'n', ':ninja', 'ninja']);
 
 	private static function extract(e: Expr): Array<Expr> return switch e.expr {

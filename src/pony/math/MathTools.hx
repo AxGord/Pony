@@ -17,13 +17,13 @@ class MathTools {
 	 */
 	public static inline final MIN_INT: Int = -2147483648;
 
+	public static final DEG2RAD: Float = Math.PI / 180;
+	public static final RAD2DEG: Float = 180 / Math.PI;
+
 	/**
 	 * The largest representable 32-bit unsigned integer, which is 4,294,967,295
 	 */
 	public static inline var MAX_UINT: UInt = MAX_INT * 2 + 1;
-
-	public static var DEG2RAD: Float = Math.PI / 180;
-	public static var RAD2DEG: Float = 180 / Math.PI;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function percentCalc(p: Float, min: Float, max: Float): Float return (max - min) * p + min;
@@ -42,12 +42,7 @@ class MathTools {
 	public static inline function approximately(a: Float, b: Float, range: Float = 1): Bool return inRange(a, b - range, b + range);
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public static inline function limit(v: Float, min: Float, max: Float): Float return if (v < min)
-		min;
-	else if (v > max)
-		max;
-	else
-		v;
+	public static inline function limit(v: Float, min: Float, max: Float): Float return if (v < min) min; else if (v > max) max; else v;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function cultureAdd(a: Float, b: Float, max: Float): Float return a + b >= max ? max : a + b;
@@ -64,11 +59,8 @@ class MathTools {
 		return (aCount * a + bCount * b) / (aCount + bCount);
 
 	public static inline function cabs(v: Int): Int return v < 0 ? -v : v;
-
 	public static inline function cmin(a: Int, b: Int): Int return a < b ? a : b;
-
 	public static inline function cmax(a: Int, b: Int): Int return a > b ? a : b;
-
 	public static inline function pcMinMax(a: SPair<Int>, b: SPair<Int>): SPair<Int> return new SPair<Int>(cmin(a.a, b.a), cmax(b.a, b.b));
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -81,13 +73,9 @@ class MathTools {
 	public static inline function intNot(v: Int): Int return v == 0 ? 1 : 0;
 
 	public static inline function float10(v: Float): Float return intTo(v, 1);
-
 	public static inline function float100(v: Float): Float return intTo(v, 2);
-
 	public static inline function float1000(v: Float): Float return intTo(v, 3);
-
 	public static inline function formatPercent(v: Float): String return '${float100(v * 100)}%';
-
 	public static inline function lengthBeforeComma(v: Float): Int return '$v'.split('.')[0].length;
 
 	public static inline function lengthAfterComma(v: Float): Int {
@@ -178,7 +166,7 @@ class MathTools {
 
 	/** Three-way numeric order, to hand to `Array.sort` bare: a typed static, so hxcpp does not compare through `Dynamic`. */
 	public static function compare(a: Int, b: Int): Int {
-		return a < b ? -1 : a > b ? 1 : 0;
+		return if (a < b) -1 else if (a > b) 1 else 0;
 	}
 
 }

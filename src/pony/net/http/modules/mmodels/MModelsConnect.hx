@@ -1,6 +1,5 @@
 package pony.net.http.modules.mmodels;
 
-import pony.net.http.ModuleConnect;
 import pony.text.tpl.ITplPut;
 
 /**

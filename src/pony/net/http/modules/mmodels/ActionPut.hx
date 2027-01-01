@@ -1,6 +1,5 @@
 package pony.net.http.modules.mmodels;
 
-import pony.net.http.CPQ;
 import pony.text.tpl.ITplPut;
 import pony.text.tpl.TplData;
 

@@ -56,7 +56,6 @@ import pony.magic.HasSignal;
 	}
 
 	public inline function show(): Void visible = true;
-
 	public inline function hide(): Void visible = false;
 
 	public function makeInteractive(?cursor: Cursor): Void {

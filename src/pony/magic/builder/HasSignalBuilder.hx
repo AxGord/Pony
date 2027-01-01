@@ -29,7 +29,7 @@ class HasSignalBuilder {
 				final on = f.name.substr(0, 2) == 'on' || f.name.charAt(3).toLowerCase() != f.name.charAt(3);
 				// Context.error('Incorrect signal name: ${f.name}', f.pos);
 				final isStatic = f.access.indexOf(AStatic) != -1;
-				final ast = !isStatic ? [] : [AStatic];
+				final ast = isStatic ? [AStatic] : [];
 				final eName: String = 'e${TextTools.bigFirst(f.name.substr(on ? 2 : 0))}';
 				final tp = { name: 'Event${p.name.substr(6)}', pack: pack, params: p.params };
 				var flag: Bool = false;
@@ -74,7 +74,7 @@ class HasSignalBuilder {
 
 			case FVar(TPath(p), val) if (f.meta.checkMeta([':bindable', 'bindable'])):
 				final isStatic = f.access.indexOf(AStatic) != -1;
-				final ast = !isStatic ? [] : [AStatic];
+				final ast = isStatic ? [AStatic] : [];
 				final changeName: String = 'change${TextTools.bigFirst(f.name)}';
 				f.kind = FProp('default', 'set', TPath(p), val);
 				final ttp = TPath(p);
@@ -117,8 +117,7 @@ class HasSignalBuilder {
 								ret: null,
 								expr: macro return $i{eventName} == null || v != $i{f.name}
 									&& !$i{eventName}.dispatchWithFlag(v, $i{f.name}, $v{!notsave})
-									? $i{f.name} = v
-									: $i{f.name}
+									? $i{f.name} = v : $i{f.name}
 							}
 							: {
 								args: [{ name: 'v', type: null }],
@@ -157,8 +156,7 @@ class HasSignalBuilder {
 								ret: null,
 								expr: macro return v != $i{f.name}
 									&& !(untyped $i{changeName}: Event2<$ttp, $ttp>).dispatchWithFlag(v, $i{f.name}, $v{!notsave})
-									? $i{f.name} = v
-									: $i{f.name}
+									? $i{f.name} = v : $i{f.name}
 							}
 							: {
 								args: [{ name: 'v', type: null }],

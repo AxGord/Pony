@@ -1,6 +1,5 @@
 package pony.pixi.ui;
 
-import pixi.core.Pixi;
 import pixi.core.display.DisplayObject.DestroyOptions;
 import pixi.core.sprites.Sprite;
 import pony.Or;
@@ -41,9 +40,9 @@ class Bar extends Sprite implements HasSignal implements IWH {
 		super();
 		this.invert = invert;
 		this.smooth = smooth;
-		final loadList = switch bg {
+		final loadList: Array<Sprite> = switch bg {
 			case OrState.A(v):
-				final s = PixiAssets.cImage(v, useSpriteSheet);
+				final s: Sprite = PixiAssets.cImage(v, useSpriteSheet);
 				addChild(s);
 				this.bg = s;
 				[s];

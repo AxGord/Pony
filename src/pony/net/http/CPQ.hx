@@ -9,13 +9,21 @@ import pony.text.tpl.TplSystem;
  */
 class CPQ implements Declarator {
 
-	@:arg public var connection: IHttpConnection;
-	@:arg public var usercontent: String;
 	public var page: String = '';
 	public var query: Array<String> = [];
+	public var modules: Map<String, ModuleConnect<IModule>> = [];
+	@:arg public var connection: IHttpConnection;
+	@:arg public var usercontent: String;
 	@:arg public var template: TplSystem;
 	@:arg public var lang: String;
-	public var modules: Map<String, ModuleConnect<IModule>> = [];
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	public inline function tpl(name: String): Void template.gen(name, this, connection.sendHtml);
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	public inline function getModule<T>(cl: Class<T>): T return cast modules[Type.getClassName(cl)];
 
 	public function run(): Void {
 		final a: Array<String> = connection.url.split('/');
@@ -44,14 +52,6 @@ class CPQ implements Declarator {
 		}
 	}
 
-	@SuppressWarnings('checkstyle:MagicNumber')
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public inline function tpl(name: String): Void template.gen(name, this, connection.sendHtml);
-
 	public function error(message: String): Void connection.error(message);
-
-	@SuppressWarnings('checkstyle:MagicNumber')
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public inline function getModule<T>(cl: Class<T>): T return cast modules[Type.getClassName(cl)];
 
 }

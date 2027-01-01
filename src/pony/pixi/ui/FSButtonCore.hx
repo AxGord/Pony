@@ -16,11 +16,8 @@ class FSButtonCore {
 	}
 
 	dynamic public function onEnable(): Void {}
-
 	dynamic public function onDisable(): Void {}
-
 	public function fsOn(): Void App.main.fullscreen();
-
 	public function fsOff(): Void JsTools.closeFS();
 
 	private function setFullScreenImage(): Void {

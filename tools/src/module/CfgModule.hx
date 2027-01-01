@@ -23,10 +23,9 @@ class CfgModule<T: BAConfig> extends Module implements HasAbstract {
 	private function configHandler(cfg: T): Void lastcfgs.push(cfg);
 
 	private function savecfg(): Void {
-		if (lastcfgs.length > 0) {
-			allcfgs.push(lastcfgs);
-			lastcfgs = [];
-		}
+		if (lastcfgs.length <= 0) return;
+		allcfgs.push(lastcfgs);
+		lastcfgs = [];
 	}
 
 	#if (haxe_ver < 4.2) override #end
@@ -54,7 +53,6 @@ class CfgModule<T: BAConfig> extends Module implements HasAbstract {
 	}
 
 	private function readNodeConfig(xml: Fast, ac: AppCfg): Void {}
-
 	private function runNode(cfg: T): Void {}
 
 }

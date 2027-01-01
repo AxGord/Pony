@@ -24,8 +24,8 @@ class GeomTools {
 	}
 
 	public static function inPoly<T: Float>(point: Point<T>, poly: Polygon<T>): Bool {
-		final xp = [];
-		final yp = [];
+		final xp: Array<T> = [];
+		final yp: Array<T> = [];
 		// Maybe use poly direct?
 		for (p in poly) {
 			xp.push(p.x);
@@ -90,14 +90,14 @@ class GeomTools {
 		if (border == null) border = 0;
 		final w: Float = container.x - (border.left + border.right);
 		final h: Float = container.y - (border.top + border.bottom);
-		final a: Array<Float> = fa(w, [ for (obj in objects) obj.x ]);
-		final b: Array<Float> = fb(h, [ for (obj in objects) obj.y ]);
+		final a: Array<Float> = fa(w, objects.map(obj -> obj.x));
+		final b: Array<Float> = fb(h, objects.map(obj -> obj.y));
 		return [ for (i in 0...a.length) new Point(a[i] + border.left, b[i] + border.top) ];
 	}
 
 	public static function centerA(size: Float, objects: Array<Float>): Array<Float> {
 		if (size == -1) for (obj in objects) if (obj > size) size = obj;
-		return [ for (obj in objects) (size - obj) / 2 ];
+		return objects.map(obj -> (size - obj) / 2);
 	}
 
 	public static function centerB(size: Float, objects: Array<Float>): Array<Float> {
@@ -105,7 +105,7 @@ class GeomTools {
 		for (obj in objects) sum += obj;
 		final d: Float = (size - sum) / (objects.length + 1);
 		var pos: Float = d;
-		final r = [];
+		final r: Array<Float> = [];
 		for (obj in objects) {
 			r.push(pos);
 			pos += obj + d;
@@ -118,7 +118,7 @@ class GeomTools {
 		for (obj in objects) sum += obj;
 		final d: Float = (size - sum) / (objects.length - 1);
 		var pos: Float = 0;
-		final r = [];
+		final r: Array<Float> = [];
 		for (obj in objects) {
 			r.push(pos);
 			pos += obj + d;
@@ -130,7 +130,7 @@ class GeomTools {
 
 	public static function end(size: Float, objects: Array<Float>): Array<Float> {
 		if (size == -1) for (obj in objects) if (obj > size) size = obj;
-		return [ for (obj in objects) size - obj ];
+		return objects.map(obj -> size - obj);
 	}
 
 	public static function valign(a: VAlign, size: Float, objects: Array<Float>): Array<Float> {
@@ -150,7 +150,7 @@ class GeomTools {
 	}
 
 	public static function pointsCeil(a: Array<Point<Float>>): Array<IntPoint> {
-		return [ for (p in a) new IntPoint(Std.int(p.x), Std.int(p.y)) ];
+		return a.map(p -> new IntPoint(Std.int(p.x), Std.int(p.y)));
 	}
 
 }

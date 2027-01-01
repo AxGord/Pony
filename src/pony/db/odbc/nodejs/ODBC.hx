@@ -34,11 +34,11 @@ class ODBC extends SQLBase {
 	public inline function query(q: String, ?p: PosInfos, cb: Dynamic -> Dynamic -> Array<Field> -> Void): Void {
 		db.query(q, function(err: Dynamic, res: Dynamic, f: Array<Dynamic>) {
 			if (err)
-				_error(err);
+				error(err);
 			else
 				cb(err, res, null);
 		});
-		_log(q, p);
+		log(q, p);
 	}
 
 	/**
@@ -55,11 +55,9 @@ class ODBC extends SQLBase {
 	 * Make action, query with boolean result
 	 */
 	@:async public function action(q: String, ?actName: String, ?p: PosInfos): Bool {
-		var err;
-		var _;
-		final _ = @await query(q, p);
+		var err, _, _ = @await query(q, p);
 		if (err == null) return true;
-		_error(actName == null ? '$err' : "Can't " + actName + ': ' + err.stack, p);
+		error(actName == null ? Std.string(err) : "Can't " + actName + ': ' + err.stack, p);
 		return false;
 	}
 
@@ -75,14 +73,15 @@ class ODBC extends SQLBase {
 	/**
 	 * Close connection and destroy object
 	 */
-	public function destroy(): Void {
+	override public function destroy(): Void {
+		super.destroy();
 		db.close();
 		db = null;
 	}
 
 	private function open(err: Dynamic): Void {
 		if (err != null)
-			_error(err);
+			error(err);
 		else
 			connected.ready();
 	}

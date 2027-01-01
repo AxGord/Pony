@@ -2,7 +2,6 @@ package events;
 
 import massive.munit.Assert;
 import pony.events.*;
-import pony.Tools;
 
 class SignalTest {
 

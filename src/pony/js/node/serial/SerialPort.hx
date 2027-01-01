@@ -54,13 +54,12 @@ class SerialPort extends Logable implements Declarator {
 	@:auto public var onClose: Signal1<SerialPort>;
 	@:auto public var onData: Signal1<BytesInput>;
 	@:auto public var onString: Signal1<String>;
-
-	private var sp: Dynamic;
-	private var q: Queue<BytesOutput -> Void> = new Queue<BytesOutput -> Void>(_write);
-	private var lastDelay: Timer;
-
 	@:arg public var id: SerialId;
+
+	private var q: Queue<BytesOutput -> Void> = new Queue<BytesOutput -> Void>(_write);
 	@:arg private var cfg: SerialPortConfig = {};
+	private var sp: Dynamic;
+	private var lastDelay: Timer;
 
 	public function new() {
 		super();
@@ -70,16 +69,43 @@ class SerialPort extends Logable implements Declarator {
 		connect();
 	}
 
-	public static function getList(cb: Array<SerialId> -> Void, err: String -> ?PosInfos -> Void): Void {
+	public inline function logPorts(): Void {
+		getList(logPortsHandler, error);
+	}
+
+	public function writeAsync(b: BytesOutput, ok: Void -> Void, ?error: String -> ?PosInfos -> Void): Void {
+		if (check()) return;
 		try
-			NPM.serialport.list(function(e: Error, ports: Array<SerialId>): Void {
-				if (e != null)
-					err(e.message);
-				else
-					cb(ports);
+			sp.write(Buffer.hxFromBytes(b.getBytes()), function(err: Dynamic) {
+				if (err == null)
+					sp.drain(function(err: Dynamic) {
+						if (err == null)
+							haxe.Timer.delay(ok, 12);
+						else if (error != null)
+							error(err);
+					});
+				else if (error != null)
+					error(err);
 			})
-		catch (e: Error)
-			err(e.message);
+		catch (e: js.Error)
+			error(e.message);
+	}
+
+	public function write(b: BytesOutput): Void {
+		if (check()) return;
+		if (q != null) q.call(b);
+	}
+
+	public function destroy(): Void {
+		destroySignals();
+		q.destroy();
+		q = null;
+		sp = null;
+		id = null;
+		cfg == null;
+		if (lastDelay == null) return;
+		lastDelay.destroy();
+		lastDelay = null;
 	}
 
 	private function dataHandler(bi: BytesInput): Void {
@@ -90,20 +116,8 @@ class SerialPort extends Logable implements Declarator {
 		getList(connectHandler, error);
 	}
 
-	public inline function logPorts(): Void {
-		getList(logPortsHandler, error);
-	}
-
-	public static inline function tracePorts(): Void {
-		getList(tracePortsHandler, haxe.Log.trace);
-	}
-
 	private function logPortsHandler(ports: Array<SerialId>): Void {
 		for (port in ports) log('$port');
-	}
-
-	private static function tracePortsHandler(ports: Array<SerialId>): Void {
-		for (port in ports) trace(port);
 	}
 
 	private function connectHandler(ports: Array<SerialId>): Void {
@@ -147,23 +161,6 @@ class SerialPort extends Logable implements Declarator {
 		return checkPort(id, port);
 	}
 
-	/**
-	* Check a field in b
-	*/
-	public static function checkPort(a: SerialId, b: SerialId): Bool {
-		if (a.comName != null && a.comName != b.comName) return false;
-		if (a.manufacturer != null && a.manufacturer != b.manufacturer) return false;
-		if (a.serialNumber != null && a.serialNumber != b.serialNumber) return false;
-		if (a.pnpId != null && a.pnpId != b.pnpId) return false;
-		if (a.locationId != null && a.locationId != b.locationId) return false;
-		return if (a.vendorId != null && a.vendorId != b.vendorId)
-			false
-		else if (a.productId != null && a.productId != b.productId)
-			false
-		else
-			true;
-	}
-
 	private function reconnect(): Void {
 		connected = false;
 		try
@@ -188,43 +185,45 @@ class SerialPort extends Logable implements Declarator {
 		return true;
 	}
 
-	public function writeAsync(b: BytesOutput, ok: Void -> Void, ?error: String -> ?PosInfos -> Void): Void {
-		if (check()) return;
-		try
-			sp.write(Buffer.hxFromBytes(b.getBytes()), function(err: Dynamic) {
-				if (err == null)
-					sp.drain(function(err: Dynamic) {
-						if (err == null)
-							haxe.Timer.delay(ok, 12);
-						else if (error != null)
-							error(err);
-					});
-				else if (error != null)
-					error(err);
-			})
-		catch (e: js.Error)
-			error(e.message);
-	}
-
-	public function write(b: BytesOutput): Void {
-		if (check()) return;
-		if (q != null) q.call(b);
-	}
-
 	private function _write(b: BytesOutput): Void {
 		if (q != null) writeAsync(b, q.next, error);
 	}
 
-	public function destroy(): Void {
-		destroySignals();
-		q.destroy();
-		q = null;
-		sp = null;
-		id = null;
-		cfg == null;
-		if (lastDelay == null) return;
-		lastDelay.destroy();
-		lastDelay = null;
+	public static inline function tracePorts(): Void {
+		getList(tracePortsHandler, haxe.Log.trace);
+	}
+
+	public static function getList(cb: Array<SerialId> -> Void, err: String -> ?PosInfos -> Void): Void {
+		try
+			NPM.serialport.list(function(e: Error, ports: Array<SerialId>): Void {
+				if (e != null)
+					err(e.message);
+				else
+					cb(ports);
+			})
+		catch (e: Error)
+			err(e.message);
+	}
+
+	/**
+	* Check a field in b
+	*/
+	public static function checkPort(a: SerialId, b: SerialId): Bool {
+		if (a.comName != null && a.comName != b.comName) return false;
+		if (a.manufacturer != null && a.manufacturer != b.manufacturer) return false;
+		if (a.serialNumber != null && a.serialNumber != b.serialNumber) return false;
+		if (a.pnpId != null && a.pnpId != b.pnpId) return false;
+		if (a.locationId != null && a.locationId != b.locationId) return false;
+		return if (a.vendorId != null && a.vendorId != b.vendorId)
+			false
+		else if (a.productId != null && a.productId != b.productId)
+			false
+		else
+			true;
+	}
+
+	private static function tracePortsHandler(ports: Array<SerialId>): Void {
+		for (port in ports) trace(port);
 	}
 
 }

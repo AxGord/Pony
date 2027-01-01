@@ -1,6 +1,6 @@
 package pony.net.neko;
 
-#if neko
+#if (neko || hl)
 import haxe.io.Bytes;
 import haxe.io.BytesData;
 import haxe.io.BytesInput;
@@ -70,11 +70,10 @@ class SocketClient extends SocketClientBase {
 	}
 
 	private function processBuffer(): Void {
-		if (buffer.length > readLengthSize) {
-			joinData(new BytesInput(buffer.getBytes()));
-			buffer.flush();
-			buffer = new BytesOutput();
-		}
+		if (buffer.length <= readLengthSize) return;
+		joinData(new BytesInput(buffer.getBytes()));
+		buffer.flush();
+		buffer = new BytesOutput();
 	}
 
 	private function closeHandler(_): Void close();

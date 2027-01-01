@@ -34,7 +34,6 @@ class HtmlVideoUI extends HtmlContainer {
 	private inline function set_muted(v: Bool): Bool return video.muted.enabled = v;
 
 	public inline function hide(): Void video.visible.disable();
-
 	public inline function show(): Void video.visible.enable();
 
 }

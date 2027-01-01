@@ -13,11 +13,8 @@ class StarlingWindow extends Sprite implements IWindow {
 
 	public function new(source: Sprite) {
 		super();
-
 		transformationMatrix = source.transformationMatrix;
-
 		while (source.numChildren > 0) addChild(source.getChildAt(0));
-
 		visible = false;
 	}
 

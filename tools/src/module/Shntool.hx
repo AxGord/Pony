@@ -14,88 +14,6 @@ import types.BASection;
 using pony.text.TextTools;
 using StringTools;
 
-/**
- * Shntool module
- * @author AxGord <axgord@gmail.com>
- */
-@:nullSafety(Strict) class Shntool extends CfgModule<ShntoolConfig> {
-
-	private static inline final PRIORITY: Int = 23;
-
-	public function new() super('shntool');
-
-	#if (haxe_ver < 4.2) override #end
-	public function init(): Void initSections(PRIORITY, BASection.Prepare);
-
-	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ShntoolReader(xml, {
-			debug: ac.debug,
-			app: ac.app,
-			before: false,
-			section: Prepare,
-			wav: [],
-			to: '',
-			from: '',
-			addext: '',
-			hash: false,
-			allowCfg: true,
-			cordova: false
-		}, configHandler);
-	}
-
-	override private function runNode(cfg: ShntoolConfig): Void {
-		for (wav in cfg.wav) {
-			final files: Array<String> = [];
-			for (d in wav.dirs) {
-				final dir: Dir = cfg.from + d.a;
-				final filter: Null<String> = d.b;
-				log('Shntool directory: $dir');
-				for (f in dir.contentRecursiveFiles(filter)) files.push(f.first);
-			}
-			for (u in wav.units) {
-				final unit: Unit = cfg.from + u;
-				log('Shntool file: $unit');
-				if (unit.isFile)
-					files.push(unit.first);
-				else
-					error('Is not file!');
-			}
-			final process: Process = new Process('shntool', ['join', '-O', 'always'].concat(files));
-			if (process.exitCode() != 0) {
-				try {
-					while (true) log(process.stderr.readLine());
-				} catch (e: Eof) {}
-				error('Shntool error');
-			}
-			if (wav.cue != null) {
-				var result: String = 'FILE "${wav.output}" WAVE\n';
-				try {
-					var time: Time = 0;
-					var index: UInt = 0;
-					while (true) {
-						var s: String = process.stderr.readLine();
-						if (s == null || !s.startsWith('Joining [')) break;
-						s = s.substr(9, s.indexOf(') --> [', 9) - 9);
-						if (s == '') break;
-						final a: Array<String> = s.split('] (');
-						if (a.length != 2) break;
-						var name: String = a[0].substr(cfg.from.length);
-						name = name.substr(0, -4);
-						if (name == '') break;
-						result += '\tTRACK $index AUDIO\n\t\tTITLE "$name"\n\t\tINDEX 01 $time\n';
-						time += Time.fromString(a[1]);
-						index++;
-					}
-				} catch (e: Eof) {}
-				@:nullSafety(Off) (wav.cue: File).content = result;
-			}
-			FileSystem.rename('joined.wav', cfg.to + wav.output);
-			log('${cfg.to + wav.output} - created');
-		}
-	}
-
-}
-
 private typedef ShntoolConfig = {
 	> types.BAConfig,
 	from: String,
@@ -183,6 +101,88 @@ private typedef WavConfig = {
 		switch name {
 			case 'output': cfg.output = val;
 			case 'cue': cfg.cue = val;
+		}
+	}
+
+}
+
+/**
+ * Shntool module
+ * @author AxGord <axgord@gmail.com>
+ */
+@:nullSafety(Strict) class Shntool extends CfgModule<ShntoolConfig> {
+
+	private static inline final PRIORITY: Int = 23;
+
+	public function new() super('shntool');
+
+	#if (haxe_ver < 4.2) override #end
+	public function init(): Void initSections(PRIORITY, BASection.Prepare);
+
+	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
+		new ShntoolReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: Prepare,
+			wav: [],
+			to: '',
+			from: '',
+			addext: '',
+			hash: false,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
+	}
+
+	override private function runNode(cfg: ShntoolConfig): Void {
+		for (wav in cfg.wav) {
+			final files: Array<String> = [];
+			for (d in wav.dirs) {
+				final dir: Dir = cfg.from + d.a;
+				final filter: Null<String> = d.b;
+				log('Shntool directory: $dir');
+				for (f in dir.contentRecursiveFiles(filter)) files.push(f.first);
+			}
+			for (u in wav.units) {
+				final unit: Unit = cfg.from + u;
+				log('Shntool file: $unit');
+				if (unit.isFile)
+					files.push(unit.first);
+				else
+					error('Is not file!');
+			}
+			final process: Process = new Process('shntool', ['join', '-O', 'always'].concat(files));
+			if (process.exitCode() != 0) {
+				try {
+					while (true) log(process.stderr.readLine());
+				} catch (e: Eof) {}
+				error('Shntool error');
+			}
+			if (wav.cue != null) {
+				var result: String = 'FILE "${wav.output}" WAVE\n';
+				try {
+					var time: Time = 0;
+					var index: UInt = 0;
+					while (true) {
+						var s: String = process.stderr.readLine();
+						if (!s.startsWith('Joining [')) break;
+						s = s.substr(9, s.indexOf(') --> [', 9) - 9);
+						if (s == '') break;
+						final a: Array<String> = s.split('] (');
+						if (a.length != 2) break;
+						var name: String = a[0].substr(cfg.from.length);
+						name = name.substr(0, -4);
+						if (name == '') break;
+						result += '\tTRACK $index AUDIO\n\t\tTITLE "$name"\n\t\tINDEX 01 $time\n';
+						time += Time.fromString(a[1]);
+						index++;
+					}
+				} catch (e: Eof) {}
+				@:nullSafety(Off) (wav.cue: File).content = result;
+			}
+			FileSystem.rename('joined.wav', cfg.to + wav.output);
+			log('${cfg.to + wav.output} - created');
 		}
 	}
 

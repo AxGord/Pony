@@ -12,22 +12,13 @@ import pony.text.tpl.Valuator;
 final class MLangPutSub extends Valuator<MLangPut, String> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (name == 'selected') {
-			return @await super.tag(name, content, arg, args, kid);
-		} else {
-			final r = @await valu(name, arg);
-			if (r != null)
-				return @await super.tag(name, content, arg, args, kid);
-			else
-				return @await parentTag(name, content, arg, args, kid);
-		}
+		if (name == 'selected') return @await super.tag(name, content, arg, args, kid);
+		final r = @await valu(name, arg);
+		return r != null ? @await super.tag(name, content, arg, args, kid) : @await parentTag(name, content, arg, args, kid);
 	}
 
 	@:async override public function valuBool(name: String): Bool {
-		if (name == 'selected')
-			return a.a.cpq.lang == b;
-		else
-			return null;
+		return name == 'selected' ? a.a.cpq.lang == b : null;
 	}
 
 	@:async override public function valu(name: String, arg: String): String {

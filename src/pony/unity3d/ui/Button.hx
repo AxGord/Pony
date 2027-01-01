@@ -44,10 +44,10 @@ using hugs.HUGSWrapper;
 	}
 
 	private function out(): Void Tooltip.hideText(this);
-
 	private function over(): Void Tooltip.showText(tooltip, '', this, gameObject.layer, true);
 
 	#if !touchscript
+
 	private function Update(): Void {
 		final h = panel || !Fixed2dCamera.exists
 			? guiTexture.HitTest(new Vector3(Input.mousePosition.x - Fixed2dCamera.begin, Input.mousePosition.y))
@@ -65,7 +65,9 @@ using hugs.HUGSWrapper;
 		else
 			core.mouseUp();
 	}
+
 	#else
+
 	private function Update(): Void {
 		final h = panel || !Fixed2dCamera.exists
 			? guiTexture.HitTest(new Vector3(Input.mousePosition.x - Fixed2dCamera.begin, Input.mousePosition.y))

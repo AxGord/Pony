@@ -92,11 +92,8 @@ class SongPlayerCore implements HasSignal {
 	}
 
 	public inline function mute(): Void isMute = true;
-
 	public inline function unmute(): Void isMute = false;
-
 	public function switchMute(): Void isMute = !isMute;
-
 	public function switchPlay(): Void isPlay = !isPlay;
 
 	public function loadSong(song: SongInfo): Void {
@@ -123,7 +120,6 @@ class SongPlayerCore implements HasSignal {
 	}
 
 	private function progressHandler(event: ProgressEvent): Void eLoadprogress.dispatch(event.bytesLoaded / event.bytesTotal);
-
 	private function soundComplete(event: Event): Void eComplete.dispatch();
 
 	private function playSong(): Void {
@@ -156,7 +152,7 @@ class SongPlayerCore implements HasSignal {
 	private function update(): Void {
 		onPosition >> setPosition;
 		var t: String = (channel.position: Time).toString();
-		t += ' / ' + (songTotal: Time).toString();
+		t += ' / ${(songTotal: Time).toString()}';
 		eTimeTextUpdate.dispatch(t);
 		ePosition.dispatch(channel.position / songTotal);
 		onPosition << setPosition;

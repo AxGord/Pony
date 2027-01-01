@@ -28,7 +28,7 @@ class Cookie {
 	public function toString(?domain: String): String {
 		// domain = domain != null ? 'domain=$domain' : '';
 		var s: String = '';
-		for (k => value in newCookie) s += k + '=' + value + ';'; // + ';HttpOnly;$domain';
+		for (k => value in newCookie) s += '$k=$value;'; // + ';HttpOnly;$domain';
 		return s;
 	}
 

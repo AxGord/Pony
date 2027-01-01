@@ -13,7 +13,6 @@ import hxbitmini.Serializer;
 	@:s public var units: Map<String, Bytes>;
 
 	public function new(units: Map<String, Bytes>) this.units = units;
-
 	public inline function toBytes(): Bytes return new Serializer().serialize(this);
 
 	public static inline function fromBytes(bytes: Bytes): Hash return new Serializer().unserialize(bytes, Hash);

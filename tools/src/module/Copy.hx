@@ -9,6 +9,51 @@ import types.BASection;
 
 using pony.text.TextTools;
 
+private typedef CopyConfig = {
+	> types.BAConfig,
+	dirs: Array<Pair<String, Null<String>>>,
+	units: Array<Pair<String, Null<String>>>,
+	to: String,
+	from: String,
+	fromLib: Null<String>,
+	hash: Bool,
+	addext: String
+}
+
+@:nullSafety(Strict) private class CopyReader extends BAReader<CopyConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path': selfCreate(xml);
+			case 'dir': cfg.dirs.push(new Pair(normalize(xml.innerData), xml.has.filter ? normalize(xml.att.filter) : null));
+			case 'unit': cfg.units.push(new Pair(normalize(xml.innerData), xml.has.name ? xml.att.name : null));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.dirs = [];
+		cfg.units = [];
+		cfg.to = '';
+		cfg.from = '';
+		cfg.fromLib = null;
+		cfg.hash = false;
+		cfg.addext = '';
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'to': cfg.to += val;
+			case 'from': cfg.from += val;
+			case 'fromLib': cfg.fromLib = val;
+			case 'hash': cfg.hash = val.isTrue();
+			case 'addext': cfg.addext = val;
+		}
+	}
+
+}
+
 /**
  * Copy module
  * @author AxGord <axgord@gmail.com>
@@ -58,22 +103,19 @@ using pony.text.TextTools;
 			final filter: Null<String> = d.b;
 			log('Copy directory: ${d.a}');
 			if (hashModule != null && hashModule.xml != null) {
-				for (f in dir.contentRecursiveFiles(filter)) {
-					if (!hashModule.fileChanged(f.first, f)) continue;
+				for (f in dir.contentRecursiveFiles(filter)) if (hashModule.fileChanged(f.first, f)) {
 					final w: String = f.fullDir.first.substr(dir.first.length);
 					Utils.createPath(to + w);
 					f.copyToDir(to + w, f.name + addext);
 				}
+			} else if (addext.length == 0) {
+				Utils.createPath(to);
+				dir.copyTo(to, filter);
 			} else {
-				if (addext.length == 0) {
-					Utils.createPath(to);
-					dir.copyTo(to, filter);
-				} else {
-					for (f in dir.contentRecursiveFiles(filter)) {
-						final w: String = f.fullDir.first.substr(dir.first.length);
-						Utils.createPath(to + w);
-						f.copyToDir(to + w, f.name + addext);
-					}
+				for (f in dir.contentRecursiveFiles(filter)) {
+					final w: String = f.fullDir.first.substr(dir.first.length);
+					Utils.createPath(to + w);
+					f.copyToDir(to + w, f.name + addext);
 				}
 			}
 		}
@@ -92,51 +134,6 @@ using pony.text.TextTools;
 			} else {
 				error('Is not file!');
 			}
-		}
-	}
-
-}
-
-private typedef CopyConfig = {
-	> types.BAConfig,
-	dirs: Array<Pair<String, Null<String>>>,
-	units: Array<Pair<String, Null<String>>>,
-	to: String,
-	from: String,
-	fromLib: Null<String>,
-	hash: Bool,
-	addext: String
-}
-
-@:nullSafety(Strict) private class CopyReader extends BAReader<CopyConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'dir': cfg.dirs.push(new Pair(normalize(xml.innerData), xml.has.filter ? normalize(xml.att.filter) : null));
-			case 'unit': cfg.units.push(new Pair(normalize(xml.innerData), xml.has.name ? xml.att.name : null));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.dirs = [];
-		cfg.units = [];
-		cfg.to = '';
-		cfg.from = '';
-		cfg.fromLib = null;
-		cfg.hash = false;
-		cfg.addext = '';
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'to': cfg.to += val;
-			case 'from': cfg.from += val;
-			case 'fromLib': cfg.fromLib = val;
-			case 'hash': cfg.hash = val.isTrue();
-			case 'addext': cfg.addext = val;
 		}
 	}
 

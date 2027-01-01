@@ -6,7 +6,6 @@ class Trace {
 	private static var log: Array<String> = [];
 
 	public static function add(name: String): Void log.push(name);
-
 	public static function reset(): Void log = [];
 
 	public static function take(): String {

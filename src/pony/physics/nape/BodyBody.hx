@@ -21,6 +21,7 @@ class BodyBody extends BodyBase {
 		super(space, limits, isStatic, isBullet, body, anchor, group);
 	}
 
-	override private function init(): Void {}
+	#if (haxe_ver < 4.2) override #end
+	private function init(): Void {}
 
 }

@@ -3,7 +3,6 @@ package pony.db;
 import haxe.PosInfos;
 import pony.db.mysql.Field;
 import pony.events.WaitReady;
-import pony.ILogable;
 
 /**
  * @author AxGord <axgord@gmail.com>

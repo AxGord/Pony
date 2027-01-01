@@ -1,7 +1,5 @@
 package pony.net.http.sn.php;
 
-import pony.net.http.sn.FBData;
-
 /**
  * FB
  * @author AxGord

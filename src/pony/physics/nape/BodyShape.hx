@@ -40,7 +40,8 @@ class BodyShape extends BodyBase {
 		return b.getBytes();
 	}
 
-	override private function init(): Void {
+	#if (haxe_ver < 4.2) override #end
+	private function init(): Void {
 		final cid: String = getCacheId().toHex();
 		var cpolygons: GeomPolyList = CACHE[cid];
 		if (cpolygons == null) {
@@ -55,7 +56,7 @@ class BodyShape extends BodyBase {
 			CACHE[cid] = cpolygons;
 		}
 		for (g in cpolygons) {
-			final p = new Polygon(g, material);
+			final p: Polygon = new Polygon(g, material);
 			p.sensorEnabled = body.isBullet;
 			body.shapes.add(p);
 		}

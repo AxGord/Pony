@@ -12,11 +12,12 @@ using pony.text.TextTools;
 @SuppressWarnings('checkstyle:MagicNumber')
 @:nullSafety(Strict) class SliceTools {
 
-	/** Prefixes that tell an `{anim...}` extra field apart from a plain delay. */
-	private static inline final REST: String = 'rest';
-
 	private static inline final MAX: String = 'max';
-	private static inline final BOOST: String = 'boost';
+
+	/** Prefixes that tell an `{anim...}` extra field apart from a plain delay. */
+	private static final REST: String = 'rest';
+
+	private static final BOOST: String = 'boost';
 
 	public static function parseSliceName(name: String): SliceData {
 		return if (check(name, 2, 'v'))
@@ -79,7 +80,8 @@ using pony.text.TextTools;
 			slice(name, 6, 'h');
 		else if (check(name, 9))
 			slice(name, 9);
-		else [name];
+		else
+			[name];
 	}
 
 	public static function clean(name: String): String {
@@ -131,6 +133,21 @@ using pony.text.TextTools;
 		return p.a + p.b.allAfter('}');
 	}
 
+	/** A malformed field can only come from a typo in the markup — silence would just hide it. */
+	private static inline function parseField<T>(value: Null<T>, field: String): T {
+		if (value == null) throw 'Bad anim field: $field';
+		return value;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function nanToNull(value: Float): Null<Float> return Math.isNaN(value) ? null : value;
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function startsWithNumber(value: String): Bool {
+		final code: Int = value.fastCodeAt(0);
+		return code == '-'.code || (code >= '0'.code && code <= '9'.code);
+	}
+
 	/**
 	 * `{anim<speed>}` plus any number of comma-separated extras, told apart by their prefix:
 	 * `rest<frame>` parks the sheet on that frame until something spins it, `boost<k>` makes a spin
@@ -160,21 +177,6 @@ using pony.text.TextTools;
 			}
 		}
 		return SliceData.Anim(Std.parseFloat(fields[0]), delay, rest, boost, maxSpeed);
-	}
-
-	/** A malformed field can only come from a typo in the markup — silence would just hide it. */
-	private static inline function parseField<T>(value: Null<T>, field: String): T {
-		if (value == null) throw 'Bad anim field: $field';
-		return value;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function nanToNull(value: Float): Null<Float> return Math.isNaN(value) ? null : value;
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function startsWithNumber(value: String): Bool {
-		final code: Int = value.fastCodeAt(0);
-		return code == '-'.code || (code >= '0'.code && code <= '9'.code);
 	}
 
 	private static function slice(name: String, n: Int, letter: String = ''): Array<String> {

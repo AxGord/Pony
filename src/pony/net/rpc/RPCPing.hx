@@ -5,31 +5,6 @@ import pony.events.Signal1;
 import pony.magic.HasListener;
 import pony.time.Timer;
 
-/**
- * RPCLog
- * @author AxGord <axgord@gmail.com>
- */
-#if (haxe_ver >= 4.2) final #else @:final #end
-class RPCPing extends RPCUnit<RPCPing> implements IRPC {
-
-	private static inline final REPEAR: Int = 5000;
-
-	@:auto public var onWarning: Signal0;
-	@:auto public var onRestore: Signal0;
-	@:auto public var onLostConnection: Signal0;
-	@:auto public var onDelayInfo: Signal1<Float>;
-	@:rpc public var onPing: Signal0;
-	@:rpc public var onPong: Signal0;
-
-	public function new() {
-		super();
-		onPing << pongRemote;
-	}
-
-	public function watch(repeatTime: Int = REPEAR): Watch return new Watch(this, repeatTime);
-
-}
-
 @:access(pony.net.rpc.RPCPing) @:nullSafety(Strict)
 #if (haxe_ver >= 4.2) final #else @:final #end
 class Watch implements HasListener {
@@ -91,5 +66,30 @@ class Watch implements HasListener {
 	}
 
 	private static inline function now(): Float return haxe.Timer.stamp();
+
+}
+
+/**
+ * RPCLog
+ * @author AxGord <axgord@gmail.com>
+ */
+#if (haxe_ver >= 4.2) final #else @:final #end
+class RPCPing extends RPCUnit<RPCPing> implements IRPC {
+
+	private static inline final REPEAR: Int = 5000;
+
+	@:auto public var onWarning: Signal0;
+	@:auto public var onRestore: Signal0;
+	@:auto public var onLostConnection: Signal0;
+	@:auto public var onDelayInfo: Signal1<Float>;
+	@:rpc public var onPing: Signal0;
+	@:rpc public var onPong: Signal0;
+
+	public function new() {
+		super();
+		onPing << pongRemote;
+	}
+
+	public function watch(repeatTime: Int = REPEAR): Watch return new Watch(this, repeatTime);
 
 }

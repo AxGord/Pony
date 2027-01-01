@@ -35,7 +35,6 @@ class PopupManager<Popup> {
 	}
 
 	public dynamic function getPopup(type: Popup): IPopup return throw 'Method not set';
-
 	public dynamic function onClose(): Void {}
 
 	public function close(): Void {

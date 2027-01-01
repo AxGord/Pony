@@ -41,13 +41,9 @@ class SwitchableList implements IWards implements HasSignal {
 	}
 
 	private inline function get_state(): Int return currentPos;
-
 	private inline function set_state(v: Int): Int return currentPos = v;
-
 	public function next(): Void if (state + 1 < list.length) eChange.dispatch(state + 1);
-
 	public function prev(): Void if (state - 1 >= 0) eChange.dispatch(state - 1);
-
 	private function changeRet(): Void eChange.dispatch(-1);
 
 	private function setState(n: Int): Void {

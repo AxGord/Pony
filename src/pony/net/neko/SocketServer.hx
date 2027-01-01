@@ -1,6 +1,6 @@
 package pony.net.neko;
 
-#if neko
+#if (neko || hl)
 import haxe.io.Eof;
 import haxe.io.Error;
 import pony.time.DeltaTime;
@@ -33,6 +33,7 @@ class SocketServer extends pony.net.SocketServerBase {
 	private function waitNewConnection(): Void {
 		try {
 			final client: Socket = server.accept();
+			if (client == null) return;
 			final cl: SocketClient = cast addClient();
 			cl.nekoInit(client);
 		} catch (s: String) {

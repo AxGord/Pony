@@ -24,7 +24,7 @@ class HasLinkBuilder {
 					get = 'get';
 
 					final access: Array<Access> = [AInline, APrivate];
-					if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
+					if (field.access.contains(AStatic)) access.push(AStatic);
 					fields.push({
 						name: 'get_${field.name}',
 						access: access,
@@ -41,7 +41,7 @@ class HasLinkBuilder {
 					set = 'set';
 
 					final access: Array<Access> = [AInline, APrivate];
-					if (field.access.indexOf(AStatic) != -1) access.push(AStatic);
+					if (field.access.contains(AStatic)) access.push(AStatic);
 					fields.push({
 						name: 'set_${field.name}',
 						access: access,

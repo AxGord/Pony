@@ -22,6 +22,7 @@ using Lambda;
 class NPMBuilder {
 
 	#if macro
+
 	private static inline final file: String = 'pony.xml';
 	private static final replaces: Array<String> = ['-', '.'];
 	#end
@@ -54,6 +55,7 @@ class NPMBuilder {
 	}
 
 	#if macro
+
 	private static function filterName(s: String): String {
 		s = s.split('@')[0];
 		for (r in replaces) s = s.replace(r, '_');

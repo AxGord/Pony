@@ -1,7 +1,5 @@
 package pony.unity3d;
 
-import haxe.Log;
-import haxe.PosInfos;
 import pony.time.DeltaTime;
 import unityengine.MonoBehaviour;
 #if touchscript
@@ -21,10 +19,11 @@ using hugs.HUGSWrapper;
 	public static var main: MonoBehaviour;
 
 	#if touchscript
-	public static var touchDown: Bool;
-	public static var doubleDown: Bool;
-	public static var touchDX: Float = 0;
-	public static var touchDY: Float = 0;
+
+	public static var touchDown(default, null): Bool;
+	public static var doubleDown(default, null): Bool;
+	public static var touchDX(default, null): Float = 0;
+	public static var touchDY(default, null): Float = 0;
 
 	private static var prevX: Float = 0;
 	private static var prevY: Float = 0;
@@ -51,6 +50,7 @@ using hugs.HUGSWrapper;
 	}
 	 */
 	#if touchscript
+
 	private function Update(): Void {
 		touchDX = Input.mousePosition.x - prevX;
 		touchDY = Input.mousePosition.y - prevY;
@@ -58,11 +58,14 @@ using hugs.HUGSWrapper;
 		prevY = Input.mousePosition.y;
 		DeltaTime.fixedDispatch();
 	}
+
 	#else
+
 	private function Update(): Void DeltaTime.fixedDispatch();
 	#end
 
 	#if touchscript
+
 	private static function down(_, _): Void {
 		// trace('down');
 		prevX = Input.mousePosition.x;

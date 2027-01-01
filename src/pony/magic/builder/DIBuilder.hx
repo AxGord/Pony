@@ -28,15 +28,16 @@ private typedef ChildCreate = {
 final class DIBuilder {
 
 	#if macro
-	private static inline final UNEXPECTED_ERROR: String = 'Unexpected error';
-	private static inline final DI: String = 'pony.magic.DI';
-	private static inline final WR: String = 'pony.magic.WR';
-	private static inline final ASYNC_DESTROY: String = 'pony.magic.AsyncDestroy';
-	private static inline final HAS_LISTENER: String = 'pony.magic.HasListener';
-	private static inline final OWN: String = ':own';
-	private static inline final SHARE: String = ':share';
+
+	private static final UNEXPECTED_ERROR: String = 'Unexpected error';
+	private static final DI: String = 'pony.magic.DI';
+	private static final WR: String = 'pony.magic.WR';
+	private static final ASYNC_DESTROY: String = 'pony.magic.AsyncDestroy';
+	private static final HAS_LISTENER: String = 'pony.magic.HasListener';
+	private static final OWN: String = ':own';
+	private static final SHARE: String = ':share';
 	private static inline final USE: String = ':use';
-	private static inline final LEGACY_SERVICE: String = ':service';
+	private static final LEGACY_SERVICE: String = ':service';
 	#end
 
 	macro public static function build(): Array<Field> {
@@ -189,8 +190,7 @@ final class DIBuilder {
 						ownStaticDepDescriptors.push({ paramName: depParamName, type: t });
 						blocks.unshift(
 							macro $i{field.name} = $i{depParamName} != null
-								? $i{depParamName}
-								: provider.get($v{fieldTypeName}, $v{field.name})
+								? $i{depParamName} : provider.get($v{fieldTypeName}, $v{field.name})
 						);
 					} else {
 						blocks.unshift(macro $i{field.name} = provider.get($v{fieldTypeName}, $v{field.name}));
@@ -499,14 +499,13 @@ final class DIBuilder {
 				switch fun.expr.expr {
 					case EBlock(lines):
 						for (block in blocks) lines.unshift(block);
-						if (isExt) {
+						if (isExt)
 							for (line in lines) switch line.expr {
 								case ECall({ expr: EConst(CIdent('super')) }, params): params.unshift(macro provider);
 								case _:
 							}
-						} else {
+						else
 							lines.unshift(macro this.provider = provider);
-						}
 					case _:
 						throw UNEXPECTED_ERROR;
 				}
@@ -637,6 +636,7 @@ final class DIBuilder {
 	}
 
 	#if macro
+
 	private static function checkDI(inst: haxe.macro.Type.Ref<ClassType>): Bool {
 		final type: ClassType = inst.get();
 		return type.interfaces.exists(f -> f.t.toString() == DI) || (type.superClass != null && checkDI(type.superClass.t));
@@ -721,8 +721,7 @@ final class DIBuilder {
 	 * the order it was written in.
 	 */
 	private static function sortChildCreates(groups: Array<ChildCreate>): Array<ChildCreate> {
-		final byField: Map<String, ChildCreate> = [];
-		for (group in groups) byField[group.field] = group;
+		final byField: Map<String, ChildCreate> = [ for (group in groups) group.field => group ];
 		final ordered: Array<ChildCreate> = [];
 		final done: Array<String> = [];
 		final path: Array<String> = [];

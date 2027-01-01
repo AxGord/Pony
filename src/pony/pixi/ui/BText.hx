@@ -60,7 +60,7 @@ class BText extends Sprite implements IWH {
 		}
 		t = s;
 		s = s.replace('\\n', '\n');
-		var current: BTextLow = new BTextLow(s, style, ansi, true);
+		final current: BTextLow = new BTextLow(s, style, ansi, true);
 		if (current.size.x == 0 || current.size.y == 0) {
 			destroyIfExists();
 			current.destroy();

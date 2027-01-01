@@ -54,11 +54,11 @@ class SizePulse {
 		targer.scaleX = targer.scaleY += d * dt;
 		if (targer.scaleX > maxSize) {
 			d = -1;
-			var ddt = dt - (targer.scaleX - maxSize);
+			var ddt: DT = dt - (targer.scaleX - maxSize);
 			targer.scaleX = targer.scaleY += d * dt;
 		} else if (targer.scaleX <= 1) {
 			d = 1;
-			var ddt = dt + (targer.scaleX - 1);
+			var ddt: DT = dt + (targer.scaleX - 1);
 			targer.scaleX = targer.scaleY += d * dt;
 		}
 	}
@@ -68,18 +68,18 @@ class SizePulse {
 		targer.scaleX = targer.scaleY += d * dt;
 		if (targer.scaleX >= 1) {
 			d = -1;
-			var ddt = dt - (targer.scaleX - 1);
+			var ddt: DT = dt - (targer.scaleX - 1);
 			targer.scaleX = targer.scaleY += d * dt;
 		} else if (targer.scaleX <= maxSize) {
 			d = 1;
-			var ddt = dt + (targer.scaleX - maxSize);
+			var ddt: DT = dt + (targer.scaleX - maxSize);
 			targer.scaleX = targer.scaleY += d * dt;
 		}
 	}
 
 	private function updateMid(): Void {
-		final dw = targer.width - bRect.width;
-		final dh = targer.height - bRect.height;
+		final dw: Float = targer.width - bRect.width;
+		final dh: Float = targer.height - bRect.height;
 		targer.x = bRect.x - dw / 2;
 		targer.y = bRect.y - dh / 2;
 	}

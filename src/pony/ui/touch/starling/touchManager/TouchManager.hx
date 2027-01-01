@@ -11,6 +11,67 @@ import pony.ui.touch.starling.touchManager.hitTestSources.NativeHitTestSource;
 import pony.ui.touch.starling.touchManager.touchInputs.NativeFlashTouchInput;
 #end
 
+private class Touch {
+
+	private static inline final SPEED_LIST_MAX_SIZE: Int = 5;
+
+	public var speedX(default, null): Float = 0;
+	public var speedY(default, null): Float = 0;
+
+	public var active: Dynamic;
+	public var current: Dynamic;
+	public var id: Int;
+	public var currentX: Float;
+	public var currentY: Float;
+	public var previousX: Float;
+	public var previousY: Float;
+
+	private final speedListX: Array<Float> = [];
+	private final speedListY: Array<Float> = [];
+	private final speedListTime: Array<Float> = [];
+
+	public function new() {}
+
+	public function setPos(x: Float, y: Float): Void {
+		previousX = currentX;
+		previousY = currentY;
+
+		currentX = x;
+		currentY = y;
+
+		speedListX.push(x);
+		speedListY.push(y);
+		speedListTime.push(Date.now().getTime());
+
+		var listsLength: Int = speedListTime.length;
+
+		if (listsLength > SPEED_LIST_MAX_SIZE) {
+			speedListX.shift();
+			speedListY.shift();
+			speedListTime.shift();
+			listsLength--;
+		}
+
+		final dt: Float = speedListTime[listsLength - 1] - speedListTime[0];
+
+		speedX = dt == 0 ? 0 : (speedListX[listsLength - 1] - speedListX[0]) / dt;
+		speedY = dt == 0 ? 0 : (speedListY[listsLength - 1] - speedListY[0]) / dt;
+	}
+
+}
+
+private class TouchListener {
+
+	public final listener: TouchManagerEvent -> Void;
+	public final types: Array<TouchEventType>;
+
+	public function new(listener: TouchManagerEvent -> Void, types: Array<TouchEventType>) {
+		this.listener = listener;
+		this.types = types;
+	}
+
+}
+
 /**
  * ...
  * @author Maletin
@@ -75,29 +136,22 @@ class TouchManager {
 
 	public static function addListener(displayObject: Dynamic, listener: TouchManagerEvent -> Void, ?types: Array<TouchEventType>): Void {
 		if (!_initialized) init();
-
 		final exists: Bool = _objects.exists(displayObject);
-
 		if (exists) {
 			final listenersArray: Null<Array<TouchListener>> = _objects.get(displayObject);
 			for (i in 0...listenersArray.length) if (listenersArray[i].listener == listener) return;
 		}
-
 		if (!exists) _objects.set(displayObject, new Array<TouchListener>());
-
 		_objects.get(displayObject).push(new TouchListener(listener, types));
 	}
 
 	public static function removeListener(displayObject: Dynamic, listener: TouchManagerEvent -> Void): Void {
 		if (!_objects.exists(displayObject)) return;
-
 		final listenersArray: Null<Array<TouchListener>> = _objects.get(displayObject);
-
 		for (i in 0...listenersArray.length) if (listenersArray[i].listener == listener) {
 			listenersArray.remove(listenersArray[i]);
 			break;
 		}
-
 		if (listenersArray.length == 0) _objects.remove(displayObject);
 	}
 
@@ -325,18 +379,12 @@ class TouchManager {
 	}
 
 	private static function getObject(x: Float, y: Float): Dynamic {
-		var object: Dynamic;
-
 		var i: Int = _screens.length - 1;
-
 		while (i >= 0) {
-			object = getObjectOrContainer(_screens[i], x, y);
-
+			final object: Dynamic = getObjectOrContainer(_screens[i], x, y);
 			if (object != null) return object;
-
 			i--;
 		}
-
 		return null;
 	}
 
@@ -348,7 +396,6 @@ class TouchManager {
 
 		while (i >= 0) {
 			var parent: Dynamic = _screens[i].parent(object);
-
 			if (parent != null) {
 				while (parent != null) {
 					result.insert(0, parent);
@@ -356,7 +403,6 @@ class TouchManager {
 				}
 				return result;
 			}
-
 			i--;
 		}
 
@@ -365,83 +411,18 @@ class TouchManager {
 
 	private static function getObjectOrContainer(screen: IHitTestSource, x: Float, y: Float): Dynamic {
 		var object: Dynamic = screen.hitTest(x, y);
-
 		if (object == null) return null;
-
 		if (_objects.exists(object)) return object;
-
 		while (object != null) {
 			object = screen.parent(object);
 			if (object != null && _objects.exists(object)) return object;
 		}
-
 		return null;
 	}
 
 	private static function firstKey(map: Map<Int, Touch>, object: Dynamic): Int {
 		for (key => value in map) if (value.active == object) return key;
-
 		return -1;
-	}
-
-}
-
-private class Touch {
-
-	private static inline final SPEED_LIST_MAX_SIZE: Int = 5;
-
-	public var speedX: Float = 0;
-	public var speedY: Float = 0;
-	public var active: Dynamic;
-	public var current: Dynamic;
-	public var id: Int;
-	public var currentX: Float;
-	public var currentY: Float;
-	public var previousX: Float;
-	public var previousY: Float;
-
-	private final speedListX: Array<Float> = [];
-	private final speedListY: Array<Float> = [];
-	private final speedListTime: Array<Float> = [];
-
-	public function new() {}
-
-	public function setPos(x: Float, y: Float): Void {
-		previousX = currentX;
-		previousY = currentY;
-
-		currentX = x;
-		currentY = y;
-
-		speedListX.push(x);
-		speedListY.push(y);
-		speedListTime.push(Date.now().getTime());
-
-		var listsLength: Int = speedListTime.length;
-
-		if (listsLength > SPEED_LIST_MAX_SIZE) {
-			speedListX.shift();
-			speedListY.shift();
-			speedListTime.shift();
-			listsLength--;
-		}
-
-		final dt: Float = speedListTime[listsLength - 1] - speedListTime[0];
-
-		speedX = dt == 0 ? 0 : (speedListX[listsLength - 1] - speedListX[0]) / dt;
-		speedY = dt == 0 ? 0 : (speedListY[listsLength - 1] - speedListY[0]) / dt;
-	}
-
-}
-
-private class TouchListener {
-
-	public var listener: TouchManagerEvent -> Void;
-	public var types: Array<TouchEventType>;
-
-	public function new(listener: TouchManagerEvent -> Void, types: Array<TouchEventType>) {
-		this.listener = listener;
-		this.types = types;
 	}
 
 }

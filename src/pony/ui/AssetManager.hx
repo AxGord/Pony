@@ -105,15 +105,14 @@ using pony.text.TextTools;
 			cb(0, 0);
 			return;
 		}
-		if (pathes.length == 0) {
-			load(assets, cb);
-			return;
-		} else if (pathes.length == 1) {
-			if (pathes[0] != '')
-				load([ for (a in assets) pathes[0] + '/' + a ], cb);
-			else
+		switch pathes.length {
+			case 0:
 				load(assets, cb);
-			return;
+				return;
+			case 1:
+				load(pathes[0] != '' ? assets.map(a -> pathes[0] + '/' + a) : assets, cb);
+				return;
+			case _:
 		}
 		final loaded: Array<Int> = [ for (_ in 0...pathes.length) 0 ];
 		final totals: Array<Int> = [ for (_ in 0...pathes.length) MAX_ASSET_PROGRESS ];
@@ -150,8 +149,8 @@ using pony.text.TextTools;
 		}
 		switch asset {
 			case OrState.A(asset):
-				asset = (path == '' ? '' : path.charAt(path.length - 1) == '/' ? path : '$path/') + asset;
-				if (loadedAssets.indexOf(asset) != -1) {
+				asset = (if (path == '') '' else if (path.charAt(path.length - 1) == '/') path else '$path/') + asset;
+				if (loadedAssets.contains(asset)) {
 					cb(MAX_ASSET_PROGRESS, MAX_ASSET_PROGRESS);
 					return;
 				}
@@ -193,29 +192,26 @@ using pony.text.TextTools;
 	}
 
 	private static function sum(a: Array<Int>): Int return a.fold(_sum, 0);
-
 	private static function _sum(v: Int, p: Int): Int return v + p;
 
 	private static function globalLoaded(asset: String, c: Int, t: Int): Void {
 		final a: Null<Array<(Int, Int) -> Void>> = globalLoad[asset];
 		if (a == null) return;
 		for (f in a) f(c, t);
-		if (c == t) {
-			loadedAssets.push(asset);
-			globalLoad.remove(asset);
-			monitor(loadedAssets.length, globalLoad.count());
-		}
+		if (c != t) return;
+		loadedAssets.push(asset);
+		globalLoad.remove(asset);
+		monitor(loadedAssets.length, globalLoad.count());
 	}
 
 	public static function backLoad(asset: String): Void {
 		if (isLoaded(asset)) return;
-		if (!globalLoad.exists(asset)) {
-			globalLoad[asset] = [];
-			_load(asset, globalLoaded.bind(asset));
-		}
+		if (globalLoad.exists(asset)) return;
+		globalLoad[asset] = [];
+		_load(asset, globalLoaded.bind(asset));
 	}
 
-	public static function isLoaded(asset: String): Bool return loadedAssets.indexOf(asset) != -1;
+	public static function isLoaded(asset: String): Bool return loadedAssets.contains(asset);
 
 	public static function loadPackWithChilds(cl: String, pathes: Array<String>, assets: Array<String>, cb: Int -> Int -> Void): Void {
 		final chs = Meta.getType(Type.resolveClass(cl)).assets_childs;
@@ -223,7 +219,7 @@ using pony.text.TextTools;
 			loadPack(pathes, assets, cb);
 			return;
 		}
-		final p: pony.Pair<(Int, Int) -> Void, (Int, Int) -> Void> = cbjoin(cb);
+		final p: Pair<(Int, Int) -> Void, (Int, Int) -> Void> = cbjoin(cb);
 		loadPack(pathes, assets, p.a);
 		loadChildPack(chs, p.b);
 	}
@@ -231,7 +227,7 @@ using pony.text.TextTools;
 	private static function loadChildPack(chs: Array<Dynamic>, cb: Int -> Int -> Void): Void {
 		var f: Int -> Int -> Void = cb;
 		for (i in 0...(chs.length - 1)) {
-			final p: pony.Pair<(Int, Int) -> Void, (Int, Int) -> Void> = cbjoin(f);
+			final p: Pair<(Int, Int) -> Void, (Int, Int) -> Void> = cbjoin(f);
 			f = p.a;
 			final s = Type.resolveClass(chs[i]);
 			if (s != null)
@@ -266,8 +262,7 @@ using pony.text.TextTools;
 
 	public static function allCountWithChilds(cl: String, pathes: Array<String>, assets: Array<String>): Int {
 		final chs = Meta.getType(Type.resolveClass(cl)).assets_childs;
-		if (chs == null) return allCount(pathes, assets);
-		return allCount(pathes, assets) + allCountChilds(chs);
+		return chs == null ? allCount(pathes, assets) : allCount(pathes, assets) + allCountChilds(chs);
 	}
 
 	private static inline function allCountChilds(chs: Array<Dynamic>): Int {
@@ -326,34 +321,28 @@ using pony.text.TextTools;
 	public static inline function _load(asset: String, cb: Int -> Int -> Void): Void {
 		final bytes: Null<Bytes> = units[asset.endsWith('.atlas.bin') || asset.endsWith('.wav.bin') || asset.endsWith('.mp3.bin')
 			|| asset.endsWith('.ogg.bin')
-			? asset.substr(0, -4)
-			: asset];
+			? asset.substr(0, -4) : asset];
 		__load(bytes == null ? asset : hashNameConvert(asset, Base64.urlEncode(bytes)), cb);
 	}
 
 	public static function hashNameConvert(asset: String, hash: String): String {
 		if (hash.length == 0) return asset;
-		if (changedNames) {
-			final p: SPair<String> = asset.lastSplit('.');
-			return [p.a, hash, p.b].join('.');
-		} else {
-			return '$asset?$hash';
-		}
+		if (!changedNames) return '$asset?$hash';
+		final p: SPair<String> = asset.lastSplit('.');
+		return [p.a, hash, p.b].join('.');
 	}
 
 	public static function extractHash(asset: String): SPair<String> {
-		if (changedNames) {
-			final a: Array<String> = asset.split('.');
-			@:nullSafety(Off) var ext: String = a.pop();
-			final hash: Null<String> = a.pop();
-			a.push(ext);
-			return a.length > 0 && ![null, 'atlas', 'wav', 'mp3', 'ogg'].contains(hash) ? new Pair(a.join('.'), hash) : new Pair(asset, '');
-		} else {
-			return asset.firstSplit('?');
-		}
+		if (!changedNames) return asset.firstSplit('?');
+		final a: Array<String> = asset.split('.');
+		@:nullSafety(Off) var ext: String = a.pop();
+		final hash: Null<String> = a.pop();
+		a.push(ext);
+		return a.length > 0 && ![null, 'atlas', 'wav', 'mp3', 'ogg'].contains(hash) ? new Pair(a.join('.'), hash) : new Pair(asset, '');
 	}
 
 	#if heaps
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function __load(asset: String, cb: Int -> Int -> Void): Void HeapsAssets.load(asset, cb);
 
@@ -386,7 +375,9 @@ using pony.text.TextTools;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function spine(asset: String) return asset;
+
 	#elseif pixijs
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function __load(asset: String, cb: Int -> Int -> Void): Void
 		PixiAssets.load(asset, cb.bind(MAX_ASSET_PROGRESS, MAX_ASSET_PROGRESS));
@@ -423,10 +414,13 @@ using pony.text.TextTools;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function bin(asset: String) return asset;
+
+
 	#elseif openfl
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function __load(asset: String, cb: Int -> Int -> Void): Void
-		OpenflAssets.load(asset, cb.bind(1 MAX_ASSET_PROGRESS, MAX_ASSET_PROGRESS));
+		OpenflAssets.load(asset, cb.bind(MAX_ASSET_PROGRESS, MAX_ASSET_PROGRESS));
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function _reset(asset: String): Void trace('Reset: $asset');
@@ -454,7 +448,9 @@ using pony.text.TextTools;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function bin(asset: String) return asset;
+
 	#else
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function __load(asset: String, cb: Int -> Int -> Void): Void trace('Load: $asset');
 

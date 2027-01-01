@@ -2,7 +2,6 @@ package pony.heaps.ui.gui;
 
 import h2d.Bitmap;
 import h2d.Object;
-import h2d.Tile;
 import pony.geom.Point;
 import pony.time.DeltaTime;
 import pony.time.Tween;

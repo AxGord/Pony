@@ -40,13 +40,9 @@ class FrameBaseResizer implements pony.magic.HasSignal implements pony.magic.Has
 	}
 
 	@:abstract private function get_sizeA(): Int;
-
 	@:abstract private function get_sizeB(): Int;
-
 	@:abstract private function set_posA(v: Int): Int;
-
 	@:abstract private function set_posB(v: Int): Int;
-
 	@:abstract private function getMousePos(e: MouseEvent): Int;
 
 	private function mouseDownHandler(e: MouseEvent): Void {

@@ -4,13 +4,68 @@ import pixi.core.display.Container;
 import pixi.core.math.Point;
 import pixi.core.math.shapes.Rectangle;
 import pixi.core.sprites.Sprite;
+import pixi.core.text.DefaultStyle;
 import pixi.core.text.Text;
-import pixi.core.text.TextStyle;
 import pixi.core.textures.Texture;
 import pixi.extras.BitmapText;
 import pixi.filters.blur.BlurFilter;
 import pixi.filters.colormatrix.ColorMatrixFilter;
 import pony.geom.Rect;
+
+/**
+ * PixijsExtendsTexture
+ * @author AxGord <axgord@gmail.com>
+ */
+class PixiExtendsTexture {
+
+	public static function loaded(t: Texture, f: Void -> Void): Void {
+		if (t.baseTexture.hasLoaded)
+			f();
+		else
+			t.baseTexture.once('loaded', function(_) f());
+	}
+
+}
+
+/**
+ * PixijsExtendsText
+ * @author AxGord <axgord@gmail.com>
+ */
+class PixiExtendsText {
+
+	public static function glow(t: Text, blur: Int = 10, ?color: Null<UInt>): Text {
+		final f: BlurFilter = new BlurFilter();
+		f.blur = blur;
+		final s: Null<DefaultStyle> = Reflect.copy(t.style);
+		if (color != null) s.fill = color;
+		final ct: Text = new Text(t.text, s);
+		ct.x = t.x;
+		ct.y = t.y;
+		ct.filters = [f];
+		return ct;
+	}
+
+}
+
+/**
+ * PixijsExtendsBitmapText
+ * @author AxGord <axgord@gmail.com>
+ */
+class PixiExtendsBitmapText {
+
+	public static function glow(t: BitmapText, style: BitmapTextStyle, blur: Int = 10, ?color: Null<UInt>): BitmapText {
+		final f: BlurFilter = new BlurFilter();
+		f.blur = blur;
+		final s: BitmapTextStyle = Reflect.copy(style);
+		if (color != null) s.tint = color;
+		final ct: BitmapText = new BitmapText(t.text, s);
+		ct.x = t.x;
+		ct.y = t.y;
+		ct.filters = [f];
+		return ct;
+	}
+
+}
 
 /**
  * PixijsExtends
@@ -31,21 +86,21 @@ class PixiExtends {
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function darknessFilter(v: Float): ColorMatrixFilter {
-		final c = new ColorMatrixFilter();
+		final c: ColorMatrixFilter = new ColorMatrixFilter();
 		darkness(c, v);
 		return c;
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function brightnessFilter(v: Float): ColorMatrixFilter {
-		final c = new ColorMatrixFilter();
+		final c: ColorMatrixFilter = new ColorMatrixFilter();
 		c.brightness(v, true);
 		return c;
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function blurFilter(): BlurFilter {
-		final b = new BlurFilter();
+		final b: BlurFilter = new BlurFilter();
 		b.passes = 3;
 		return b;
 	}
@@ -69,7 +124,7 @@ class PixiExtends {
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function setFilterAreaXY(o: Sprite, sx: Float, sy: Float): Void {
-		final p = o.toGlobal(new Point());
+		final p: Point = o.toGlobal(new Point());
 		o.filterArea = new Rectangle(p.x - sx, p.y - sy, o.width + sx * 2, o.height + sy * 2);
 	}
 
@@ -94,61 +149,6 @@ class PixiExtends {
 	public static function childLevel(s: Sprite, lvl: Int): Sprite {
 		for (_ in 0...lvl) s = cast s.getChildAt(0);
 		return s;
-	}
-
-}
-
-/**
- * PixijsExtendsTexture
- * @author AxGord <axgord@gmail.com>
- */
-class PixiExtendsTexture {
-
-	public static function loaded(t: Texture, f: Void -> Void): Void {
-		if (t.baseTexture.hasLoaded)
-			f();
-		else
-			t.baseTexture.once('loaded', function(_) f());
-	}
-
-}
-
-/**
- * PixijsExtendsText
- * @author AxGord <axgord@gmail.com>
- */
-class PixiExtendsText {
-
-	public static function glow(t: Text, blur: Int = 10, ?color: Null<UInt>): Text {
-		final f = new BlurFilter();
-		f.blur = blur;
-		final s = Reflect.copy(t.style);
-		if (color != null) s.fill = color;
-		final ct = new Text(t.text, s);
-		ct.x = t.x;
-		ct.y = t.y;
-		ct.filters = [f];
-		return ct;
-	}
-
-}
-
-/**
- * PixijsExtendsBitmapText
- * @author AxGord <axgord@gmail.com>
- */
-class PixiExtendsBitmapText {
-
-	public static function glow(t: BitmapText, style: BitmapTextStyle, blur: Int = 10, ?color: Null<UInt>): BitmapText {
-		final f = new BlurFilter();
-		f.blur = blur;
-		var s: BitmapTextStyle = Reflect.copy(style);
-		if (color != null) s.tint = color;
-		final ct = new BitmapText(t.text, s);
-		ct.x = t.x;
-		ct.y = t.y;
-		ct.filters = [f];
-		return ct;
 	}
 
 }

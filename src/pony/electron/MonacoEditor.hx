@@ -104,7 +104,7 @@ class MonacoEditor extends pony.Logable {
 			final st: Tasks = new Tasks(tasks.end);
 			st.add();
 			readMonacoFile(lang.tm, (s: String) -> {
-				log(l.name + ' tm loaded');
+				log('${l.name} tm loaded');
 				l.tm = s;
 				st.end();
 			});
@@ -113,7 +113,7 @@ class MonacoEditor extends pony.Logable {
 			readMonacoFile(lang.conf, (s: String) -> {
 				try {
 					l.conf = Json.parse(s);
-					log(l.name + ' conf loaded');
+					log('${l.name} conf loaded');
 					st.end();
 				} catch (e: js.Error) {
 					error(e.message);
@@ -154,7 +154,7 @@ class MonacoEditor extends pony.Logable {
 	private function _init(): Void {
 		final registry = Type.createInstance(NPM.monaco_textmate.Registry, [{ getGrammarDefinition: getGrammarDefinition }]);
 
-		final grammars: JsMap<String, String> = pony.JsTools.mapToJSMap([ for (l in langs) l.name => 'source.' + l.ext ]);
+		final grammars: JsMap<String, String> = pony.JsTools.mapToJSMap([ for (l in langs) l.name => 'source.${l.ext}' ]);
 		for (l in langs) {
 			monaco.languages.register({ id: l.name, extensions: [l.ext] });
 			if (l.conf != null) monaco.languages.setLanguageConfiguration(l.name, l.conf);
@@ -168,7 +168,7 @@ class MonacoEditor extends pony.Logable {
 
 	private function getGrammarDefinition(scopeName: String): GrammarDef {
 		log('get tm: $scopeName');
-		for (l in langs) if (scopeName == 'source.' + l.ext) return { format: 'json', content: l.tm };
+		for (l in langs) if (scopeName == 'source.${l.ext}') return { format: 'json', content: l.tm };
 		return null;
 	}
 

@@ -38,8 +38,7 @@ using StringTools;
 	}
 
 	private function get_takeExists(): Array<String> {
-		final a: Array<String> = [ for (e in this) if (FileSystem.exists(e)) e ];
-		return a;
+		return [ for (e in this) if (FileSystem.exists(e)) e ];
 	}
 
 	private inline function get_name(): String return cast this.first.split('/').pop();
@@ -57,11 +56,8 @@ using StringTools;
 	}
 
 	private inline function get_fullPath(): Unit return [ for (e in this) FileSystem.fullPath(e).replace('\\', '/') ];
-
 	private inline function get_dir(): Dir return this;
-
 	private inline function get_file(): File return this;
-
 	private inline function get_first(): String return this.first;
 
 	private function get_firstExists(): Null<String> {
@@ -70,23 +66,14 @@ using StringTools;
 	}
 
 	public inline function rename(to: Unit): Void FileSystem.rename(first, to.first);
-
 	@:op(A + B) public inline function addString(a: String): Unit return [ for (e in this) e + (a.indexOf('/') == 0 ? '' : '/') + a ];
-
 	@:to public inline function toString(): String return this.join('; ');
-
 	@:to public inline function split(): Array<Unit> return cast this.data;
-
 	@:to public inline function toPriority(): Priority<String> return this;
-
 	@:to public inline function toArray(): Array<String> return this.data;
-
 	public inline function wayStringIterator(): Iterator<String> return this.iterator();
-
 	public inline function addWay(way: String, priority: Int = 0): Void this.add(way, priority);
-
 	public inline function addWayArray(way: Array<String>, priority: Int = 0): Void this.addArray(way, priority);
-
 	@:arrayAccess public inline function arrayAccess(key: Int): Unit return this.data[key];
 
 	public inline function copyTo(path: String): Void {
@@ -111,13 +98,9 @@ using StringTools;
 	}
 
 	@:from public static inline function join(a: Array<Unit>): Unit return new Priority<String>(cast a);
-
 	@:from private static inline function fromString(s: String): Unit return s.split(';').map(StringTools.trim);
-
 	@:from private static inline function fromPriority(p: Priority<String>): Unit return new Unit(p);
-
 	@:from private static inline function fromArray(a: Array<String>): Unit return new Priority(a.map(removeLastSlash));
-
 	private static function removeLastSlash(v: String): String return v.substr(-1) == '/' ? removeLastSlash(v.substr(0, -1)) : v;
 
 }

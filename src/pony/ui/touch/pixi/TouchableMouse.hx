@@ -44,12 +44,12 @@ import pony.ui.touch.Mouse;
 		base = null;
 	}
 
-	private function overHandler(_): Void {
+	private function overHandler(_: InteractionEvent): Void {
 		over = true;
 		down ? base.dispatchOverDown() : base.dispatchOver();
 	}
 
-	private function outHandler(_): Void {
+	private function outHandler(_: InteractionEvent): Void {
 		over = false;
 		down ? base.dispatchOutDown() : base.dispatchOut();
 	}

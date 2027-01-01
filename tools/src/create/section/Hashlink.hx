@@ -15,6 +15,7 @@ class Hashlink extends Section {
 	public var win: String;
 
 	public function new() super('hl');
+	public inline function needClean(): Bool return android != null;
 
 	#if (haxe_ver < 4.2) override #end
 	public function result(): Xml {
@@ -61,8 +62,6 @@ class Hashlink extends Section {
 		return xml;
 	}
 
-	public inline function needClean(): Bool return android != null;
-
 	public function getClean(): Xml {
 		final clean: Xml = 'clean'.node();
 		final before: Xml = 'before'.node();
@@ -75,13 +74,13 @@ class Hashlink extends Section {
 		apps.addChild(androidNode);
 		final dir: Xml = 'dir'.node('$outputDir${android}app/src/main/assets/');
 		androidNode.addChild(dir);
-		dir.set('rimraf', '${true}');
+		dir.set('rimraf', 'true');
 		return clean;
 	}
 
 	private function getOutputXml(name: String): Xml {
 		final output: Xml = 'output'.node(buildDir + name);
-		output.set('clean', '${true}');
+		output.set('clean', 'true');
 		return output;
 	}
 

@@ -20,6 +20,7 @@ typedef SiteConfig = { > pony.db.mysql.Config, httpport: Int, ?vk: Pair<Int, Str
 class SimpleWeb {
 
 	#if php
+
 	private final trc: Array<Pair<Dynamic, PosInfos>> = [];
 
 	private function phpLog(v: Dynamic, ?p: PosInfos): Void trc.push(new Pair(v, p));
@@ -71,6 +72,6 @@ class SimpleWeb {
 	}
 
 	private static inline function getVKPair(): Pair<Int, String>
-		return !Lambda.empty(Config.vk) ? new Pair(Std.parseInt(Config.vk['appid']), Config.vk['secret']) : null;
+		return Lambda.empty(Config.vk) ? null : new Pair(Std.parseInt(Config.vk['appid']), Config.vk['secret']);
 
 }

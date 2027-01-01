@@ -1,0 +1,20 @@
+# Compiler oracle entry for `hxq lint` (apqlint.json -> compilerOracle): the pixi part on js
+# (pony.pixi, pony.ui.xml.PixiXmlUi) and the nape physics it draws, which the other entries leave out.
+# Typecheck only (--no-output). Needs the haxelibs nape-haxe4 and pixi-particles.
+#
+# Left out, because they do not type here:
+#   pony.pixi.SimpleApp, SimpleXmlApp    - read the pony.Config and the app.xml of a project
+#   pony.pixi.PixiHtmlVideoBase, ...FS   - read App.parentDom / App.resolution, which App does not have
+#   pony.pixi.ui.Scrollable              - an Int -> Void listener on a Signal1<Float>
+-cp src
+--no-output
+-lib pixijs
+-lib pixi-particles
+-lib nape-haxe4
+-lib continuation
+-D pixijs
+-D js-es=6
+-js bin/lint-oracle-pixi.js
+--macro include('pony.pixi', true, ['pony.pixi.SimpleApp', 'pony.pixi.SimpleXmlApp', 'pony.pixi.PixiHtmlVideoBase', 'pony.pixi.PixiHtmlVideoFS', 'pony.pixi.ui.Scrollable'])
+--macro include('pony.physics.nape', true)
+pony.ui.xml.PixiXmlUi

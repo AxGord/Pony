@@ -73,6 +73,6 @@ import pony.ui.touch.Mouse as M;
 		M.moveHandler(p.x, p.y);
 	}
 
-	private static function upoutsideHandler(_): Void M.eLeave.dispatch();
+	private static function upoutsideHandler(_: InteractionEvent): Void M.eLeave.dispatch();
 
 }

@@ -34,7 +34,6 @@ class Utils {
 	private static var _ponyVersion: String;
 
 	private static inline function get_isWindows(): Bool return Sys.systemName() == 'Windows';
-
 	private static inline function get_isLinux(): Bool return Sys.systemName() == 'Linux';
 
 	public static function get_ponyVersion(): String {
@@ -45,12 +44,9 @@ class Utils {
 	}
 
 	public static function get_ponyHaxelibVersion(): String return getHaxelibVersion().split(':')[0];
-
 	public static inline function savePonyProject(xml: Xml): Void saveXML(MAIN_FILE, xml);
-
 	public static inline function ansiForeground(s: String, c: AnsiForeground): String
 		return isWindows ? s : TextTools.ansiForeground(s, c);
-
 	public static inline function ansiUnderlined(s: String): String return isWindows ? s : TextTools.ansiUnderlined(s);
 
 	public static function getHaxelibVersion(): String {
@@ -73,7 +69,7 @@ class Utils {
 	}
 
 	public static function parseArgs(args: Array<String>): AppCfg {
-		final debug: Bool = args.indexOf('debug') != -1;
+		final debug: Bool = args.contains('debug');
 		var app: String = null;
 		for (a in args) if (a != 'debug' && a != 'release') {
 			app = a;
@@ -165,7 +161,6 @@ class Utils {
 	}
 
 	public static function saveXML(file: String, xml: Xml): Void File.saveContent(file, XmlTools.document(xml));
-
 	public static function getPath(file: String): String return file.substr(0, file.lastIndexOf('/') + 1);
 
 	public static function createPath(file: String): Void {
@@ -186,11 +181,10 @@ class Utils {
 
 	public static function createEmptyMainFile(file: String, ?main: Array<String>): Void {
 		final content: Array<String> = ['private static function main():Void {'];
-		if (main != null) {
+		if (main != null)
 			for (e in main) content.push('\t$e');
-		} else {
+		else
 			content.push('\t');
-		}
 		content.push('}\n');
 		createHaxeFile(file, content);
 	}

@@ -7,7 +7,6 @@ import h2d.Text;
 import h2d.col.Bounds;
 import pony.geom.IWH;
 import pony.geom.Point;
-import pony.heaps.ui.gui.GUIUtils;
 import pony.magic.HasLink;
 import pony.magic.HasSignal;
 import pony.ui.gui.BaseLayoutCore;
@@ -18,17 +17,17 @@ import pony.ui.gui.BaseLayoutCore;
  */
 @:nullSafety(Strict) class BaseLayout<T: BaseLayoutCore<Object>> extends Object implements IWH implements HasLink implements HasSignal {
 
-	@:bindable public var wh: Point<Float> = new Point<Float>(0, 0);
-	@:bindable public var flipx: Bool = false;
-	@:bindable public var flipy: Bool = false;
-
-	public var w(link, set): Float = wh.x;
-	public var h(link, set): Float = wh.y;
-
 	public var layout(default, null): T;
 
 	public var size(get, never): Point<Float>;
 
+	@:bindable public var wh: Point<Float> = new Point<Float>(0, 0);
+
+	public var w(link, set): Float = wh.x;
+	public var h(link, set): Float = wh.y;
+
+	@:bindable public var flipx: Bool = false;
+	@:bindable public var flipy: Bool = false;
 	public var mask: Bool;
 
 	public function new(layout: T, mask: Bool = false) {
@@ -41,10 +40,18 @@ import pony.ui.gui.BaseLayoutCore;
 		layout.setYpos = setYpos;
 	}
 
-	override private function drawRec(ctx: RenderContext): Void {
-		if (mask) Mask.maskWith(ctx, this, Std.int(w), Std.int(h), 0, 0);
-		super.drawRec(ctx);
-		if (mask) Mask.unmask(ctx);
+	private inline function get_size(): Point<Float> {
+		return visible ? layout.size : new Point<Float>(0, 0);
+	}
+
+	public function set_w(v: Float): Float {
+		if (v != wh.x) wh = new Point(v, wh.y);
+		return v;
+	}
+
+	public function set_h(v: Float): Float {
+		if (v != wh.y) wh = new Point(wh.x, v);
+		return v;
 	}
 
 	public inline function add(obj: Object): Void {
@@ -72,11 +79,23 @@ import pony.ui.gui.BaseLayoutCore;
 		layout.removeAll();
 	}
 
-	private function setXpos(obj: Object, v: Float): Void obj.x = v;
-
-	private function setYpos(obj: Object, v: Float): Void obj.y = v;
-
+	public inline function show(): Void visible = true;
+	public inline function hide(): Void visible = false;
 	public function wait(cb: Void -> Void): Void layout.wait(cb);
+
+	public function destroyIWH(): Void {
+		layout.destroy();
+		@:nullSafety(Off) layout = null;
+	}
+
+	override private function drawRec(ctx: RenderContext): Void {
+		if (mask) Mask.maskWith(ctx, this, Std.int(w), Std.int(h), 0, 0);
+		super.drawRec(ctx);
+		if (mask) Mask.unmask(ctx);
+	}
+
+	private function setXpos(obj: Object, v: Float): Void obj.x = v;
+	private function setYpos(obj: Object, v: Float): Void obj.y = v;
 
 	private function _getSize(o: Object): Point<Float> {
 		// A text's bounds are the ink of the string it holds right now — measure its box instead.
@@ -85,39 +104,12 @@ import pony.ui.gui.BaseLayoutCore;
 		return new Point(b.width, b.height);
 	}
 
+	private static inline function canAdd(obj: Object): Bool {
+		return #if (haxe_ver >= 4.10) !Std.isOfType(obj, Repeat) #else !Std.is(obj, Repeat) #end;
+	}
+
 	private static function getSizeMod(o: Object, p: Point<Float>): Point<Float> {
 		return new Point(p.x * o.scaleX, p.y * o.scaleY);
-	}
-
-	private inline function get_size(): Point<Float> {
-		return visible ? layout.size : new Point<Float>(0, 0);
-	}
-
-	public function destroyIWH(): Void {
-		layout.destroy();
-		@:nullSafety(Off) layout = null;
-	}
-
-	public function set_w(v: Float): Float {
-		if (v != wh.x) wh = new Point(v, wh.y);
-		return v;
-	}
-
-	public function set_h(v: Float): Float {
-		if (v != wh.y) wh = new Point(wh.x, v);
-		return v;
-	}
-
-	public inline function show(): Void visible = true;
-
-	public inline function hide(): Void visible = false;
-
-	private static inline function canAdd(obj: Object): Bool {
-		#if (haxe_ver >= 4.10)
-		return !Std.isOfType(obj, Repeat);
-		#else
-		return !Std.is(obj, Repeat);
-		#end
 	}
 
 }

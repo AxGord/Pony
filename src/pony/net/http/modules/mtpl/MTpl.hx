@@ -1,7 +1,6 @@
 package pony.net.http.modules.mtpl;
 
 import pony.fs.Dir;
-import pony.net.http.IModule;
 import pony.net.http.WebServer;
 
 /**

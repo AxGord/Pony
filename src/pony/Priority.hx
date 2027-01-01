@@ -65,7 +65,6 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	public var data(default, null): Array<T> = [];
 
 	private var hash: Map<Int, Int> = [];
-
 	private var addStack: Array<Pair<T, Int>> = [];
 
 	public var lock(default, set): Bool = false;
@@ -77,15 +76,13 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 
 	public function new(?data: Array<T>, dbl: Bool = false) {
 		double = dbl;
-		if (data != null) {
-			this.data = data;
-			if (data.length > 0) empty = false;
-			repriority();
-		}
+		if (data == null) return;
+		this.data = data;
+		if (data.length > 0) empty = false;
+		repriority();
 	}
 
 	public inline function map(f: T -> T): Void data = data.map(f);
-
 	public dynamic function real(e: T): Bool return true;
 
 	public function changeReals(): Void {
@@ -135,7 +132,6 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	}
 
 	private function set_lock(v: Bool): Bool {
-		if (data == null) return v;
 		if (lock != v) {
 			lock = v;
 			if (!v) {
@@ -171,14 +167,11 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 		final i: Int = 0;
 		return {
 			hasNext: function(): Bool {
-				if (counters == null) return false; // if destroy in iteration
+				// if destroy in iteration
 				if (counters.length < n) counters.push(i);
-				if (data.length > counters[n]) {
-					return true;
-				} else {
-					counters.splice(n, 1);
-					return false;
-				}
+				if (data.length > counters[n]) return true;
+				counters.splice(n, 1);
+				return false;
 			},
 			next: function(): T return data[counters[n]++]
 		};
@@ -196,7 +189,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	 * stays.
 	 */
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public inline function brk(): Void if (counters != null && counters.length > 1) counters.pop();
+	public inline function brk(): Void if (counters.length > 1) counters.pop();
 
 	/**
 	 * Remove all elements
@@ -230,7 +223,6 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	 * Destroy this object
 	 */
 	public function destroy(): Void {
-		if (hash == null) return;
 		clear();
 		@:nullSafety(Off) hash = null;
 		@:nullSafety(Off) data = null;
@@ -268,12 +260,9 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	public function search(f: T -> Bool): Null<T> {
 		var s: Null<T> = null;
 		existsFunction(function(e: T): Bool {
-			if (f(e)) {
-				s = e;
-				return true;
-			} else {
-				return false;
-			}
+			if (!f(e)) return false;
+			s = e;
+			return true;
 		});
 		return s;
 	}
@@ -338,10 +327,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function removeFunction(f: T -> Bool): Bool {
 		final e: Null<T> = search(f);
-		return if (e != null)
-			remove(e);
-		else
-			false;
+		return e != null && remove(e);
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -491,7 +477,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function createIds(a: Array<String>): PriorityIds {
 		var i: Int = 0;
-		return new Priority([ for (e in a) { id: i++, name: e } ]);
+		return new Priority(a.map(e -> { id: i++, name: e }));
 	}
 
 }

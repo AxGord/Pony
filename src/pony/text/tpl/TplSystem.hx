@@ -4,10 +4,10 @@ import pony.Fast;
 import pony.fs.Dir;
 import pony.fs.File;
 import pony.fs.Unit;
-import pony.text.XmlTools;
 import pony.text.tpl.TplData.TplStyle;
-import pony.text.tpl.TplDir;
 
+using StringTools;
+using Lambda;
 using pony.Tools;
 
 typedef Manifest = {
@@ -19,6 +19,56 @@ typedef Manifest = {
 	version: { major: Int, minor: Int },
 	license: String,
 	language: String
+}
+
+@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
+class PagesPut extends TplPut<TplSystem, {}> {
+
+	private final included: List<String> = new List<String>();
+
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		switch name {
+			case 'htmlEscape':
+				return StringTools.htmlEscape(@await kid.tplData(content));
+			case 'include':
+				arg = arg.replace('-', '/');
+				if (args.exists('once')) {
+					if (included.indexOf(arg) == -1)
+						included.push(arg);
+					else
+						return '';
+				}
+				final d: TplDir = a.includes;
+				if (d.exists(arg)) {
+					var c: String = null;
+					c = kid != null ? @await kid.tplData(content) : @await tplData(content);
+					return @await d.gen(arg, null, new IncludePut({ content: c, args: args }, null, kid));
+				} else {
+					return '! Not found include $arg !';
+				}
+			case _:
+				return @await super.tag(name, content, arg, args, kid);
+		}
+	}
+
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		return name == 'include' ? @await tag(name, null, arg, new Map<String, String>(), kid) : @await super.shortTag(name, arg, kid);
+	}
+
+}
+
+@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
+class IncludePut extends TplPut<{ content: String, args: Map<String, String> }, {}> {
+
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		return if (name == 'content')
+			a.content
+		else if (a.args.exists(name))
+			a.args.get(name)
+		else
+			@await super.shortTag(name, arg, kid);
+	}
+
 }
 
 /**
@@ -50,9 +100,7 @@ class TplSystem {
 
 	public static function parseManifest(f: File): Manifest {
 		final x: Fast = XmlTools.fast(f.content).node.manifest;
-		final g: (n: String) -> Null<Null<String>> = function(n: String) return x.hasNode.resolve(n)
-			? StringTools.trim(x.node.resolve(n).innerData)
-			: null;
+		function g(n: String): Null<Null<String>> return x.hasNode.resolve(n) ? x.node.resolve(n).innerData.trim() : null;
 		return {
 			title: g('title'),
 			author: g('author'),
@@ -70,64 +118,6 @@ class TplSystem {
 			license: g('license'),
 			language: g('language')
 		};
-	}
-
-}
-
-@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
-class PagesPut extends TplPut<TplSystem, {}> {
-
-	private final included: List<String> = new List<String>();
-
-	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		switch name {
-			case 'htmlEscape':
-				return StringTools.htmlEscape(@await kid.tplData(content));
-			case 'include':
-				arg = StringTools.replace(arg, '-', '/');
-				if (args.exists('once')) {
-					if (Lambda.indexOf(included, arg) == -1)
-						included.push(arg);
-					else
-						return '';
-				}
-				final d: TplDir = a.includes;
-				if (d.exists(arg)) {
-					var c: String = null;
-					if (kid != null)
-						c = @await kid.tplData(content);
-					else
-						c = @await tplData(content);
-					return @await d.gen(arg, null, new IncludePut({ content: c, args: args }, null, kid));
-				} else {
-					return '! Not found include $arg !';
-				}
-			case _:
-				return @await super.tag(name, content, arg, args, kid);
-		}
-	}
-
-	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (name == 'include')
-			return @await tag(name, null, arg, new Map<String, String>(), kid);
-		else
-			return @await super.shortTag(name, arg, kid);
-	}
-
-}
-
-@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
-class IncludePut extends TplPut<{ content: String, args: Map<String, String> }, {}> {
-
-	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (name == 'content') {
-			return a.content;
-		} else if (a.args.exists(name)) {
-			final r: String = a.args.get(name);
-			return r;
-		} else {
-			return @await super.shortTag(name, arg, kid);
-		}
 	}
 
 }

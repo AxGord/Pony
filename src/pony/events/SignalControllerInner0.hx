@@ -7,9 +7,9 @@ package pony.events;
 @:nullSafety(Strict) class SignalControllerInner0 {
 
 	public var signal(default, null): Signal0;
+	@:nullSafety(Off) public var listener(default, null): Listener0;
 
 	public var stop: Bool = false;
-	@:nullSafety(Off) public var listener: Listener0;
 
 	public inline function new(signal: Signal0) {
 		this.signal = signal;

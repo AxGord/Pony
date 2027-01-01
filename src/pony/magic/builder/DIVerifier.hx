@@ -193,13 +193,15 @@ typedef DIClassSummary = {
 
 	private static function dfsCycle(typeName: String, state: Map<String, Int>, stack: Array<String>): Bool {
 		final current: Int = state[typeName] ?? 0;
-		if (current == 2) return false;
-		if (current == 1) {
-			final startIndex: Int = stack.indexOf(typeName);
-			final cyclePath: Array<String> = startIndex >= 0 ? stack.slice(startIndex) : stack.copy();
-			cyclePath.push(typeName);
-			reportCycle(cyclePath);
-			return true;
+		switch current {
+			case 2:
+				return false;
+			case 1:
+				final startIndex: Int = stack.indexOf(typeName);
+				final cyclePath: Array<String> = startIndex >= 0 ? stack.slice(startIndex) : stack.copy();
+				cyclePath.push(typeName);
+				reportCycle(cyclePath);
+				return true;
 		}
 		state[typeName] = 1;
 		stack.push(typeName);

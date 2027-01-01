@@ -1,7 +1,6 @@
 package pony.net.http;
 
 import pony.magic.HasAbstract;
-import pony.net.http.CPQ;
 import pony.text.tpl.ITplPut;
 
 /**

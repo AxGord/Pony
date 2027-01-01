@@ -1,11 +1,8 @@
 package pony.net.http.modules.mmodels.actions;
 
 import pony.Pair;
-import pony.net.http.CPQ;
 import pony.net.http.WebServer;
-import pony.net.http.modules.mmodels.Action;
 import pony.net.http.modules.mmodels.Model;
-import pony.net.http.modules.mmodels.ModelConnect;
 import pony.text.tpl.ITplPut;
 import pony.text.tpl.TplData;
 import pony.text.tpl.TplPut;
@@ -13,18 +10,6 @@ import pony.text.tpl.TplPut;
 using StringTools;
 using Lambda;
 using pony.text.TextTools;
-
-/**
- * Insert
- * @author AxGord <axgord@gmail.com>
- */
-class Insert extends Action {
-
-	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
-		return new Pair(REG(cast new InsertConnect(this, cpq, modelConnect)), null);
-	}
-
-}
 
 /**
  * InsertConnect
@@ -72,11 +57,11 @@ class InsertConnect extends ActionConnect {
 				case 'Int':
 					ca.push(Std.parseInt(v));
 				case _:
-					cpq.connection.error('Type ' + value + ' not supported');
+					cpq.connection.error('Type $value not supported');
 					return true;
 			}
 		}
-		callCheck(ca, function(r: ActResult) {
+		callCheck(ca, (r: ActResult) -> {
 			ma[base.id] = { values: h, result: r };
 			switch r {
 				case ActResult.OK: cpq.connection.endAction();
@@ -104,17 +89,16 @@ class InsertPut extends TplPut<InsertConnect, CPQ> {
 			var hasFile: Bool = false;
 			final ma: Map<Int, { values: Map<String, String>, result: ActResult }> = cast a.storage;
 			final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.base.id];
-			if (m == null) {
+			if (m == null)
 				for (k in a.base.args.keys()) {
 					r += inputE(k, '', fixList.indexOf(k) != -1);
 					if (isFile(k)) hasFile = true;
 				}
-			} else {
+			else
 				for (k in a.base.args.keys()) {
 					r += inputE(k, m.values.exists(k) ? m.values.get(k) : '', fixList.indexOf(k) != -1);
 					if (isFile(k)) hasFile = true;
 				}
-			}
 			a.clr();
 			final f = hasFile ? ' enctype="multipart/form-data"' : '';
 			return '<form action="" method="POST"$f>'
@@ -128,11 +112,11 @@ class InsertPut extends TplPut<InsertConnect, CPQ> {
 
 	private function inputE(name: String, value: String, fix: Bool): String {
 		final s: String = st(name);
-		return s == null
-			? '<label>${name.bigFirst()}${input(name, null, value)}</label>'
-			: s == ''
-				? '<label>${name.bigFirst()}${input(name, 'ok', fix ? value : '')}</label>'
-				: '<label>${name.bigFirst()}${input(name, 'error', value)}<div>$s</div></label>';
+		return switch s {
+			case null: '<label>${name.bigFirst()}${input(name, null, value)}</label>';
+			case '': '<label>${name.bigFirst()}${input(name, 'ok', fix ? value : '')}</label>';
+			case _: '<label>${name.bigFirst()}${input(name, 'error', value)}<div>$s</div></label>';
+		};
 	}
 
 	private function input(name: String, cl: String, value: String): String {
@@ -214,6 +198,18 @@ class InsertPutArg extends TplPut<{ o: InsertConnect, arg: String }, CPQ> {
 			case DBERROR: st = 'DataBase error';
 		}
 		return st;
+	}
+
+}
+
+/**
+ * Insert
+ * @author AxGord <axgord@gmail.com>
+ */
+class Insert extends Action {
+
+	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
+		return new Pair(REG(cast new InsertConnect(this, cpq, modelConnect)), null);
 	}
 
 }

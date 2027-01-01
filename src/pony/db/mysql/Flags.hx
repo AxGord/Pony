@@ -8,9 +8,6 @@ package pony.db.mysql;
 #if (haxe_ver >= 4.2) enum #else @:enum #end
 abstract Flags(Int) to Int from Int {
 
-	public static var toStr: Map<Int, String>;
-	public static var fromStr: Map<String, Int>;
-
 	// Manually extracted from mysql-5.5.23/include/mysql_com.h
 	final NOT_NULL = 1; /* Field can't be NULL */
 	final PRI_KEY = 2; /* Field is part of a primary key */
@@ -30,13 +27,14 @@ abstract Flags(Int) to Int from Int {
 	final ON_UPDATE_NOW = 8192; /* Field is set to NOW on UPDATE */
 	final NUM = 32768; /* Field is num (for clients) */
 
+	public static var toStr: Map<Int, String>;
+	public static var fromStr: Map<String, Int>;
+
 	@:to public function toString(): String return toStr[this];
 
 	// inline public static function array2string(a:Array<Flags>):String return a.map(toStr.get).join(' ');//hate this :(
 	public static inline function array2string(a: Array<Flags>): String return a.map(_array2string).join(' ');
-
 	@:from public static function fromString(s: String): Flags return fromStr[s];
-
 	private static inline function _array2string(f: Flags): String return f.toString();
 
 	private static function __init__(): Void {

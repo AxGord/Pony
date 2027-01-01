@@ -12,16 +12,22 @@ class LimitSwitch implements Declarator implements HasSignal {
 
 	private static var LIMIT_SWITCH: String = 'LimitSwitch';
 	private static var END: String = ';';
-
 	private static var LSW1: String = '${LIMIT_SWITCH}1_';
 	private static var LSW2: String = '${LIMIT_SWITCH}2_';
 
 	@:bindable public var state1: Bool = false;
 	@:bindable public var state2: Bool = false;
+
 	@:arg private var signal: Signal1<String>;
 
 	public function new() {
 		signal << dataHandler;
+	}
+
+	public function destroy(): Void {
+		signal >> dataHandler;
+		signal = null;
+		destroySignals();
 	}
 
 	private function dataHandler(s: String): Void {
@@ -38,12 +44,6 @@ class LimitSwitch implements Declarator implements HasSignal {
 		index = v.indexOf(END);
 		v = v.substr(0, index);
 		return Std.parseInt(v);
-	}
-
-	public function destroy(): Void {
-		signal >> dataHandler;
-		signal = null;
-		destroySignals();
 	}
 
 }

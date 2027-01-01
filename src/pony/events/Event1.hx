@@ -23,7 +23,6 @@ import pony.Priority;
 	private inline function get_self(): Event1<T1> return this;
 
 	@:op(a()) public inline function dispatch(a1: T1): Void dispatchWithFlag(a1, false);
-
 	public inline function saveDispatch(a1: T1): Void dispatchWithFlag(a1, true);
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -55,10 +54,9 @@ import pony.Priority;
 	}
 
 	public inline function destroy(): Void {
-		if (this != null) {
-			(this: Signal1<T1>).clear();
-			this.destroy();
-		}
+		if (this == null) return;
+		(this: Signal1<T1>).clear();
+		this.destroy();
 	}
 
 	public function dispatchWithFlag(a1: T1, safe: Bool): Void {
@@ -76,10 +74,9 @@ import pony.Priority;
 				this.remove(e);
 			}
 			e.call(a1, controller, safe);
-			if (controller.stop) {
-				this.brk();
-				break;
-			}
+			if (!controller.stop) continue;
+			this.brk();
+			break;
 		}
 		this.lock = false;
 	}

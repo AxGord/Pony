@@ -59,11 +59,8 @@ import sys.io.Process;
 	}
 
 	private static inline function get_isSuper(): Bool return userId == 0;
-
 	public static inline function cmdExists(c: String): Bool return cmdExistsa(c, ['-v']);
-
 	public static inline function beginColor(c: Int): Void if (Config.OS != Windows) Sys.print('\x1b[${c}m');
-
 	public static inline function endColor(): Void beginColor(0);
 
 	public static inline function md(dir: String): Int {

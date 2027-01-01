@@ -14,6 +14,18 @@ import pony.flash.starling.utils.UniversalDrag;
  */
 class DisplayListStaticExtentions {
 
+	public static inline function startUniversalDrag(dragged: IDisplayObject, lockCenter: Bool = false, ?bounds: Rectangle): Void {
+		UniversalDrag.startUniversalDrag(dragged, lockCenter, bounds);
+	}
+
+	public static inline function stopUniversalDrag(dragged: IDisplayObject): Void {
+		UniversalDrag.stopUniversalDrag(dragged);
+	}
+
+	public static inline function stopUniversalDragKinetic(dragged: IDisplayObject): Void {
+		UniversalDrag.stopUniversalDragKinetic(dragged);
+	}
+
 	public static function setTouchable(object: IDisplayObject, value: Bool): Void {
 		#if starling
 		if (Std.is(object, starling.display.DisplayObject)) StarlingStaticExtentions.setTouchable(cast object, value);
@@ -26,18 +38,6 @@ class DisplayListStaticExtentions {
 		if (Std.is(object, starling.display.DisplayObject)) return StarlingStaticExtentions.getTouchable(cast object);
 		#end
 		return Std.is(object, flash.display.DisplayObject) && FlashStaticExtentions.getTouchable(cast object);
-	}
-
-	public static inline function startUniversalDrag(dragged: IDisplayObject, lockCenter: Bool = false, ?bounds: Rectangle): Void {
-		UniversalDrag.startUniversalDrag(dragged, lockCenter, bounds);
-	}
-
-	public static inline function stopUniversalDrag(dragged: IDisplayObject): Void {
-		UniversalDrag.stopUniversalDrag(dragged);
-	}
-
-	public static inline function stopUniversalDragKinetic(dragged: IDisplayObject): Void {
-		UniversalDrag.stopUniversalDragKinetic(dragged);
 	}
 
 	public static function getTextWidth(textField: ITextField): Float {
@@ -81,6 +81,14 @@ class StarlingStaticExtentions {
 		return object.touchable;
 	}
 
+	public static inline function getTextWidth(textField: starling.text.TextField): Float {
+		return textField.textBounds.width;
+	}
+
+	public static inline function getTextHeight(textField: starling.text.TextField): Float {
+		return textField.textBounds.height;
+	}
+
 	public static function startUniversalDrag(dragged: starling.display.DisplayObject, lockCenter: Bool = false, ?bounds: Rectangle): Void {
 		UniversalDrag.startUniversalDrag(cast dragged, lockCenter, bounds);
 	}
@@ -91,14 +99,6 @@ class StarlingStaticExtentions {
 
 	public static function stopUniversalDragKinetic(dragged: starling.display.DisplayObject): Void {
 		UniversalDrag.stopUniversalDragKinetic(cast dragged);
-	}
-
-	public static inline function getTextWidth(textField: starling.text.TextField): Float {
-		return textField.textBounds.width;
-	}
-
-	public static inline function getTextHeight(textField: starling.text.TextField): Float {
-		return textField.textBounds.height;
 	}
 
 	public static function gotoAndPlay(clip: starling.display.MovieClip, frame: Int): Void {
@@ -115,6 +115,14 @@ class StarlingStaticExtentions {
 #end
 
 class FlashStaticExtentions {
+
+	public static inline function getTextWidth(textField: flash.text.TextField): Float {
+		return textField.textWidth;
+	}
+
+	public static inline function getTextHeight(textField: flash.text.TextField): Float {
+		return textField.textHeight;
+	}
 
 	public static function setTouchable(object: flash.display.DisplayObject, value: Bool): Void {
 		if (Std.is(object, flash.display.InteractiveObject)) cast(object, flash.display.InteractiveObject).mouseEnabled = value;
@@ -135,14 +143,6 @@ class FlashStaticExtentions {
 
 	public static function stopUniversalDragKinetic(dragged: flash.display.DisplayObject): Void {
 		UniversalDrag.stopUniversalDragKinetic(cast dragged);
-	}
-
-	public static inline function getTextWidth(textField: flash.text.TextField): Float {
-		return textField.textWidth;
-	}
-
-	public static inline function getTextHeight(textField: flash.text.TextField): Float {
-		return textField.textHeight;
 	}
 
 }

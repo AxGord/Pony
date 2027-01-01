@@ -94,40 +94,28 @@ abstract UColor(UInt) from UInt to UInt {
 	private inline function get_alternative(): UColor return power > HALF_POWER ? 0 : Color.WHITE;
 
 	private inline function get_invertAlpha(): UColor return fromARGB(_invert(a), r, g, b);
-
 	private inline function get_invert(): UColor return fromARGB(a, _invert(r), _invert(g), _invert(b));
-
 	private inline function get_argb(): UInt return this;
-
 	private inline function get_rgb(): UInt return this & Color.WHITE;
-
 	private inline function get_power(): UInt return r + g + b;
-
 	private inline function get_a(): UInt return (this >> POS_ALPHA) & Color.MAX_CHANNEL;
-
 	private inline function get_r(): UInt return (this >> POS_RED) & Color.MAX_CHANNEL;
-
 	private inline function get_g(): UInt return (this >> POS_GREEN) & Color.MAX_CHANNEL;
-
 	private inline function get_b(): UInt return this & Color.MAX_CHANNEL;
-
 	private inline function get_af(): Float return a / Color.MAX_CHANNEL;
-
 	private inline function get_rf(): Float return r / Color.MAX_CHANNEL;
-
 	private inline function get_gf(): Float return g / Color.MAX_CHANNEL;
-
 	private inline function get_bf(): Float return b / Color.MAX_CHANNEL;
 
 	/**
 	 * Convert color to string
 	 */
-	@:to public inline function toString(): String return '#' + this.hex(8);
+	@:to public inline function toString(): String return '#${this.hex(8)}';
 
 	/**
 	 * Convert color to string with alpha
 	 */
-	public inline function toStringWithoutAlpha(): String return '#' + rgb.hex(6);
+	public inline function toStringWithoutAlpha(): String return '#${rgb.hex(6)}';
 
 	/**
 	 * Convert color to rgba string with inverted alpha
@@ -245,11 +233,8 @@ abstract UColor(UInt) from UInt to UInt {
 		return fromARGB(a.a + b.a, a.r + b.r, a.g + b.g, a.b + b.b);
 
 	@:op(A > B) private static inline function gt(a: UColor, b: UColor): Bool return a.power > b.power;
-
 	@:op(A >= B) private static inline function gte(a: UColor, b: UColor): Bool return a.power >= b.power;
-
 	@:op(A < B) private static inline function lt(a: UColor, b: UColor): Bool return a.power < b.power;
-
 	@:op(A <= B) private static inline function lte(a: UColor, b: UColor): Bool return a.power <= b.power;
 
 }

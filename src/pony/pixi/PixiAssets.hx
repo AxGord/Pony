@@ -5,7 +5,6 @@ import pixi.core.sprites.Sprite;
 import pixi.core.textures.Texture;
 import pixi.loaders.Loader;
 import pixi.loaders.Resource;
-import pixi.plugins.spine.Spine;
 import pixi.plugins.spine.core.SkeletonData;
 import pony.JsTools;
 import pony.ui.AssetManager;
@@ -42,22 +41,23 @@ class PixiAssets {
 			return;
 		}
 
-		if (['.mp3', '.wav', '.ogg'].indexOf(asset.substr(-4)) != -1) {
+		if (['.mp3', '.wav', '.ogg'].contains(asset.substr(-4))) {
 			if (!sounds.exists(asset)) {
 				final s: PixiSound = new PixiSound();
 				sounds[asset] = s;
 				loader.add(asset, AssetManager.getPath(asset), { loadType: 2 }, s.loadHandler);
 			}
-		} else if (['frag', '.txt', '.cdb'].indexOf(asset.substr(-4)) != -1) {
+		} else if (['frag', '.txt', '.cdb'].contains(asset.substr(-4))) {
 			asset = linuxReplace(asset);
-			if (!texts.exists(asset)) loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
-				texts[asset] = r.data;
-			});
-		} else if (['json', '.img'].indexOf(asset.substr(-4)) != -1) {
+			if (!texts.exists(asset))
+				loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, (r: Resource) -> texts[asset] = r.data);
+		} else if (['json', '.img'].contains(asset.substr(-4))) {
 			asset = webpReplace(asset);
-			if (!jsons.exists(asset)) loader.add(asset, AssetManager.getPath(asset), { loadType: 0 }, function(r: Resource): Void {
-				jsons[asset] = asset.substr(-4) == 'json' ? r.data : Json.parse(r.data);
-			});
+			if (!jsons.exists(asset))
+				loader.add(
+					asset, AssetManager.getPath(asset), { loadType: 0 },
+					(r: Resource) -> jsons[asset] = asset.substr(-4) == 'json' ? r.data : Json.parse(r.data)
+				);
 		} else {
 			asset = webpReplace(asset);
 			loader.add(asset, AssetManager.getPath(asset));
@@ -104,11 +104,8 @@ class PixiAssets {
 	}
 
 	public static function sound(asset: String): PixiSound return sounds[asset];
-
 	public static function spine(asset: String): SkeletonData return spines[asset];
-
 	public static function text(asset: String): String return texts[asset];
-
 	public static function json(asset: String): Dynamic return jsons[asset];
 
 }

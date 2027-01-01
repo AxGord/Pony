@@ -1,7 +1,6 @@
 package pony.pixi;
 
 import js.html.Audio;
-import pixi.loaders.Loader;
 import pixi.loaders.Resource;
 import pony.events.Signal0;
 import pony.magic.HasSignal;

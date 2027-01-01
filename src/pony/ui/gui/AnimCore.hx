@@ -42,7 +42,6 @@ class AnimCore implements pony.magic.HasAbstract implements pony.magic.HasSignal
 	}
 
 	@:abstract private function get_totalFrames(): Int;
-
 	public inline function play(dt: DT = 0): Void timer.start(dt);
 
 	public inline function stop(): Void {

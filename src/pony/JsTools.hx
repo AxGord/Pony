@@ -166,6 +166,10 @@ class JsTools implements HasSignal {
 
 	public static inline function logBuildDate(): Void Browser.console.log('Build date: ' + Tools.getBuildDate());
 
+	public static inline function disableContextMenuGlobal(): Void {
+		Browser.window.oncontextmenu = contextMenuHandler;
+	}
+
 	public static function abortEvent(e: Event): Void e.preventDefault();
 
 	public static function closeFS(): Void {
@@ -201,10 +205,6 @@ class JsTools implements HasSignal {
 
 	public static function enableLog(): Void {
 		untyped Browser.console.log = logFunction;
-	}
-
-	public static inline function disableContextMenuGlobal(): Void {
-		Browser.window.oncontextmenu = contextMenuHandler;
 	}
 
 	public static function normalizeCss(s: String): String {

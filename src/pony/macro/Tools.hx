@@ -24,8 +24,7 @@ using Lambda;
 	}
 
 	public static function getMeta(a: Metadata, n: String, addHidding: Bool = false): MetadataEntry {
-		if (a == null) return null;
-		return a.find(e -> e.name == n || (addHidding && e.name == ':$n'));
+		return a == null ? null : a.find(e -> e.name == n || (addHidding && e.name == ':$n'));
 	}
 
 	public static function checkMeta(a: Metadata, an: Array<String>): Bool {
@@ -60,17 +59,16 @@ using Lambda;
 					case _: Context.error('This is not method', field.pos);
 				}
 			}
-			if (addToEnd != null) {
-				final ex: Null<Expr> = addToEnd[field.name];
-				if (ex != null) switch field.kind {
-					case FFun(f):
-						switch f.expr.expr {
-							case EBlock(exprs): exprs.push(ex);
-							case _: Context.error('This is not block method', f.expr.pos);
-						}
-					case _:
-						Context.error('This is not method', field.pos);
-				}
+			if (addToEnd == null) continue;
+			final ex: Null<Expr> = addToEnd[field.name];
+			if (ex != null) switch field.kind {
+				case FFun(f):
+					switch f.expr.expr {
+						case EBlock(exprs): exprs.push(ex);
+						case _: Context.error('This is not block method', f.expr.pos);
+					}
+				case _:
+					Context.error('This is not method', field.pos);
 			}
 		}
 		switch newFields {

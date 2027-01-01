@@ -4,6 +4,7 @@ import cloudkid.Emitter;
 import haxe.extern.EitherType;
 import pixi.core.display.DisplayObject.DestroyOptions;
 import pixi.core.sprites.Sprite;
+import pixi.core.textures.Texture;
 import pony.time.DeltaTime;
 import pony.ui.AssetManager;
 
@@ -13,7 +14,7 @@ import pony.ui.AssetManager;
  */
 class Particles extends Sprite {
 
-	public var emitter: Emitter;
+	public var emitter(default, null): Emitter;
 
 	private var cfgurl: String;
 	private var imagesurl: Array<String>;
@@ -28,7 +29,6 @@ class Particles extends Sprite {
 	}
 
 	public inline function play(): Void DeltaTime.fixedUpdate << emitter.update;
-
 	public inline function stop(): Void DeltaTime.fixedUpdate >> emitter.update;
 
 	override public function destroy(?options: EitherType<Bool, DestroyOptions>): Void {
@@ -46,7 +46,7 @@ class Particles extends Sprite {
 
 	private function loadHandler(): Void {
 		if (cfgurl == null) return;
-		final textures: Array<String> = asset == null
+		final textures: Array<Texture> = asset == null
 			? [ for (e in imagesurl) AssetManager.texture(e) ]
 			: [ for (e in imagesurl) AssetManager.texture(asset, e) ];
 		emitter = new Emitter(this, textures, AssetManager.json(cfgurl));

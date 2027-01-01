@@ -4,7 +4,7 @@ package pony.sys;
  * IProcess
  * @author AxGord <axgord@gmail.com>
  */
-interface IProcess extends pony.ILogable {
+interface IProcess extends ILogable {
 
 	public var runned(default, null): Bool;
 

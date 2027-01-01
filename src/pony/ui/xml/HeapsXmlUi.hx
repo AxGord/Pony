@@ -82,8 +82,11 @@ class HeapsXmlUi extends Object implements HasAbstract {
 	private static final DYNS: Array<AttrVal> = [dynX, dynY, dynWidth, dynHeight, dyn];
 
 	private var _scale: Float = 1;
+
 	@:nullSafety(Off) public var app(default, null): HeapsApp;
+
 	private var watchList: Array<Pair<Object, Dynamic<String>>> = [];
+
 	private final tweens: TweenMap<Object> = [];
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -97,7 +100,7 @@ class HeapsXmlUi extends Object implements HasAbstract {
 				#if js
 				final s: Object = new Object();
 				#else
-				var s: Drawable = @:privateAccess new Drawable(cast null);
+				final s: Drawable = @:privateAccess new Drawable(cast null);
 				#end
 				for (e in content) s.addChild(e);
 				s;
@@ -112,13 +115,13 @@ class HeapsXmlUi extends Object implements HasAbstract {
 				return new Switch(cast content, attrs.def == null ? -1 : Std.parseInt(attrs.def));
 			case UiTags.line:
 				final color: UColor = attrs.color;
-				var g: Graphics = new Graphics();
+				final g: Graphics = new Graphics();
 				g.lineStyle(parseAndScale(attrs.size), color.rgb, color.invertAlpha.af);
 				g.moveTo(0, 0);
 				g.lineTo(parseAndScale(attrs.w), parseAndScale(attrs.h));
 				g;
 			case UiTags.circle:
-				var g: Graphics = new Graphics();
+				final g: Graphics = new Graphics();
 				if (attrs.line != null) {
 					final a: Array<String> = attrs.line.split(' ');
 					if (a[0].charAt(0) == '#') a.unshift(cast a.pop());
@@ -257,7 +260,7 @@ class HeapsXmlUi extends Object implements HasAbstract {
 
 	private function parseLineStyle(attr: Null<String>): Null<Pair<UColor, Float>> {
 		if (attr == null) return null;
-		final a: Array<String> = StringTools.trim(attr).split(' ');
+		final a: Array<String> = attr.trim().split(' ');
 		var color: UColor = 0;
 		var line: Float = 1;
 		if (a[0].charAt(0) == '#') {
@@ -312,10 +315,9 @@ class HeapsXmlUi extends Object implements HasAbstract {
 		if (attrs.flipx.isTrue()) node.flipx = true;
 		if (attrs.flipy.isTrue()) node.flipy = true;
 
-		if (attrs.rotation != null) {
-			final a: Array<Float> = attrs.rotation.trim().split(' ').map(Std.parseFloat);
-			node.setContentRotation(a[0], a[1], a[2]);
-		}
+		if (attrs.rotation == null) return;
+		final a: Array<Float> = attrs.rotation.trim().split(' ').map(Std.parseFloat);
+		node.setContentRotation(a[0], a[1], a[2]);
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -397,11 +399,12 @@ class HeapsXmlUi extends Object implements HasAbstract {
 			final out: String = StringTools.trim(attrs.outline);
 			if (out.length > 0) {
 				final a: Array<String> = out.split(' ');
-				var color: UColor = 0;
-				if (a[0].charAt(0) == '#')
-					color = @:nullSafety(Off) UColor.fromString(a.shift());
+				final color: UColor = if (a[0].charAt(0) == '#')
+					@:nullSafety(Off) UColor.fromString(a.shift())
 				else if (a[a.length - 1].charAt(0) == '#')
-					color = @:nullSafety(Off) UColor.fromString(a.pop());
+					@:nullSafety(Off) UColor.fromString(a.pop())
+				else
+					0;
 				final d: Null<Int> = a.length > 0 ? @:nullSafety(Off) Std.parseInt(a.pop()) : 4;
 				filters.push(new Outline(d, color.rgb, 0.3));
 			}
@@ -411,7 +414,7 @@ class HeapsXmlUi extends Object implements HasAbstract {
 			if (sh.length > 0) {
 				final a: Array<String> = sh.split(' ');
 				var smooth: Bool = false;
-				if (a.indexOf('smooth') != -1) {
+				if (a.contains('smooth')) {
 					smooth = true;
 					a.remove('smooth');
 				}
@@ -445,7 +448,7 @@ class HeapsXmlUi extends Object implements HasAbstract {
 			for (e in content) l.add(e);
 			l;
 		} else if (attrs.iv != null || attrs.ih != null) {
-			final vert = attrs.iv != null;
+			final vert: Bool = attrs.iv != null;
 			final l: IntervalLayout = new IntervalLayout(
 				parseAndScaleInt(vert ? attrs.iv : attrs.ih), vert, scaleBorderInt(attrs.border), attrs.align,
 				parseAndScaleInt(attrs.limit), attrs.mask.isTrue()
@@ -513,12 +516,8 @@ class HeapsXmlUi extends Object implements HasAbstract {
 	}
 
 	private inline function parseAndScaleInt(s: String): Int {
-		if (s == null) {
-			return 0;
-		} else {
-			final v: Null<Int> = Std.parseInt(s);
-			return v == null ? 0 : Std.int(v * _scale);
-		}
+		final v: Null<Int> = Std.parseInt(s);
+		return v == null ? 0 : Std.int(v * _scale);
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -587,16 +586,15 @@ class HeapsXmlUi extends Object implements HasAbstract {
 		final na: Dynamic<String> = {};
 		var founded: Bool = false;
 		for (f in Reflect.fields(attrs)) {
-			final a = StringTools.trim(Reflect.field(attrs, f));
-			if (checkInDyns(a)) {
-				Reflect.setField(na, f, a);
-				founded = true;
-			}
+			final a: String = StringTools.trim(Reflect.field(attrs, f));
+			if (!checkInDyns(a)) continue;
+			Reflect.setField(na, f, a);
+			founded = true;
 		}
 		if (founded) watchList.push(new Pair(obj, na));
 	}
 
-	private static inline function checkInDyns(v: String): Bool return DYNS.indexOf(v) != -1;
+	private static inline function checkInDyns(v: String): Bool return DYNS.contains(v);
 
 	private static inline function isLayout(obj: Dynamic): Bool {
 		@SuppressWarnings('checkstyle:MagicNumber')

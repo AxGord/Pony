@@ -21,19 +21,12 @@ using hugs.HUGSWrapper;
 	}
 
 	private function Start(): Void {
-		DeltaTime.update.add(if (vector.x != 0)
-			updateX
-		else if (vector.y != 0)
-			updateY
-		else
-			updateZ);
+		DeltaTime.update.add(if (vector.x != 0) updateX else if (vector.y != 0) updateY else updateZ);
 		vector = new Vector3(transform.localScale.x, transform.localScale.y, transform.localScale.z);
 	}
 
 	private function updateX(): Void transform.localScale = new Vector3(vector.x * percent, vector.y, vector.z);
-
 	private function updateY(): Void transform.localScale = new Vector3(vector.x, vector.y * percent, vector.z);
-
 	private function updateZ(): Void transform.localScale = new Vector3(vector.x, vector.y, vector.z * percent);
 
 }

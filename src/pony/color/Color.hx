@@ -85,31 +85,18 @@ abstract Color(ColorImpl) {
 	public inline function new(a: Int, r: Int, g: Int, b: Int) this = { a: a, r: r, g: g, b: b };
 
 	private inline function get_invertAlpha(): Color return fromARGBSave(_invert(a), r, g, b);
-
 	private inline function get_invert(): Color return fromARGBSave(a, _invert(r), _invert(g), _invert(b));
-
 	@:to private inline function get_argb(): UInt return toUColor();
-
 	private inline function get_rgb(): UInt return toUColor().rgb;
-
 	private inline function get_power(): Int return r + g + b;
-
 	private inline function get_a(): Int return this.a;
-
 	private inline function get_r(): Int return this.r;
-
 	private inline function get_g(): Int return this.g;
-
 	private inline function get_b(): Int return this.b;
-
 	private inline function get_af(): Float return a / MAX_CHANNEL;
-
 	private inline function get_rf(): Float return r / MAX_CHANNEL;
-
 	private inline function get_gf(): Float return g / MAX_CHANNEL;
-
 	private inline function get_bf(): Float return b / MAX_CHANNEL;
-
 	@:to public inline function toUColor(): UColor return UColor.fromARGBSave(a, r, g, b);
 
 	/**

@@ -38,11 +38,14 @@ class Initializer {
 	private var _content: IDisplayObject;
 
 	#if starling
+
 	private final _viewLimiterA: Quad = new Quad(1, 1, Lib.current.stage.color);
 	private final _viewLimiterB: Quad = new Quad(1, 1, Lib.current.stage.color);
 
 	private var _starlingCreator: StarlingCreator;
+
 	#else
+
 	private final _viewLimiterA: Bitmap = new Bitmap(new BitmapData(1, 1, false, Lib.current.stage.color));
 	private final _viewLimiterB: Bitmap = new Bitmap(new BitmapData(1, 1, false, Lib.current.stage.color));
 	#end
@@ -110,7 +113,7 @@ class Initializer {
 		final smallerWidth: Bool = stage.stageWidth / stage.stageHeight < _aspectRatio;
 
 		final newWidth: Int = Std.int(smallerWidth ? stage.stageWidth : stage.stageHeight * _aspectRatio);
-		final newHeight: Int = Std.int(!smallerWidth ? stage.stageHeight : stage.stageWidth / _aspectRatio);
+		final newHeight: Int = Std.int(smallerWidth ? stage.stageWidth / _aspectRatio : stage.stageHeight);
 
 		_sprite.scaleX = newWidth / _initialWidth;
 		_sprite.scaleY = newHeight / _initialHeight;

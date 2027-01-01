@@ -50,10 +50,6 @@ import types.UglifyConfig;
 					);
 					libdata = r.code;
 				} while (libdata == null && --tries > 0);
-				if (libdata == null) {
-					error("Can't generate lib data!");
-					return;
-				}
 				File.saveContent(cfg.libcache, libdata);
 			}
 			File.saveContent(lastFile, '$libdata\n$lastContent');

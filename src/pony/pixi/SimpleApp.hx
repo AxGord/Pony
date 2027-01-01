@@ -12,7 +12,7 @@ import pony.JsTools;
  */
 class SimpleApp extends Sprite {
 
-	public var app: App;
+	public var app(default, null): App;
 
 	private final parentDomId: String;
 

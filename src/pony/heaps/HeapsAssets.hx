@@ -23,7 +23,6 @@ import pony.ui.AssetManager;
 import pony.ui.gui.slices.SliceTools;
 
 using StringTools;
-using pony.text.TextTools;
 
 #if (haxe_ver >= 4.2) enum #else @:enum #end
 abstract Ext(String) to String {
@@ -84,6 +83,7 @@ abstract HAError(String) to String {
 	private static final sounds: Map<String, Sound> = [];
 
 	#if sys
+
 	private static final queue: Queue1<BinaryLoader> = new Queue1(getAsset);
 
 	private static var lastAssetTime: Float = 0;
@@ -91,6 +91,7 @@ abstract HAError(String) to String {
 	#end
 
 	#if mobile
+
 	private static var assetBytesOutput: Null<BytesOutput>;
 	private static var assetTotalSize: UInt = 0;
 	#end
@@ -176,7 +177,7 @@ abstract HAError(String) to String {
 						}
 					}
 					if (image == null) throw "Can't get image url";
-					image = StringTools.replace(image, '"', '');
+					image = image.replace('"', '');
 					final path: String = realAsset.substr(0, realAsset.lastIndexOf('/') + 1);
 					final imgLoader: BinaryLoader = new BinaryLoader(path + image);
 					imgLoader.onError = errorHandler.bind(path + image);
@@ -241,6 +242,7 @@ abstract HAError(String) to String {
 	}
 
 	#if sys
+
 	private static function getAsset(loader: BinaryLoader): Void {
 		lastAssetTime = Timer.stamp();
 		assetLoader = loader;
@@ -295,7 +297,7 @@ abstract HAError(String) to String {
 		final a: Array<String> = asset.split('.');
 		@:nullSafety(Off) var ext: String = a.pop();
 		var preExt: Null<String> = a.pop();
-		if (preExt != null && ['atlas', 'wav', 'mp3', 'ogg'].indexOf(preExt) == -1) preExt = a.pop();
+		if (preExt != null && !['atlas', 'wav', 'mp3', 'ogg'].contains(preExt)) preExt = a.pop();
 		if (a.length > 0 && preExt != null) ext = '$preExt.$ext';
 		return ext;
 	}
@@ -360,7 +362,7 @@ abstract HAError(String) to String {
 				if (name != null) throw ERROR_NAME_SET;
 				var assets: Array<String> = AssetManager.parseInterval(asset);
 				if (assets.length == 1) assets = SliceTools.getNames(assets[0]);
-				[ for (e in assets) texture(e) ];
+				assets.map(e -> texture(e));
 			case _:
 				throw ERROR_NOT_SUPPORTED;
 		};

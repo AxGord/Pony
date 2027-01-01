@@ -14,19 +14,16 @@ final class MLangPut extends TplPut<MLangConnect, {}> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		switch name {
-			case 'l': {
-				if (args.exists('not')) {
-					return a.cpq.lang == args['not'] ? '' : @await tplData(content);
-				} else {
-					final d: String = kid != null ? @await kid.tplData(content) : @await tplData(content);
-					return l(d, args);
-				}
-			}
-			case 'languages': {
+			case 'l':
+				if (args.exists('not')) return a.cpq.lang == args['not'] ? '' : @await tplData(content);
+				final d: String = kid != null ? @await kid.tplData(content) : @await tplData(content);
+				return l(d, args);
+			case 'languages':
 				return @await many(null, a.base.langTable.langs.keys(), MLangPutSub, content, arg);
-			}
-			case 'language': return @await sub(this, a.cpq.lang, MLangPutSub, content);
-			case _: return @await super.tag(name, content, arg, args, kid);
+			case 'language':
+				return @await sub(this, a.cpq.lang, MLangPutSub, content);
+			case _:
+				return @await super.tag(name, content, arg, args, kid);
 		}
 	}
 
@@ -40,9 +37,12 @@ final class MLangPut extends TplPut<MLangConnect, {}> {
 
 	private function l(d: String, args: Map<String, String>): String {
 		final m: Manifest = a.cpq.template.manifest;
-		final from: String = args.exists('from')
-			? args['from']
-			: m != null && m.language != null ? m.language : a.base.server.defaults.lang;
+		final from: String = if (args.exists('from'))
+			args['from']
+		else if (m != null && m.language != null)
+			m.language
+		else
+			a.base.server.defaults.lang;
 		final to: String = args.exists('to') ? args['to'] : a.cpq.lang;
 		return a.base.langTable.translate(from, to, d);
 	}

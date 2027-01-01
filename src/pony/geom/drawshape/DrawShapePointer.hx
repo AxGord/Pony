@@ -11,7 +11,7 @@ import pony.ui.touch.Touchable;
  * DrawShapePointer
  * @author AxGord <axgord@gmail.com>
  */
-class DrawShapePointer extends pony.Tumbler {
+class DrawShapePointer extends Tumbler {
 
 	private static inline final PRIORITY: Int = -10;
 

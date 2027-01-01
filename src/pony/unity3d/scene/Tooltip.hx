@@ -22,9 +22,10 @@ using hugs.HUGSWrapper;
 
 	private static final colorVariants = ['_Color', '_MainTint'];
 
+	public var colorMod(default, null): Color;
+
 	public var text: String = 'tooltip';
 	public var bigText: String = '';
-	public var colorMod: Color;
 	public var texture: Texture;
 
 	@:meta(UnityEngine.HideInInspector) private var lighted: Bool = false;

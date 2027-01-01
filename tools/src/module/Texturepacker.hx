@@ -33,6 +33,115 @@ private typedef TPUnit = {
 	padding: UInt
 }
 
+private class Path extends BAReader<TPConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.format = 'json png';
+		cfg.scale = 1;
+		cfg.scaleMode = 'Smooth';
+		cfg.quality = 1;
+		cfg.from = '';
+		cfg.to = '';
+		cfg.rotation = true;
+		cfg.input = [];
+		cfg.output = null;
+		cfg.ext = null;
+		cfg.extrude = 0;
+		cfg.padding = 0;
+		cfg.forceSquared = false;
+		cfg.alpha = true;
+		cfg.multipack = false;
+		cfg.basicSortBy = null;
+		cfg.clean = false;
+	}
+
+	override private function readXml(xml: Fast): Void {
+		final variants: Array<TPConfig> = [ for (node in xml.nodes.variant) cast(selfCreate(node), Path).cfg ];
+		if (variants.length > 0)
+			for (v in variants) {
+				cfg = v;
+				super.readXml(xml);
+			}
+		else
+			super.readXml(xml);
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'format':
+				cfg.format = val;
+			case 'scale':
+				cfg.scale = cfg.scale * Std.parseFloat(val);
+			case 'scaleMode':
+				cfg.scaleMode = val;
+			case 'datascale':
+				cfg.datascale = Std.parseFloat(val);
+			case 'quality':
+				cfg.quality = Std.parseFloat(val);
+			case 'extrude':
+				cfg.extrude = Std.parseInt(val);
+			case 'padding':
+				cfg.padding = Std.parseInt(val);
+			case 'forceSquared':
+				cfg.forceSquared = TextTools.isTrue(val);
+			case 'from':
+				cfg.from += val;
+			case 'to':
+				cfg.to += val;
+			case 'ext':
+				cfg.ext = val;
+			case 'rotation':
+				cfg.rotation = !TextTools.isFalse(val);
+			case 'trim':
+				cfg.trim = val.trim();
+			case 'clean':
+				cfg.clean = TextTools.isTrue(val);
+			case 'alpha':
+				cfg.alpha = TextTools.isTrue(val);
+			case 'multipack':
+				cfg.multipack = TextTools.isTrue(val);
+			case 'pot':
+				cfg.pot = TextTools.isTrue(val);
+			case 'basicSortBy':
+				cfg.basicSortBy = val;
+			case 'size':
+				final a: Array<Int> = val.split(' ').map(Std.parseInt);
+				cfg.size = a.length == 1 ? new Point(a[0], a[0]) : new Point(a[0], a[1]);
+		}
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path': selfCreate(xml);
+			case 'unit': new Unit(xml, copyCfg(), onConfig);
+			case 'variant':
+			case _: throw 'Unknown tag';
+		}
+	}
+
+}
+
+private class Unit extends Path {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path':
+				final from = normalize(xml.att.from);
+				for (node in xml.nodes.input) cfg.input.push(from + normalize(node.innerData));
+			case 'input':
+				cfg.input.push(normalize(xml.innerData));
+			case 'output':
+				cfg.output = normalize(xml.innerData);
+			case _:
+				throw 'Unknown tag';
+		}
+	}
+
+	override private function end(): Void onConfig(cfg);
+
+}
+
 /**
  * Texturepacker module
  * @author AxGord <axgord@gmail.com>
@@ -273,121 +382,11 @@ private typedef TPUnit = {
 
 		for (p in remList) {
 			final d: Dir = p;
-			for (f in d.contentRecursiveFiles()) if (ignoreList.indexOf(f.first) == -1) {
+			for (f in d.contentRecursiveFiles()) if (!ignoreList.contains(f.first)) {
 				log('Delete file: ' + f.first);
 				f.delete();
 			}
 		}
 	}
-
-}
-
-private class Path extends BAReader<TPConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.format = 'json png';
-		cfg.scale = 1;
-		cfg.scaleMode = 'Smooth';
-		cfg.quality = 1;
-		cfg.from = '';
-		cfg.to = '';
-		cfg.rotation = true;
-		cfg.input = [];
-		cfg.output = null;
-		cfg.ext = null;
-		cfg.extrude = 0;
-		cfg.padding = 0;
-		cfg.forceSquared = false;
-		cfg.alpha = true;
-		cfg.multipack = false;
-		cfg.basicSortBy = null;
-		cfg.clean = false;
-	}
-
-	override private function readXml(xml: Fast): Void {
-		final variants: Array<TPConfig> = [ for (node in xml.nodes.variant) cast(selfCreate(node), Path).cfg ];
-		if (variants.length > 0) {
-			for (v in variants) {
-				cfg = v;
-				super.readXml(xml);
-			}
-		} else {
-			super.readXml(xml);
-		}
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'format':
-				cfg.format = val;
-			case 'scale':
-				cfg.scale = cfg.scale * Std.parseFloat(val);
-			case 'scaleMode':
-				cfg.scaleMode = val;
-			case 'datascale':
-				cfg.datascale = Std.parseFloat(val);
-			case 'quality':
-				cfg.quality = Std.parseFloat(val);
-			case 'extrude':
-				cfg.extrude = Std.parseInt(val);
-			case 'padding':
-				cfg.padding = Std.parseInt(val);
-			case 'forceSquared':
-				cfg.forceSquared = TextTools.isTrue(val);
-			case 'from':
-				cfg.from += val;
-			case 'to':
-				cfg.to += val;
-			case 'ext':
-				cfg.ext = val;
-			case 'rotation':
-				cfg.rotation = !TextTools.isFalse(val);
-			case 'trim':
-				cfg.trim = val.trim();
-			case 'clean':
-				cfg.clean = TextTools.isTrue(val);
-			case 'alpha':
-				cfg.alpha = TextTools.isTrue(val);
-			case 'multipack':
-				cfg.multipack = TextTools.isTrue(val);
-			case 'pot':
-				cfg.pot = TextTools.isTrue(val);
-			case 'basicSortBy':
-				cfg.basicSortBy = val;
-			case 'size':
-				final a: Array<Int> = val.split(' ').map(Std.parseInt);
-				cfg.size = a.length == 1 ? new Point(a[0], a[0]) : new Point(a[0], a[1]);
-		}
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'unit': new Unit(xml, copyCfg(), onConfig);
-			case 'variant':
-			case _: throw 'Unknown tag';
-		}
-	}
-
-}
-
-private class Unit extends Path {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path':
-				final from = normalize(xml.att.from);
-				for (node in xml.nodes.input) cfg.input.push(from + normalize(node.innerData));
-			case 'input':
-				cfg.input.push(normalize(xml.innerData));
-			case 'output':
-				cfg.output = normalize(xml.innerData);
-			case _:
-				throw 'Unknown tag';
-		}
-	}
-
-	override private function end(): Void onConfig(cfg);
 
 }

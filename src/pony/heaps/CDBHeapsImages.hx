@@ -12,10 +12,10 @@ using Reflect;
 abstract CDBHeapsImages(Dynamic) {
 
 	public inline function new(data: Dynamic) this = data;
-
 	@:arrayAccess public function get(hash: String): Tile return HeapsUtils.base64ToTile(this.field(hash));
 
 	#if (haxe_ver >= '4.0.0')
+
 	public inline function keyValueIterator(): KeyValueIterator<String, Tile> {
 		final it: Iterator<String> = this.fields().iterator();
 		return {

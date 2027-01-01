@@ -97,7 +97,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	public function disableContentDrag(): Void if (tArea != null) @:nullSafety(Off) tArea.onDown >> areaDownHandler;
-
 	public function enableContentDrag(): Void if (tArea != null) @:nullSafety(Off) tArea.onDown << areaDownHandler;
 
 	public function content(cw: Float, ch: Float): Void {

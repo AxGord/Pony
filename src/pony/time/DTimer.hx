@@ -15,15 +15,15 @@ class DTimer implements HasSignal implements ITimer<DTimer> implements Declarato
 	private static inline final MINIMAL_TIME_STEP: Float = 0.001;
 
 	public var currentTime: Time;
-
 	@:auto public var update: Signal1<Time>;
 	@:auto public var progress: Signal1<Float>;
 	@:auto public var complete: Signal1<DT>;
 
 	private var sumdt: DT = 0;
-
 	@:arg private var updateSignal: Signal1<DT>;
+
 	@:arg public var time: TimeInterval = null;
+
 	public var repeatCount(default, set): Int = 0;
 
 	private var repeatCounter: Int;
@@ -42,7 +42,6 @@ class DTimer implements HasSignal implements ITimer<DTimer> implements Declarato
 	}
 
 	private function takeProgress(): Void update.add(_progress);
-
 	private function lostProgress(): Void update.remove(_progress);
 
 	public function reset(): DTimer {
@@ -116,7 +115,6 @@ class DTimer implements HasSignal implements ITimer<DTimer> implements Declarato
 	}
 
 	private function _progress(): Void eProgress.dispatch(time.percent(currentTime));
-
 	public inline function toString(): String return currentTime;
 
 	public static inline function createTimer(time: TimeInterval, repeat: Int = 0): DTimer

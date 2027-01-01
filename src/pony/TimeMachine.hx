@@ -40,9 +40,7 @@ class TimeMachine<T> {
 	}
 
 	public dynamic function onCanUndo(): Void {}
-
 	public dynamic function onNotCanUndo(): Void {}
-
 	public dynamic function onState(): Void {}
 
 	public function push(): Void {

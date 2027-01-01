@@ -18,9 +18,10 @@ using hugs.HUGSWrapper;
  */
 @:nativeGen class LoadScreen extends MonoBehaviour {
 
-	public static var lastLoader: Loader = null;
+	public static var lastLoader(default, null): Loader = null;
 
-	public var fastLoad: Bool = false;
+	public var fastLoad(default, null): Bool = false;
+
 	public var loader: Loader;
 
 	private var background: Texture;

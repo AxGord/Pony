@@ -17,6 +17,29 @@ typedef CordovaConfig = {
 	incrementAndroidVersionCode: Bool
 }
 
+private class CordovaReader extends BAReader<CordovaConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.name = null;
+		cfg.desc = null;
+		cfg.id = null;
+		cfg.versionBuildDate = false;
+		cfg.incrementAndroidVersionCode = false;
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'name': cfg.name = normalize(xml.innerData);
+			case 'id': cfg.id = normalize(xml.innerData);
+			case 'version': cfg.versionBuildDate = XmlTools.isTrue(xml, 'buildDate');
+			case 'androidVersionCode': cfg.incrementAndroidVersionCode = XmlTools.isTrue(xml, 'increment');
+			case _: super.readNode(xml);
+		}
+	}
+
+}
+
 /**
  * Cordova module
  * @author AxGord <axgord@gmail.com>
@@ -42,7 +65,6 @@ class Cordova extends CfgModule<CordovaConfig> {
 	}
 
 	private function androidHandler(): Void modules.build.addFlag('android');
-
 	private function iphoneHandler(): Void modules.build.addFlag('iphone');
 
 	private function cordovaHandler(a: String, b: String): Void {
@@ -54,7 +76,6 @@ class Cordova extends CfgModule<CordovaConfig> {
 	}
 
 	private function androidBuildHandler(): Void addToRun(androidBuild);
-
 	private function iphoneBuildHandler(): Void addToRun(iphoneBuild);
 
 	private function androidBuild(): Void {
@@ -161,29 +182,6 @@ class Cordova extends CfgModule<CordovaConfig> {
 		if (!changes) return;
 		configFile.content = content;
 		log('$configFile updated');
-	}
-
-}
-
-private class CordovaReader extends BAReader<CordovaConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.name = null;
-		cfg.desc = null;
-		cfg.id = null;
-		cfg.versionBuildDate = false;
-		cfg.incrementAndroidVersionCode = false;
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'name': cfg.name = normalize(xml.innerData);
-			case 'id': cfg.id = normalize(xml.innerData);
-			case 'version': cfg.versionBuildDate = XmlTools.isTrue(xml, 'buildDate');
-			case 'androidVersionCode': cfg.incrementAndroidVersionCode = XmlTools.isTrue(xml, 'increment');
-			case _: super.readNode(xml);
-		}
 	}
 
 }

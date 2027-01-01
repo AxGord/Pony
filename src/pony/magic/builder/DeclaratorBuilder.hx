@@ -109,6 +109,7 @@ class DeclaratorBuilder {
 	}
 
 	#if macro
+
 	private static function haveArgs(t: Type): Bool return switch t {
 		case Type.TFun(args, _): args.length == 0;
 		case Type.TLazy(f): haveArgs(f());

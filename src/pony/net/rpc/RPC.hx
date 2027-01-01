@@ -2,7 +2,6 @@ package pony.net.rpc;
 
 import haxe.io.BytesOutput;
 import pony.magic.HasSignal;
-import pony.net.INet;
 
 /**
  * IRPC - Remove Procedure Call Build System

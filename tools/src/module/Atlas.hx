@@ -19,6 +19,34 @@ private typedef AtlasConfig = {
 	deleteSource: Bool
 }
 
+private class AtlasReader extends BAReader<AtlasConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path': selfCreate(xml);
+			case 'unit': cfg.units.push(cfg.from.file(normalize(xml.innerData)));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.units = [];
+		cfg.filter = '.atlas';
+		cfg.from = '.';
+		cfg.deleteSource = true;
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'filter': cfg.filter = val;
+			case 'from': cfg.from += val;
+			case 'deleteSource': cfg.deleteSource = !val.isFalse();
+		}
+	}
+
+}
+
 /**
  * Convert atlases to binary format
  * @author AxGord <axgord@gmail.com>
@@ -137,34 +165,6 @@ private typedef AtlasConfig = {
 		for (tl in data.contents) if (tl.length > 1 && tl[0] == null) tl.shift();
 
 		to.bytes = data.toBytes();
-	}
-
-}
-
-private class AtlasReader extends BAReader<AtlasConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'unit': cfg.units.push(cfg.from.file(normalize(xml.innerData)));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.units = [];
-		cfg.filter = '.atlas';
-		cfg.from = '.';
-		cfg.deleteSource = true;
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'filter': cfg.filter = val;
-			case 'from': cfg.from += val;
-			case 'deleteSource': cfg.deleteSource = !val.isFalse();
-		}
 	}
 
 }

@@ -123,10 +123,8 @@ private typedef Export = { typeName: String, name: String };
 
 	private inline function toWcb(?cb: () -> Void, ?wcb: WR -> Void): WCB {
 		return if (cb != null) {
-			if (wcb != null)
-				throw new Exception('Only one callback allowed');
-			else
-				A(cb);
+			if (wcb != null) throw new Exception('Only one callback allowed');
+			A(cb);
 		} else if (wcb != null) {
 			B(wcb);
 		} else {
@@ -156,14 +154,12 @@ private typedef Export = { typeName: String, name: String };
 			byName[name] = service;
 			// Fire pending waiters for this (type, name).
 			final waitersByName: Null<Map<String, Array<WCB>>> = waits[tn];
-			if (waitersByName != null) {
-				final w: Null<Array<WCB>> = waitersByName[name];
-				if (w != null) {
-					for (wcb in w) callw(wcb, service);
-					waitersByName.remove(name);
-					if (!waitersByName.iterator().hasNext()) waits.remove(tn);
-				}
-			}
+			if (waitersByName == null) continue;
+			final w: Null<Array<WCB>> = waitersByName[name];
+			if (w == null) continue;
+			for (wcb in w) callw(wcb, service);
+			waitersByName.remove(name);
+			if (!waitersByName.iterator().hasNext()) waits.remove(tn);
 		}
 	}
 

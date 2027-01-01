@@ -2,7 +2,6 @@
 --no-output
 -lib traits
 -lib hxbitmini
--lib hx3compat
 -lib nape
 -lib continuation
 -D dox

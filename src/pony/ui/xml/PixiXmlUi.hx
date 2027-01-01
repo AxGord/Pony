@@ -110,10 +110,10 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 
 	public var app(default, null): App;
 
-	private final FILTERS: Map<String, Filter> = [];
+	private final _filters: Map<String, Filter> = [];
 	private final tweens: TweenMap<Dynamic> = [];
 
-	private var SCALE: Float = 1;
+	private var _scale: Float = 1;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -130,7 +130,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function parseAndScaleWithoutNull(s: String): Float {
-		return Std.parseFloat(s) * SCALE;
+		return Std.parseFloat(s) * _scale;
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -142,12 +142,12 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function parseAndScaleInt(s: String): Int {
-		return s == null ? 0 : Std.int(Std.parseInt(s) * SCALE);
+		return s == null ? 0 : Std.int(Std.parseInt(s) * _scale);
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function scaleBorderInt(s: String): Border<Int> return cast(Border.fromString(s) * SCALE);
+	private inline function scaleBorderInt(s: String): Border<Int> return cast(Border.fromString(s) * _scale);
 
 	private function createUIElement(name: String, attrs: Dynamic<String>, content: Array<Dynamic>, textContent: String): Dynamic {
 		if (attrs.reverse.isTrue()) content.reverse();
@@ -157,8 +157,8 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				for (e in content) s.addChild(e);
 				s;
 			case 'rect':
-				final color = UColor.fromString(attrs.color);
-				final g = new Graphics();
+				final color: UColor = UColor.fromString(attrs.color);
+				final g: Graphics = new Graphics();
 				g.lineStyle();
 				g.beginFill(color.rgb, color.invertAlpha.af);
 				if (attrs.round == null)
@@ -168,25 +168,25 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				g.endFill();
 				g;
 			case 'line':
-				final color = UColor.fromString(attrs.color);
-				final g = new Graphics(true);
+				final color: UColor = UColor.fromString(attrs.color);
+				final g: Graphics = new Graphics(true);
 				g.lineStyle(parseAndScale(attrs.size), color.rgb, color.invertAlpha.af);
 				g.moveTo(0, 0);
 				g.lineTo(parseAndScale(attrs.w), parseAndScale(attrs.h));
 				g;
 			case 'circle':
-				final g = new Graphics();
+				final g: Graphics = new Graphics();
 				if (attrs.line != null) {
-					final a = attrs.line.split(' ');
+					final a: Array<String> = attrs.line.split(' ');
 					if (a[0].charAt(0) == '#') a.unshift(a.pop());
 					final lsize: Float = parseAndScale(a[0]);
-					final lcolor = UColor.fromString(a[1]);
+					final lcolor: UColor = UColor.fromString(a[1]);
 					g.lineStyle(lsize, lcolor.rgb, lcolor.invertAlpha.af);
 				} else {
 					g.lineStyle();
 				}
 				if (attrs.color != null) {
-					final color = UColor.fromString(attrs.color);
+					final color: UColor = UColor.fromString(attrs.color);
 					g.beginFill(color.rgb, color.invertAlpha.af);
 				}
 				g.drawCircle(0, 0, parseAndScale(attrs.r));
@@ -201,7 +201,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 					parseAndScaleInt(attrs.trackRadius), parseAndScaleInt(attrs.circleRadius), attrs.color, parseFloat(attrs.spin), app
 				);
 			case 'layout':
-				final align = Align.fromString(attrs.align);
+				final align: Null<Align> = Align.fromString(attrs.align);
 				if (attrs.src != null) {
 					final l: BGLayout = new BGLayout(
 						PixiAssets.image(attrs.src, attrs.name), attrs.vert.isTrue(), scaleBorderInt(attrs.border)
@@ -243,29 +243,29 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				for (e in content) o.addChild(e);
 				o;
 			case 'slice':
-				final s = SliceTools.getSliceSprite(attrs.name, attrs.src, parseAndScale(attrs.creep));
+				final s: pony.pixi.ui.slices.SliceSprite = SliceTools.getSliceSprite(attrs.name, attrs.src, parseAndScale(attrs.creep));
 				if (attrs.w != null) s.sliceWidth = parseAndScale(attrs.w);
 				if (attrs.h != null) s.sliceHeight = parseAndScale(attrs.h);
 				s;
 			case 'clip':
-				final data = if (attrs.name != null) {
-					final a = attrs.name.split('|');
-					final p = a[1].split('...');
+				final data: Array<String> = if (attrs.name != null) {
+					final a: Array<String> = attrs.name.split('|');
+					final p: Array<String> = a[1].split('...');
 					[ for (n in new IntIterator(Std.parseInt(p[0]), Std.parseInt(p[1])))
 						a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
 					];
 				} else {
 					attrs.frames.split(',').map(StringTools.trim);
 				}
-				final m = AnimatedSprite.fromFrames(data);
+				final m: AnimatedSprite = AnimatedSprite.fromFrames(data);
 				if (attrs.speed != null) m.animationSpeed = Std.parseFloat(attrs.speed);
 				m.loop = !attrs.loop.isFalse();
 				if (attrs.play.isTrue()) m.play();
 				m;
 			case 'fastclip':
-				final data = if (attrs.name != null) {
-					final a = attrs.name.split('|');
-					final p = a[1].split('...');
+				final data: Array<String> = if (attrs.name != null) {
+					final a: Array<String> = attrs.name.split('|');
+					final p: Array<String> = a[1].split('...');
 					[ for (n in new IntIterator(Std.parseInt(p[0]), Std.parseInt(p[1])))
 						a[0] + Tools.FloatTools._toFixed(n, 0, p[0].length) + a[2]
 					];
@@ -273,7 +273,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 					attrs.frames.split(',').map(StringTools.trim);
 				}
 
-				final clip = FastMovieClip.fromStorage(
+				final clip: FastMovieClip = FastMovieClip.fromStorage(
 					data, Std.parseFloat(attrs.frameTime), attrs.fixedTime.isTrue(), attrs.smoothAnim, attrs.src.charCount(',')
 				);
 				clip.loop = !attrs.loop.isFalse();
@@ -281,16 +281,16 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 
 				clip.get();
 			case 'textbox':
-				final font = { name: attrs.font, size: parseAndScaleInt(attrs.size) };
-				final text = textTransform(putData(textContent), attrs.transform);
-				final style = ETextStyle.BITMAP_TEXT_STYLE({ font: font, tint: UColor.fromString(attrs.color).rgb });
-				final s = PixiAssets.image(attrs.src, attrs.name);
+				final font: { name: String, size: Int } = { name: attrs.font, size: parseAndScaleInt(attrs.size) };
+				final text: String = textTransform(putData(textContent), attrs.transform);
+				final style: ETextStyle = ETextStyle.BITMAP_TEXT_STYLE({ font: font, tint: UColor.fromString(attrs.color).rgb });
+				final s: Sprite = PixiAssets.image(attrs.src, attrs.name);
 				s.visible = !attrs.hidebg.isTrue();
 				new TextBox(s, text, style, scaleBorderInt(attrs.border), attrs.nocache.isTrue(), attrs.shadow.isTrue());
 			case 'text':
 				// var font = parseAndScaleInt(attrs.size) + 'px ' + attrs.font;
-				final font = { name: attrs.font, size: parseAndScaleInt(attrs.size) };
-				final text = textTransform(putData(textContent), attrs.transform);
+				final font: { name: String, size: Int } = { name: attrs.font, size: parseAndScaleInt(attrs.size) };
+				final text: String = textTransform(putData(textContent), attrs.transform);
 				final style = { font: font, tint: UColor.fromString(attrs.color).rgb, align: cast attrs.align };
 				new BText(text, style, attrs.ansi, attrs.shadow.isTrue(), app);
 			case 'lbutton':
@@ -327,14 +327,14 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				for (c in content) b.add(c);
 				b;
 			case 'textbutton':
-				final font = parseAndScaleInt(attrs.size) + PX + attrs.font;
-				final text = textTransform(putData(textContent), attrs.transform);
+				final font: String = parseAndScaleInt(attrs.size) + PX + attrs.font;
+				final text: String = textTransform(putData(textContent), attrs.transform);
 				new TextButton(
 					attrs.color.split(' ').map(UColor.fromString), text, font, attrs.ansi, parseAndScale(attrs.line),
 					parseAndScale(attrs.linepos)
 				);
 			case 'bar':
-				final b = scaleBorderInt(attrs.border);
+				final b: Border<Int> = scaleBorderInt(attrs.border);
 				new Bar(
 					new Point(parseAndScaleInt(attrs.w), parseAndScaleInt(attrs.h)), attrs.begin, attrs.fill, new Point(b.left, b.top),
 					attrs.invert.isTrue(), attrs.src != null, parseAndScaleInt(attrs.creep), attrs.smooth.isTrue()
@@ -347,7 +347,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				for (c in content) b.add(c);
 				b;
 			case 'progressbar':
-				final font = attrs.font == null ? null : parseAndScaleInt(attrs.size) + PX + attrs.font;
+				final font: Null<String> = attrs.font == null ? null : parseAndScaleInt(attrs.size) + PX + attrs.font;
 				new ProgressBar(
 					attrs.bg, attrs.begin, attrs.fill, attrs.anim, attrs.animspeed == null ? null : (attrs.animspeed: Time),
 					scaleBorderInt(attrs.border),
@@ -356,7 +356,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 					parseAndScaleInt(attrs.creep), attrs.smooth.isTrue()
 				);
 			case 'timebar':
-				final font = parseAndScaleInt(attrs.size) + PX + attrs.font;
+				final font: String = parseAndScaleInt(attrs.size) + PX + attrs.font;
 				new TimeBar(
 					attrs.bg, attrs.begin, attrs.fill, attrs.anim, attrs.animspeed == null ? null : (attrs.animspeed: Time),
 					scaleBorderInt(attrs.border), ETextStyle.BITMAP_TEXT_STYLE({ font: font, tint: UColor.fromString(attrs.color).rgb }),
@@ -367,14 +367,14 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 					{ x: parseAndScale(attrs.x), y: parseAndScale(attrs.y), width: parseAndScale(attrs.w), height: parseAndScale(attrs.h) },
 					attrs.css, app, attrs.ceil.isTrue(), attrs.fixed.isTrue()
 				);
-				final src = attrs.src;
+				final src: String = attrs.src;
 				if (src != null) video.video.loadVideo(src);
 				video;
 
 			case 'fsvideo':
 				var fspos: Point<Float> = null;
 				if (attrs.fspos != null) {
-					final a = attrs.fspos.split(' ').map(Std.parseFloat);
+					final a: Array<Float> = attrs.fspos.split(' ').map(Std.parseFloat);
 					fspos = a.length == 1 ? new Point<Float>(a[0], a[0]) : new Point<Float>(a[0], a[1]);
 				}
 				final video: HtmlVideoUIFS = new HtmlVideoUIFS(
@@ -382,7 +382,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 					attrs.fsborder != null ? (attrs.fsborder: Border<Float>) : null, fspos, attrs.css, attrs.fscss, attrs.transition, app,
 					attrs.clicktimeout, attrs.ceil.isTrue(), attrs.fixed.isTrue()
 				);
-				final src = attrs.src;
+				final src: String = attrs.src;
 				if (src != null) video.video.loadVideo(src);
 				video;
 
@@ -432,11 +432,11 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 				ds;
 			#if pixi_particles
 			case 'particles':
-				final src = attrs.src.split(',').map(StringTools.trim);
+				final src: Array<String> = attrs.src.split(',').map(StringTools.trim);
 				if (attrs.img != null) {
 					new Particles(src[0], attrs.img.split(',').map(StringTools.trim), src[1]);
 				} else {
-					final cfg = src.shift();
+					final cfg: Null<String> = src.shift();
 					new Particles(cfg, src);
 				}
 			#end
@@ -446,9 +446,10 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 		}
 
 		if (attrs.pivot != null) {
-			final a = attrs.pivot.split(' ');
-			final w = cast(obj, Sprite).width;
-			final h = cast(obj, Sprite).height;
+			final a: Array<String> = attrs.pivot.split(' ');
+			final sprite: Sprite = cast obj;
+			final w: Float = sprite.width;
+			final h: Float = sprite.height;
 			obj.pivot.set(Std.parseFloat(a[0]) * w, a.length == 1 ? Std.parseFloat(a[0]) * h : Std.parseFloat(a[1]) * h);
 		}
 
@@ -460,7 +461,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 		if (attrs.r != null) obj.rotation = Std.parseFloat(attrs.r) * Math.PI / 180;
 		if (attrs.alpha != null) obj.alpha = Std.parseFloat(attrs.alpha);
 		if (attrs.scale != null) {
-			final a = attrs.scale.split(' ');
+			final a: Array<String> = attrs.scale.split(' ');
 			if (a.length == 1)
 				obj.scale.set(Std.parseFloat(a[0]));
 			else
@@ -468,13 +469,13 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 		}
 
 		if (attrs.filters != null) {
-			final a = [];
-			for (f in splitAttr(attrs.filters)) if (FILTERS.exists(f)) {
-				a.push(FILTERS[f]);
-				if (Std.is(FILTERS[f], GlowFilter)) {
-					var obj: Sprite = cast obj;
-					var g: GlowFilter = cast FILTERS[f];
-					final s = g.outerStrength + GLOW_FILTER_OFFSET;
+			final a: Array<Null<Filter>> = [];
+			for (f in splitAttr(attrs.filters)) if (_filters.exists(f)) {
+				a.push(_filters[f]);
+				if (Std.is(_filters[f], GlowFilter)) {
+					final obj: Sprite = cast obj;
+					final g: GlowFilter = cast _filters[f];
+					final s: Float = g.outerStrength + GLOW_FILTER_OFFSET;
 					var f: Void -> Void = null;
 					f = Std.is(obj, IWH)
 						? function() {
@@ -483,7 +484,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 								app.onResize >> f;
 							} else {
 								obj.setFilterArea(s);
-								final size = cast(obj, IWH).size;
+								final size: Point<Float> = cast(obj, IWH).size;
 								obj.filterArea.width = size.x + s * 2;
 								obj.filterArea.height = size.y + s * 2;
 							}
@@ -535,7 +536,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 
 	private function createUI(?app: App, scale: Float = 1): Void {
 		if (this.app == null) this.app = app == null ? App.main : app;
-		SCALE = scale;
+		_scale = scale;
 		addChild(_createUI());
 	}
 
@@ -558,7 +559,7 @@ class PixiXmlUi extends LogableSprite implements HasAbstract {
 
 			// for (n in Reflect.fields(d)) if (n != 'extends')
 			//	Reflect.setProperty(f, n, Std.parseFloat(Reflect.field(d, n)));
-			FILTERS[name] = f;
+			_filters[name] = f;
 		}
 	}
 

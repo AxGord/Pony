@@ -50,11 +50,8 @@ class SocketClient extends SocketClientBase {
 	}
 
 	private function securityErrorHandler(_): Void {}
-
 	private function ioErrorHandler(event: IOErrorEvent): Void error(event.text);
-
 	private function closeHandler(_): Void close();
-
 	private function connectHandler(_): Void connect();
 
 	private function _send(data: BytesOutput): Void {

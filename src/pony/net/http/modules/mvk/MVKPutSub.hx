@@ -12,22 +12,10 @@ import pony.text.tpl.TplPut;
 final class MVKPutSub extends TplPut<MVKConnect, {}> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (name == 'ready') {
-			final token = a.token;
-			if (args.exists('!')) {
-				if (token == null)
-					return @await sub(a, null, MVKPutSub, content);
-				else
-					return '';
-			} else {
-				if (token == null)
-					return '';
-				else
-					return @await sub(a, null, MVKPutSub, content);
-			}
-		} else {
-			return @await super.tag(name, content, arg, args, kid);
-		}
+		if (name != 'ready') return @await super.tag(name, content, arg, args, kid);
+		final token = a.token;
+		if (args.exists('!')) return token == null ? @await sub(a, null, MVKPutSub, content) : '';
+		return token == null ? '' : @await sub(a, null, MVKPutSub, content);
 	}
 
 	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
@@ -35,7 +23,7 @@ final class MVKPutSub extends TplPut<MVKConnect, {}> {
 			case 'token': '${a.token}';
 			case 'button': a.token != null ? '' : a.base.buttonData;
 			case 'appid': '${a.base.appid}';
-			case 'id': '${@await a.getId()}';
+			case 'id': Std.string(@await a.getId());
 			case _: @await super.shortTag(name, arg, kid);
 		}
 	}

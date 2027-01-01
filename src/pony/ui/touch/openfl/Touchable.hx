@@ -41,11 +41,6 @@ class Touchable extends TouchableBase {
 		changeTouchMode - false << toMouse;
 	}
 
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function get_touchSupport(): Bool {
-		return #if touchsim true #elseif notouch false #else Multitouch.supportsTouchEvents #end;
-	}
-
 	override public function destroy(): Void {
 		changeTouchMode - true >> toTouch;
 		changeTouchMode - false >> toMouse;
@@ -70,6 +65,11 @@ class Touchable extends TouchableBase {
 		touch.destroy();
 		touch = null;
 		mouse = new TouchableMouse(obj, this);
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function get_touchSupport(): Bool {
+		return #if touchsim true #elseif notouch false #else Multitouch.supportsTouchEvents #end;
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end

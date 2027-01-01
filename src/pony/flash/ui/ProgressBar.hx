@@ -11,6 +11,7 @@ import pony.time.DeltaTime;
 @:nullSafety(Strict) class ProgressBar extends MovieClip {
 
 	#if !starling
+
 	@:isVar public var auto(default, set): Null<Void -> Float> = null;
 	@:isVar public var value(default, set): Float = 0;
 

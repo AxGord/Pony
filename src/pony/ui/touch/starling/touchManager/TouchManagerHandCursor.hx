@@ -24,9 +24,7 @@ class TouchManagerHandCursor {
 
 	public function new(object: Dynamic) {
 		if (!_initialized) init();
-
 		_object = object;
-
 		TouchManager.addListener(_object, onTouch);
 	}
 
@@ -52,7 +50,6 @@ class TouchManagerHandCursor {
 
 	private static function init(): Void {
 		_initialized = true;
-
 		Lib.current.stage.addEventListener(Event.ENTER_FRAME, onEnterFrame);
 	}
 

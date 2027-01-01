@@ -44,7 +44,7 @@ import pony.ui.touch.lime.Touch;
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function unlock(t: Int): Void touchId = -1;
+	private inline function unlock(): Void touchId = -1;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function isNotLock(t: Int): Bool return touchId == -1 || touchId == t;
@@ -74,7 +74,7 @@ import pony.ui.touch.lime.Touch;
 		}
 		over = false;
 		down = false;
-		unlock(t.id);
+		unlock();
 	}
 
 	private function touchMoveHandler(e: TouchEvent): Void {
@@ -91,7 +91,7 @@ import pony.ui.touch.lime.Touch;
 		if (!isNotLock(e.touchPointID)) return;
 		over = false;
 		base.dispatchOutDown(e.touchPointID);
-		if (!down) unlock(e.touchPointID);
+		if (!down) unlock();
 	}
 
 	private function cancleTouchHandler(id: Int): Void {
@@ -104,7 +104,7 @@ import pony.ui.touch.lime.Touch;
 		over = false;
 		base.dispatchOutDown(id);
 		base.dispatchOutUp(id);
-		unlock(id);
+		unlock();
 	}
 
 	public static function init(): Void {

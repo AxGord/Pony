@@ -15,6 +15,7 @@ abstract ROArray<T>(Array<T>) from Array<T> to Iterable<T> {
 	public inline function arrayAccess(key: Int): T return this[key];
 
 	#if (haxe_ver >= '4.0.0')
+
 	public inline function keyValueIterator(): KeyValueIterator<UInt, T> {
 		return new ROArrayIterator(this);
 	}
@@ -28,7 +29,7 @@ abstract ROArray<T>(Array<T>) from Array<T> to Iterable<T> {
 #if (haxe_ver >= '4.0.0')
 final class ROArrayIterator<T> {
 
-	public var hasNext: Void -> Bool;
+	public var hasNext(default, null): Void -> Bool;
 
 	private final a: ROArray<T>;
 	private final it: Iterator<UInt>;

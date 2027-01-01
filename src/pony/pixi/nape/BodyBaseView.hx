@@ -17,10 +17,11 @@ import pony.pixi.App;
  * BodyBaseView
  * @author AxGord <axgord@gmail.com>
  */
-@:abstract class BodyBaseView<T: BodyBase> extends Sprite implements pony.magic.HasAbstract implements pony.magic.HasSignal {
+#if (haxe_ver >= 4.2) abstract #end
+class BodyBaseView<T: BodyBase> extends Sprite implements pony.magic.HasAbstract implements pony.magic.HasSignal {
 
 	public static var DEBUG_CACHE(default, null): Map<String, Pair<Point<Float>, RenderTexture>> = [];
-	public static var LIST(default, null): Map<Int, BodyBaseView<T>> = [];
+	public static var LIST(default, null): Map<Int, BodyBaseView<Dynamic>> = [];
 
 	public var core(default, null): T;
 	public var debugLines(default, set): DebugLineStyle;
@@ -55,14 +56,14 @@ import pony.pixi.App;
 				final cids: String = cid.toHex();
 				var ct: Pair<Point<Float>, RenderTexture> = DEBUG_CACHE[cids];
 				if (ct == null) {
-					var g: Graphics = new Graphics();
+					final g: Graphics = new Graphics();
 					g.lineStyle(v.size, v.color);
 					drawDebug(g);
-					final p = new Point(g.x, g.y);
+					final p: Point<Float> = new Point(g.x, g.y);
 					g.x = v.size;
 					g.y = v.size;
-					final w = (-p.x + g.width + v.size) * 2;
-					final h = (-p.y + g.height + v.size) * 2;
+					final w: Float = (-p.x + g.width + v.size) * 2;
+					final h: Float = (-p.y + g.height + v.size) * 2;
 					g.scale.set(2);
 					ct = new Pair(p, RenderTexture.create(w, h));
 					App.main.app.renderer.render(g, ct.b, true);
@@ -75,7 +76,7 @@ import pony.pixi.App;
 			} else {
 				debugView = new Sprite();
 				addChild(debugView);
-				var g: Graphics = new Graphics();
+				final g: Graphics = new Graphics();
 				debugView.addChild(g);
 				g.lineStyle(v.size, v.color);
 				drawDebug(g);
@@ -117,7 +118,6 @@ import pony.pixi.App;
 	}
 
 	private function out(): Void eOut.dispatch(this);
-
 	@:abstract private function drawDebug(g: Graphics): Void;
 
 	private function posHandler(px: Float, py: Float): Void {

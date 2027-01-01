@@ -47,20 +47,14 @@ class HttpConnection implements HasAbstract {
 	}
 
 	public function endAction(): Void goto('/$url');
-
 	@:abstract public function endActionPrevPage(): Void;
-
 	@:abstract public function goto(url: String): Void;
-
 	@:abstract public function error(?message: String): Void;
-
 	@:abstract public function notfound(?message: String): Void;
-
 	@:abstract public function sendFile(file: File): Void;
 
 	public function mix(): Map<String, String> {
-		final h: Map<String, String> = [];
-		for (k => value in params) h[k] = value;
+		final h: Map<String, String> = [ for (k => value in params) k => value ];
 		for (k => value in post) h[k] = value;
 		return h;
 	}

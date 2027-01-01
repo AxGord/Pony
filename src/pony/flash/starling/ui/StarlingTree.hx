@@ -18,25 +18,27 @@ import com.greensock.TweenMax;
  */
 class StarlingTree extends Sprite {
 
+	public var minimized(default, set): Bool;
+
+	public var core: TreeCore;
+
+	private final _nodes: Array<DisplayObject> = [];
 	private final _flashSource: flash.display.Sprite;
 	private final _header: TreeElement;
-	private final _nodes: Array<DisplayObject> = [];
-
-	private var _xDisplacement: Int = 50;
-	private var _headerButton: StarlingButton;
-	private var _heightChangeCallback: Void -> Void;
-	private var _nodesSprite: Sprite = new Sprite();
-
-	private final _bufferRect: Rectangle = new Rectangle();
 	private final group: Button;
 	private final unit: Button;
 	private final groupText: flash.display.Sprite;
 	private final unitText: flash.display.Sprite;
 
-	public var core: TreeCore;
+	private var _xDisplacement: Int = 50;
+	private var _nodesSprite: Sprite = new Sprite();
 
-	public var minimized(default, set): Bool;
+	private final _bufferRect: Rectangle = new Rectangle();
+
 	public var animated(default, set): Bool = false;
+
+	private var _headerButton: StarlingButton;
+	private var _heightChangeCallback: Void -> Void;
 
 	public function new(flashSource: flash.display.Sprite, ?header: TreeElement, ?core: TreeCore) {
 		super();
@@ -60,6 +62,36 @@ class StarlingTree extends Sprite {
 		}
 
 		_nodesSprite.clipRect = new Rectangle(0, _header != null ? _headerButton.height : 1, 10000, 10000);
+	}
+
+	private function set_minimized(value: Bool): Bool {
+		minimized = value;
+
+		if (_headerButton != null) _headerButton.core.mode = minimized ? 2 : 0;
+
+		final toY: Float = minimized ? -_nodesSprite.height : 0;
+		if (animated) {
+			#if tweenmax
+			TweenMax.to(
+				_nodesSprite, Tree.basicAnimationTime + Tree.additionalAnimationTimePerPixel * _nodesSprite.height,
+				{ y: toY, onUpdate: updateNodesPosition }
+			);
+			#end
+		} else {
+			_nodesSprite.y = toY;
+			updateNodesPosition();
+		}
+
+		return minimized;
+	}
+
+	private function set_animated(value: Bool): Bool {
+		animated = #if tweenmax value #else false #end;
+		return animated;
+	}
+
+	public inline function setHeightChangeCallback(callback: Void -> Void): Void {
+		_heightChangeCallback = callback;
 	}
 
 	public function draw(): Void {
@@ -94,43 +126,12 @@ class StarlingTree extends Sprite {
 		if (_heightChangeCallback != null) _heightChangeCallback();
 	}
 
-	public inline function setHeightChangeCallback(callback: Void -> Void): Void {
-		_heightChangeCallback = callback;
-	}
-
-	private function set_minimized(value: Bool): Bool {
-		minimized = value;
-
-		if (_headerButton != null) _headerButton.core.mode = minimized ? 2 : 0;
-
-		final toY: Float = minimized ? -_nodesSprite.height : 0;
-		if (animated) {
-			#if tweenmax
-			TweenMax.to(
-				_nodesSprite, Tree.basicAnimationTime + Tree.additionalAnimationTimePerPixel * _nodesSprite.height,
-				{ y: toY, onUpdate: updateNodesPosition }
-			);
-			#end
-		} else {
-			_nodesSprite.y = toY;
-			updateNodesPosition();
-		}
-
-		return minimized;
-	}
-
-	private function set_animated(value: Bool): Bool {
-		animated = #if tweenmax value #else false #end;
-
-		return animated;
-	}
-
 	private function drawUnit(p: IntPoint, text: String, func: Void -> Void): Void {
 		final button: StarlingButton = cast getNewObject(unit);
 
 		button.core.onClick.add(func);
 
-		final node = new Sprite();
+		final node: Sprite = new Sprite();
 		node.addChild(button);
 		addToPoint(p, node);
 		_nodes.push(node);
@@ -144,7 +145,7 @@ class StarlingTree extends Sprite {
 		_headerButton = button;
 		button.core.onClick.add(toggleMinimize);
 
-		final node = new Sprite();
+		final node: Sprite = new Sprite();
 		node.addChild(button);
 		button.x = p.x;
 		button.y = p.y;

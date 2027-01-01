@@ -15,6 +15,64 @@ import types.BASection;
 using StringTools;
 using pony.text.TextTools;
 
+@:keep private class DirState implements Serializable {
+
+	@:s public var units: Map<String, Bytes>;
+
+	private function new(dirs: Array<Dir>, filter: Null<String>) {
+		units = [];
+		for (dir in dirs)
+			for (file in dir.contentRecursiveFiles(filter, true))
+				if (file.name != '.DS_Store') units[file.first] = Utils.gitHash(file.first);
+	}
+
+	private inline function toBytes(): Bytes return new Serializer().serialize(this);
+
+	public static inline function fromDirs(dirs: Array<Dir>, filter: Null<String>): Bytes return new DirState(dirs, filter).toBytes();
+
+}
+
+private typedef HashConfig = {
+	> types.BAConfig,
+	file: String,
+	binary: Bool,
+	root: String,
+	source: String,
+	build: Null<String>,
+	input: Array<String>
+}
+
+@:nullSafety(Strict) private class HashReader extends BAReader<HashConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.file = module.Hash.DEFAULT_FILE_NAME;
+		cfg.binary = true;
+		cfg.root = '';
+		cfg.source = '';
+		cfg.build = null;
+		cfg.input = [];
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'output': cfg.file = normalize(xml.innerData);
+			case 'input': cfg.input.push(normalize(xml.innerData));
+			case 'build': cfg.build = normalize(xml.innerData);
+			case _: super.readNode(xml);
+		}
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'binary': cfg.binary = !val.isFalse();
+			case 'root': cfg.root = val;
+			case 'source': cfg.source = val;
+		}
+	}
+
+}
+
 /**
  * Hash module
  * @author AxGord <axgord@gmail.com>
@@ -40,7 +98,6 @@ using pony.text.TextTools;
 	private var units: Map<String, Bytes> = [];
 
 	public function new() super('hash');
-
 	public inline function getNotChangedUnits(): Array<String> return buildUnitsList(notChangedUnits.iterator());
 
 	#if (haxe_ver < 4.2) override #end
@@ -189,7 +246,7 @@ using pony.text.TextTools;
 		final lost: Array<String> = getLost();
 		if (lost.length > 0) updated = true;
 		if (!updated) return;
-		log('Write hash to ' + file);
+		log('Write hash to $file');
 		file.bytes = new pony.ui.Hash(newUnits).toBytes();
 		if (!runCleanAfter) return;
 		final cleanModule: Null<Clean> = modules.getModule(Clean);
@@ -223,64 +280,6 @@ using pony.text.TextTools;
 			r.push('${root + key}.bin');
 		}
 		return r;
-	}
-
-}
-
-@:keep private class DirState implements Serializable {
-
-	@:s public var units: Map<String, Bytes>;
-
-	private function new(dirs: Array<Dir>, filter: Null<String>) {
-		units = [];
-		for (dir in dirs)
-			for (file in dir.contentRecursiveFiles(filter, true))
-				if (file.name != '.DS_Store') units[file.first] = Utils.gitHash(file.first);
-	}
-
-	private inline function toBytes(): Bytes return new Serializer().serialize(this);
-
-	public static inline function fromDirs(dirs: Array<Dir>, filter: Null<String>): Bytes return new DirState(dirs, filter).toBytes();
-
-}
-
-private typedef HashConfig = {
-	> types.BAConfig,
-	file: String,
-	binary: Bool,
-	root: String,
-	source: String,
-	build: Null<String>,
-	input: Array<String>
-}
-
-@:nullSafety(Strict) private class HashReader extends BAReader<HashConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.file = module.Hash.DEFAULT_FILE_NAME;
-		cfg.binary = true;
-		cfg.root = '';
-		cfg.source = '';
-		cfg.build = null;
-		cfg.input = [];
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'output': cfg.file = normalize(xml.innerData);
-			case 'input': cfg.input.push(normalize(xml.innerData));
-			case 'build': cfg.build = normalize(xml.innerData);
-			case _: super.readNode(xml);
-		}
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'binary': cfg.binary = !val.isFalse();
-			case 'root': cfg.root = val;
-			case 'source': cfg.source = val;
-		}
 	}
 
 }

@@ -2,7 +2,6 @@ package pony.pixi.ui;
 
 import pixi.core.display.Container;
 import pixi.core.sprites.Sprite;
-import pixi.extras.BitmapText.BitmapTextStyle;
 import pony.geom.Border;
 import pony.pixi.ETextStyle;
 import pony.ui.gui.RubberLayoutCore;

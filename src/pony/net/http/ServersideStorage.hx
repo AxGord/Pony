@@ -1,7 +1,6 @@
 package pony.net.http;
 
 import pony.magic.Declarator;
-import pony.Random;
 
 /**
  * ServersideStorage
@@ -10,6 +9,7 @@ import pony.Random;
 class ServersideStorage implements Declarator {
 
 	public var clients: Map<String, Map<String, Dynamic>> = [];
+
 	@:arg private var keyName: String = 'PonyKey';
 
 	public function getClient(cookie: Cookie): Map<String, Dynamic> {

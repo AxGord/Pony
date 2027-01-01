@@ -10,22 +10,6 @@ import pony.time.DeltaTime;
 import pony.time.DT;
 
 /**
- * NapeSpace
- * @author AxGord <axgord@gmail.com>
- */
-@:forward() abstract NapeSpace(NapeSpaceBase) from NapeSpaceBase to NapeSpaceBase {
-
-	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
-		this = new NapeSpaceBase(w, h, gravity);
-	}
-
-	@:op(a.b) public inline function resolve(s: String): NapeGroup {
-		return this.resolve(s);
-	}
-
-}
-
-/**
  * NapeSpaceBase
  * @author AxGord <axgord@gmail.com>
  */
@@ -122,6 +106,22 @@ class NapeSpaceBase {
 
 	public function createBody(data: Body, ?anchor: Vec2, isStatic: Bool = false, isBullet: Bool = false): BodyBody {
 		return new BodyBody(data, anchor, space, limits, isStatic, isBullet);
+	}
+
+}
+
+/**
+ * NapeSpace
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward abstract NapeSpace(NapeSpaceBase) from NapeSpaceBase to NapeSpaceBase {
+
+	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
+		this = new NapeSpaceBase(w, h, gravity);
+	}
+
+	@:op(a.b) public inline function resolve(s: String): NapeGroup {
+		return this.resolve(s);
 	}
 
 }

@@ -9,7 +9,8 @@ import pony.physics.nape.BodyCircle;
  */
 class BodyCircleView extends BodyBaseView<BodyCircle> {
 
-	override private function drawDebug(g: Graphics): Void {
+	#if (haxe_ver < 4.2) override #end
+	private function drawDebug(g: Graphics): Void {
 		g.drawCircle(core.radius, core.radius, core.radius);
 		g.moveTo(core.radius, core.radius);
 		g.lineTo(core.radius * 2, core.radius);

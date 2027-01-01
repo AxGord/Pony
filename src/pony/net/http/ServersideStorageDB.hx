@@ -7,7 +7,6 @@ import pony.db.mysql.Flags;
 import pony.db.mysql.Types;
 import pony.db.Table;
 import pony.magic.Declarator;
-import pony.Tools;
 
 /**
  * ServersideStorageDB
@@ -15,10 +14,10 @@ import pony.Tools;
  */
 class ServersideStorageDB implements Declarator {
 
+	@:arg private var keyName: String = 'PonyKey';
 	private var orig: Map<String, Dynamic>;
 	private var client: Map<String, Dynamic>;
 	private var key: String;
-	@:arg private var keyName: String = 'PonyKey';
 	@:arg private var table: Table;
 
 	public function new(): Void {
@@ -32,7 +31,7 @@ class ServersideStorageDB implements Declarator {
 	public function getClient(cookie: Cookie): Map<String, Dynamic> {
 		final key: String = cookie.get(keyName);
 		if (key != null) return getClientByKey(key);
-		final k: String = Tools.randomString();
+		final k: String = Random.randomString();
 		cookie.set(keyName, k);
 		return getClientByKey(k);
 	}
@@ -53,8 +52,7 @@ class ServersideStorageDB implements Declarator {
 			if (orig.exists(k)) {
 				final s: String = Serializer.run(value1);
 				if (s != orig[k])
-					table.where(client == $key && key == $k)
-						.update(['value' => (s: DBV)], function(r) if (!r) throw 'Can\'t ' + 'save ' + 'storage');
+					table.where(client == $key && key == $k).update(['value' => (s: DBV)], function(r) if (!r) throw 'Can\'t save storage');
 			} else {
 				table.insert([
 					'client' => (key: DBV),

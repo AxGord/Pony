@@ -8,8 +8,6 @@ import starling.display.DisplayObject;
 import starling.display.Sprite;
 import starling.text.TextField;
 
-using pony.Tools;
-
 /**
  * StarlingMusicPlayer
  * @author AxGord
@@ -38,6 +36,10 @@ class StarlingMusicPlayer extends StarlingSongPlayer {
 		_tTime = untyped song.getChildByName('tTime');
 	}
 
+	public inline function unloadPlaylist(): Void {
+		visible = false;
+	}
+
 	public function loadPlaylist(pl: Array<SongInfo>): Void {
 		if (visible) unloadPlaylist();
 		visible = true;
@@ -45,7 +47,7 @@ class StarlingMusicPlayer extends StarlingSongPlayer {
 		final bcs: Array<ButtonCore> = [];
 		var i: Int = 0;
 		for (e in pl) {
-			var o: Sprite = new Sprite(); // Type.createInstance(songClass, []);
+			final o: Sprite = new Sprite(); // Type.createInstance(songClass, []);
 			o.x = beginPoint.x;
 			o.y = beginPoint.y + i * songHeight;
 			source.addChild(o);
@@ -66,15 +68,15 @@ class StarlingMusicPlayer extends StarlingSongPlayer {
 			t.touchable = false;
 			o.addChild(t);
 
-			final t: TextField = new TextField(
+			final textField: TextField = new TextField(
 				Std.int(_tTime.width), Std.int(_tTime.height), e.length, _tTime.fontName, _tTime.fontSize, _tTime.color, _tTime.bold
 			);
-			t.hAlign = _tTime.hAlign;
-			t.vAlign = _tTime.vAlign;
-			t.x = _tTime.x;
-			t.y = _tTime.y;
-			t.touchable = false;
-			o.addChild(t);
+			textField.hAlign = _tTime.hAlign;
+			textField.vAlign = _tTime.vAlign;
+			textField.x = _tTime.x;
+			textField.y = _tTime.y;
+			textField.touchable = false;
+			o.addChild(textField);
 
 			// //var b:StarlingButton = untyped o.b;
 			// var b:StarlingButton = untyped o.getChildByName('b');
@@ -98,10 +100,6 @@ class StarlingMusicPlayer extends StarlingSongPlayer {
 	public function select(n: Int): Void {
 		final song = currentList[n];
 		core.loadSong(song);
-	}
-
-	public inline function unloadPlaylist(): Void {
-		visible = false;
 	}
 
 	override private function init(): Void {

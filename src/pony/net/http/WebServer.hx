@@ -64,17 +64,15 @@ class WebServer {
 				connection.error('Not found');
 			return true;
 		}
-		if (a[0] == usercontent) {
-			a.shift();
-			final p: String = a.join('/');
-			final u: Unit = '$usercontent/$p';
-			if (u.exists)
-				connection.sendFile(u);
-			else
-				connection.error('Not found');
-			return true;
-		}
-		return false;
+		if (a[0] != usercontent) return false;
+		a.shift();
+		final p: String = a.join('/');
+		final unit: Unit = '$usercontent/$p';
+		if (unit.exists)
+			connection.sendFile(unit);
+		else
+			connection.error('Not found');
+		return true;
 	}
 
 }

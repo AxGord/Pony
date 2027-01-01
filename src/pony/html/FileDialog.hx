@@ -32,12 +32,11 @@ import pony.magic.HasSignal;
 		input = Browser.document.createInputElement();
 		input.type = 'file';
 		input.onchange = dialogHandler;
-		if (dropElement != null) {
-			dropElement.addEventListener('dragover', dragoverHandler);
-			dropElement.addEventListener('dragenter', dragenterHandler);
-			dropElement.addEventListener('dragleave', dragleaveHandler);
-			dropElement.addEventListener('drop', dropHandler);
-		}
+		if (dropElement == null) return;
+		dropElement.addEventListener('dragover', dragoverHandler);
+		dropElement.addEventListener('dragenter', dragenterHandler);
+		dropElement.addEventListener('dragleave', dragleaveHandler);
+		dropElement.addEventListener('drop', dropHandler);
 	}
 
 	/**

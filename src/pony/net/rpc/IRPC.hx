@@ -16,24 +16,6 @@ using Lambda;
 #end
 
 /**
- * IRPC - Remove Procedure Call Build System
- * -lib hxbitmini
- * use with RPC
- * @author AxGord <axgord@gmail.com>
- */
-#if !macro
-@:autoBuild(pony.net.rpc.IRPC.RPCBuilder.build())
-#end
-interface IRPC #if !macro
-	extends hxbitmini.Serializable
-	#end {
-
-	private function send(): Void;
-	public function checkRemoteCalls(): Void;
-
-}
-
-/**
  * RPCBuilder
  * @author AxGord
  */
@@ -79,7 +61,6 @@ class RPCBuilder {
 				case FieldType.FFun(f) if (field.name == 'new'): newf = f;
 				case _:
 			}
-
 			if (field.meta.checkMeta([META])) switch field.kind {
 				case FieldType.FVar(t):
 					field.meta = [{ name: ':auto', pos: Context.currentPos() }];
@@ -240,5 +221,23 @@ class RPCBuilder {
 
 		return fields;
 	}
+
+}
+
+/**
+ * IRPC - Remove Procedure Call Build System
+ * -lib hxbitmini
+ * use with RPC
+ * @author AxGord <axgord@gmail.com>
+ */
+#if !macro
+@:autoBuild(pony.net.rpc.IRPC.RPCBuilder.build())
+#end
+interface IRPC #if !macro
+	extends hxbitmini.Serializable
+	#end {
+
+	private function send(): Void;
+	public function checkRemoteCalls(): Void;
 
 }

@@ -71,15 +71,10 @@ using pony.text.TextTools;
 	}
 
 	private inline function get_name(): String return this.name;
-
 	private inline function get_shortName(): String return name.split('.')[0];
-
 	private inline function get_first(): String return this.first;
-
 	private inline function get_ext(): String return cast Path.extension(first);
-
 	private inline function get_withoutExt(): String return Path.withoutExtension(first);
-
 	private inline function get_fullPath(): Unit return this.fullPath;
 
 	private inline function get_fullDir(): Dir {
@@ -114,11 +109,8 @@ using pony.text.TextTools;
 	}
 
 	@:to public inline function toString(): String return this.toString();
-
 	@:to public inline function toArray(): Array<String> return this.toArray();
-
 	@:arrayAccess public inline function arrayAccess(key: Int): File return this[key];
-
 	public inline function iterator(): Iterator<File> return this.iterator();
 
 	public function createWays(): Void {

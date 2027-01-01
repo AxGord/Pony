@@ -13,7 +13,6 @@ using Lambda;
 @:nullSafety(Strict) class GUIUtils {
 
 	public static inline function tilesWidthSum(t: Array<Tile>): Float return t.fold(_tilesWidthSum, 0);
-
 	public static inline function tilesHeightSum(t: Array<Tile>): Float return t.fold(_tilesWidthSum, 0);
 
 	/**
@@ -24,8 +23,7 @@ using Lambda;
 	 */
 	public static inline function textSize(t: Text): Point<Float> return new Point<Float>(t.maxWidth ?? t.textWidth, t.textHeight);
 
+	public static inline function _tilesHeightSum(t: Tile, r: Float): Float return r + t.height;
 	public static function _tilesWidthSum(t: Tile, r: Float): Float return r + t.width;
-
-	public static function _tilesHeightSum(t: Tile, r: Float): Float return r + t.height;
 
 }

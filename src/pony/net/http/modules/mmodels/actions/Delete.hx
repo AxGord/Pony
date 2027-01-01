@@ -9,19 +9,6 @@ import pony.text.tpl.TplPut;
 using StringTools;
 using pony.text.TextTools;
 
-/**
- * Delete
- * @author AxGord <axgord@gmail.com>
- */
-class Delete extends Action {
-
-	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
-		final obj: DeleteConnect = new DeleteConnect(this, cpq, modelConnect);
-		return new Pair(REG(cast obj), cast obj);
-	}
-
-}
-
 class DeleteConnect extends ActionConnect implements ISubActionConnect {
 
 	public var storage(get, never): Map<Int, Dynamic>;
@@ -59,11 +46,11 @@ class DeleteConnect extends ActionConnect implements ISubActionConnect {
 				case 'Int':
 					ca.push(Std.parseInt(v));
 				case _:
-					cpq.connection.error('Type ' + value + ' not supported');
+					cpq.connection.error('Type $value not supported');
 					return true;
 			}
 		}
-		call(ca, function(b: Bool) {
+		call(ca, (b: Bool) -> {
 			clr();
 			if (!b) trace('Delete error');
 			if (b)
@@ -91,11 +78,10 @@ class DeletePut extends TplPut<DeleteConnect, Dynamic> {
 			var r: String = '';
 			final ma: Map<Int, Dynamic> = a.storage;
 			final m = ma[a.base.id];
-			if (m == null) {
+			if (m == null)
 				for (k in a.base.args.keys()) r += input(k, Reflect.field(b, k));
-			} else {
+			else
 				for (k in a.base.args.keys()) r += input(k, m.values.exists(k) ? m.values.get(k) : '');
-			}
 			a.clr();
 			return '<form action="" method="POST">$r<button>' + (content != null ? @await tplData(content) : 'Delete') + '</button></form>';
 		}
@@ -115,6 +101,19 @@ class DeletePutSub extends TplPut<DeleteConnect, Dynamic> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		return Reflect.field(b, name);
+	}
+
+}
+
+/**
+ * Delete
+ * @author AxGord <axgord@gmail.com>
+ */
+class Delete extends Action {
+
+	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
+		final obj: DeleteConnect = new DeleteConnect(this, cpq, modelConnect);
+		return new Pair(REG(cast obj), cast obj);
 	}
 
 }

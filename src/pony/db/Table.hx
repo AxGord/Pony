@@ -32,18 +32,6 @@ enum WhereElement {
  */
 typedef WhereData = Array<WhereElement>;
 
-@:forward() abstract Table(CTable) {
-
-	public function new(mysql: ISQL, table: String): Void {
-		this = new CTable(mysql, table);
-	}
-
-	@:op(a.b) public inline function resolve(s: String): Table {
-		return this.resolve(s);
-	}
-
-}
-
 /**
  * MySQL table, powerful instrument for work with database tables
  * Dynamic field access is provided by Declarator, not by implements Dynamic<Table>
@@ -52,12 +40,15 @@ typedef WhereData = Array<WhereElement>;
 class CTable implements Declarator implements Ninja {
 
 	#if macro
+
 	// fix macro error
 	public function new(mysql: ISQL, table: String) {}
-
 	public function resolve(s: String): pony.db.Table return new Table(null, null);
+
 	#else
+
 	@:arg public var mysql(default, null): ISQL;
+
 	@:arg private var table: String;
 	private var _select: Array<String> = [];
 	private var solo: Bool = false;
@@ -157,7 +148,7 @@ class CTable implements Declarator implements Ninja {
 	}
 
 	private inline function genGetQuery(): String
-		return 'SELECT ' + (_select.length == 0 ? '*' : _select.map(mysql.escapeId).join(', ')) + ' FROM $table' + _where + order + (
+		return 'SELECT ' + (_select.length == 0 ? '*' : _select.map(mysql.escapeId).join(', ')) + ' FROM $table$_where$order' + (
 			_limit == null ? '' : ' LIMIT $_begin, $_limit'
 		);
 
@@ -185,7 +176,7 @@ class CTable implements Declarator implements Ninja {
 	 * Update data it table
 	 */
 	public function update(data: Map<String, DBV>, cb: Bool -> Void, ?p: PosInfos): Void {
-		final set: Array<String> = [ for (f in data.keys()) mysql.escapeId(f) + '=' + data[f].get(mysql.escape) ];
+		final set: Array<String> = [ for (f in data.keys()) '${mysql.escapeId(f)}=${data[f].get(mysql.escape)}' ];
 		mysql.action('UPDATE $table SET ' + set.join(', ') + _where, cb);
 	}
 
@@ -193,7 +184,7 @@ class CTable implements Declarator implements Ninja {
 	 * Delete selected rows from table
 	 */
 	public function delete(cb: Bool -> Void, ?p: PosInfos): Void {
-		final q: String = 'DELETE FROM $table' + _where + order + (_limit == null ? '' : ' LIMIT $_begin, $_limit');
+		final q: String = 'DELETE FROM $table$_where$order' + (_limit == null ? '' : ' LIMIT $_begin, $_limit');
 		mysql.query(q, p, (err: Dynamic, fields: Dynamic, _) -> {
 			if (err != null) {
 				_error(err);
@@ -224,6 +215,18 @@ class CTable implements Declarator implements Ninja {
 		final a: Array<haxe.macro.Expr> = TableMacro.transExpr(e, []);
 		final ex: { pos: Position, expr: ExprDef } = { expr: EArrayDecl(a), pos: th.pos };
 		return macro $th.whereData($ex);
+	}
+
+}
+
+@:forward abstract Table(CTable) {
+
+	public function new(mysql: ISQL, table: String): Void {
+		this = new CTable(mysql, table);
+	}
+
+	@:op(a.b) public inline function resolve(s: String): Table {
+		return this.resolve(s);
 	}
 
 }

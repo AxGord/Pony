@@ -1,19 +1,6 @@
 package pony.flash.starling.ui;
 
-import starling.display.DisplayObject;
 import starling.display.Sprite;
-
-/**
- * StarlingWindows
- */
-@:forward(blurOn, blurOff)
-abstract StarlingWindows(StarlingWindowsImpl) {
-
-	public inline function new(st: Sprite) this = new StarlingWindowsImpl(st);
-
-	@:arrayAccess public inline function get(key: String): StarlingWindow return this.resolve(key);
-
-}
 
 /**
  * StarlingWindows
@@ -26,11 +13,10 @@ abstract StarlingWindows(StarlingWindowsImpl) {
 
 	public function new(st: Sprite) {
 		this.st = st;
-		final windows: Array<StarlingWindow> = [];
-		for (i in 0...st.numChildren) {
+		final windows: Array<StarlingWindow> = [ for (i in 0...st.numChildren) {
 			final child = st.getChildAt(i);
-			if (Std.is(child, StarlingWindow)) windows.push(cast child);
-		}
+			if (Std.is(child, StarlingWindow)) cast child;
+		} ];
 		for (window in windows) {
 			map[window.name] = window;
 			window.initm(cast this);
@@ -63,5 +49,16 @@ abstract StarlingWindows(StarlingWindowsImpl) {
 		// Lib.current.mouseEnabled = true;
 		// Lib.current.mouseChildren = true;
 	}
+
+}
+
+/**
+ * StarlingWindows
+ */
+@:forward(blurOn, blurOff)
+abstract StarlingWindows(StarlingWindowsImpl) {
+
+	public inline function new(st: Sprite) this = new StarlingWindowsImpl(st);
+	@:arrayAccess public inline function get(key: String): StarlingWindow return this.resolve(key);
 
 }

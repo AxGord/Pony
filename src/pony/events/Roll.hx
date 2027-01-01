@@ -101,9 +101,7 @@ abstract Roll(Array<SignalAndListener>) from Array<SignalAndListener> {
 	public inline function new(p: Array<SignalAndListener>) this = p;
 
 	public function enable(): Void for (e in this) e.enable();
-
 	public function once(): Void for (e in this) e.once();
-
 	public function disable(): Void for (e in this) e.disable();
 
 }

@@ -9,30 +9,30 @@ using StringTools;
 #if (haxe_ver >= 4.2) enum #else @:enum #end
 abstract Orientation(UInt) to UInt {
 
+	@SuppressWarnings('checkstyle:MagicNumber')
+	public final None = 0x0000;
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	public final Horizontal = 0x0011;
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	public final Vertical = 0x1100;
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	public final Any = 0x1111;
+
 	public var isHorizontal(get, never): Bool;
 	public var isVertical(get, never): Bool;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
-	public var None = 0x0000;
-
-	@SuppressWarnings('checkstyle:MagicNumber')
-	public var Horizontal = 0x0011;
-
-	@SuppressWarnings('checkstyle:MagicNumber')
-	public var Vertical = 0x1100;
-
-	@SuppressWarnings('checkstyle:MagicNumber')
-	public var Any = 0x1111;
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_isHorizontal(): Bool return (this & Horizontal) != 0;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_isHorizontal(): Bool return this & Horizontal != 0;
+	private inline function get_isVertical(): Bool return (this & Vertical) != 0;
 
-	@SuppressWarnings('checkstyle:MagicNumber')
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_isVertical(): Bool return this & Vertical != 0;
-
-	public inline function checkDirection(d: Direction): Bool return this & d != 0;
+	public inline function checkDirection(d: Direction): Bool return (this & d) != 0;
 
 	@:to public function toString(): String {
 		return switch this {

@@ -10,8 +10,6 @@ using pony.macro.Tools;
 #else
 @:autoBuild(pony.flash.FLStageBuilder.build()) #end
 
-interface FLStage {}
-
 /**
  * FLSt
  * @author AxGord <axgord@gmail.com>
@@ -62,3 +60,5 @@ class FLStageBuilder {
 	}
 
 }
+
+interface FLStage {}

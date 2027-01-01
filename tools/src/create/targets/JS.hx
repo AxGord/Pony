@@ -15,8 +15,8 @@ class JS {
 		project.haxelib.active = true;
 		project.haxelib.addLib({ name: 'pony', version: Utils.ponyHaxelibVersion });
 
-		final build = !second ? project.build : project.secondbuild;
-		final uglify = !second ? project.uglify : project.seconduglify;
+		final build = second ? project.secondbuild : project.build;
+		final uglify = second ? project.seconduglify : project.uglify;
 
 		build.active = true;
 		build.target = types.HaxeTargets.JS;

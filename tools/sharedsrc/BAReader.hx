@@ -69,7 +69,6 @@ class BAReader<T: BAConfig> extends XmlConfigReader<T> implements HasAbstract {
 	}
 
 	@:abstract private function clean(): Void;
-
 	override private function end(): Void if (cfg.allowCfg && onConfig != null) onConfig(cfg);
 
 	private function allowCreate(xml: Fast): Void {
@@ -82,6 +81,24 @@ class BAReader<T: BAConfig> extends XmlConfigReader<T> implements HasAbstract {
 		final cfg: T = copyCfg();
 		cfg.allowCfg = false;
 		_selfCreate(xml, cfg);
+	}
+
+	/**
+	 * A `<unit>`'s own size, falling back to the size inherited from the enclosing scope.
+	 */
+	private function readSize(xml: Fast, fallback: Point<Int>): Point<Int> {
+		if (xml.has.wh) return parseWh(normalize(xml.att.wh), 'wh');
+		final w: Int = xml.has.w ? parseSide(normalize(xml.att.w), 'w') : fallback.x;
+		final h: Int = xml.has.h ? parseSide(normalize(xml.att.h), 'h') : fallback.y;
+		return new Point<Int>(w, h);
+	}
+
+	/**
+	 * The throw surfaces as an uncaught exception with a stack trace and no XML around it, so the
+	 * attribute name is the only thing telling the reader which knob in pony.xml to go and look at.
+	 */
+	private static inline function badSize(val: String, ?name: String): String {
+		return name == null ? 'Bad size: "$val"' : 'Bad $name: "$val"';
 	}
 
 	/**
@@ -109,24 +126,6 @@ class BAReader<T: BAConfig> extends XmlConfigReader<T> implements HasAbstract {
 		final v: Null<Int> = Std.parseInt(val);
 		if (v == null || v < 0 || '$v' != val) throw badSize(val, name);
 		return v;
-	}
-
-	/**
-	 * The throw surfaces as an uncaught exception with a stack trace and no XML around it, so the
-	 * attribute name is the only thing telling the reader which knob in pony.xml to go and look at.
-	 */
-	private static inline function badSize(val: String, ?name: String): String {
-		return name == null ? 'Bad size: "$val"' : 'Bad $name: "$val"';
-	}
-
-	/**
-	 * A `<unit>`'s own size, falling back to the size inherited from the enclosing scope.
-	 */
-	private function readSize(xml: Fast, fallback: Point<Int>): Point<Int> {
-		if (xml.has.wh) return parseWh(normalize(xml.att.wh), 'wh');
-		final w: Int = xml.has.w ? parseSide(normalize(xml.att.w), 'w') : fallback.x;
-		final h: Int = xml.has.h ? parseSide(normalize(xml.att.h), 'h') : fallback.y;
-		return new Point<Int>(w, h);
 	}
 
 }

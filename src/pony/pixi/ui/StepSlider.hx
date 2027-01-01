@@ -1,6 +1,5 @@
 package pony.pixi.ui;
 
-import pixi.core.Pixi;
 import pixi.core.display.Container;
 import pixi.core.sprites.Sprite;
 import pony.ui.gui.StepSliderCore;
@@ -24,9 +23,7 @@ class StepSlider extends Sprite {
 	}
 
 	public inline function add(obj: Container): Void labelButton.add(obj);
-
 	private function changeXHandler(v: Float): Void labelButton.x = v;
-
 	private function changeYHandler(v: Float): Void labelButton.y = v;
 
 }

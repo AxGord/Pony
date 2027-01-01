@@ -45,10 +45,9 @@ import pony.magic.HasSignal;
 	}
 
 	public inline function closeActive(): Void {
-		if (active != -1) {
-			eClose.dispatch(objects[active], active);
-			_active = -1;
-		}
+		if (active == -1) return;
+		eClose.dispatch(objects[active], active);
+		_active = -1;
 	}
 
 	public inline function open(obj: T): Void {

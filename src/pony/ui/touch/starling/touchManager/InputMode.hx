@@ -20,7 +20,6 @@ class InputMode {
 
 	public static function init(): Void {
 		if (_initialized) return;
-
 		if (Multitouch.supportsTouchEvents) {
 			Lib.current.stage.addEventListener(flash.events.TouchEvent.TOUCH_BEGIN, touchBegins);
 			Lib.current.stage.addEventListener(flash.events.TouchEvent.TOUCH_END, touchEnds);
@@ -30,7 +29,6 @@ class InputMode {
 			Lib.current.stage.addEventListener(MouseEvent.MOUSE_DOWN, mouseInput);
 			#end
 		}
-
 		_initialized = true;
 	}
 
@@ -41,9 +39,7 @@ class InputMode {
 
 	private static function touchBegins(_): Void {
 		// if (!_touchMode) trace("TOUCH MODE");
-
 		_activeTouchesCounter++;
-
 		_touchMode = true;
 	}
 
@@ -57,10 +53,10 @@ class InputMode {
 	}
 
 	#if !disableMouseInput
+
 	private static function mouseInput(_): Void {
 		if ((_activeTouchesCounter == 0) && _touchMode && (Timer.stamp() * 1000 >= _ignoreMouseMoveUntil)) {
 			// trace("MOUSE MODE");
-
 			_touchMode = false;
 		}
 	}

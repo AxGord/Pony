@@ -20,11 +20,8 @@ class Tumbler implements HasSignal {
 	}
 
 	public inline function enable(): Void enabled = true;
-
 	public inline function disable(): Void enabled = false;
-
 	public inline function setEnabled(v: Bool): Void enabled = v;
-
 	public function sw(): Void enabled = !enabled;
 
 }

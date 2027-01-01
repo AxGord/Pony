@@ -48,7 +48,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	public inline function show(): Void visible = true;
-
 	public inline function hide(): Void visible = false;
 
 	private function visual1Handler(mode: Int, state: ButtonState): Void {

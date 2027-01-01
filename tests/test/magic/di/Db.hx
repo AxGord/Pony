@@ -4,10 +4,10 @@ import pony.magic.DI;
 
 class Db implements DI {
 
-	@:use public var settings: Settings;
-
 	/** Read in the constructor on purpose: `@:use` is assigned before the body runs. */
 	public final path: String;
+
+	@:use public var settings: Settings;
 
 	public function new() {
 		path = settings.path;

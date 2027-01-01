@@ -1,5 +1,10 @@
 package pony;
 
+typedef IntPair = SPair<Int>;
+
+typedef StrPair = SPair<String>;
+typedef UPair = SPair<UInt>;
+
 /**
  * SPair
  * @author AxGord <axgord@gmail.com>
@@ -15,7 +20,3 @@ abstract SPair<T>(Pair<T, T>) to Pair<T, T> from Pair<T, T> {
 	}
 
 }
-
-typedef IntPair = SPair<Int>;
-typedef StrPair = SPair<String>;
-typedef UPair = SPair<UInt>;

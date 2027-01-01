@@ -2,7 +2,6 @@ package pony.midi.devices;
 
 import pony.events.Signal2;
 import pony.geom.Point.IntPoint;
-import pony.ILogable;
 import pony.math.Matrix;
 import pony.midi.devices.LaunchpadColor;
 

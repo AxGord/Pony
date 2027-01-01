@@ -49,7 +49,7 @@ private typedef LastLogMessageObj = { text: String, pos: Null<PosInfos>, count: 
 		if (handleGlobalError) Browser.window.onerror = windowsErrorHandler;
 	}
 
-	public inline function get_visible(): Bool return container != null ? !container.hidden : false;
+	public inline function get_visible(): Bool return container != null && !container.hidden;
 
 	public inline function set_visible(value: Bool): Bool {
 		if (container != null) container.hidden = !value;
@@ -57,7 +57,6 @@ private typedef LastLogMessageObj = { text: String, pos: Null<PosInfos>, count: 
 	}
 
 	public inline function print(message: String): Void addLogToContainer(message, null);
-
 	public dynamic function traceFilter(pos: Null<PosInfos>): Bool return true;
 
 	public function traceHandler(v: Dynamic, ?p: PosInfos): Void {
@@ -112,12 +111,11 @@ private typedef LastLogMessageObj = { text: String, pos: Null<PosInfos>, count: 
 	}
 
 	private inline function addToContainer(s: String): Void {
-		if (container != null) {
-			if (reverse)
-				container.innerHTML = s + container.innerHTML;
-			else
-				container.innerHTML += s;
-		}
+		if (container == null) return;
+		if (reverse)
+			container.innerHTML = s + container.innerHTML;
+		else
+			container.innerHTML += s;
 	}
 
 	private function logHandler(message: String, ?pos: PosInfos): Void {

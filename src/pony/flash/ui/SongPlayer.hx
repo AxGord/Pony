@@ -12,6 +12,7 @@ import pony.time.DeltaTime;
 class SongPlayer extends MovieClip implements FLStage {
 
 	#if !starling
+
 	public var core: SongPlayerCore;
 
 	@:stage private var playBar: Bar;

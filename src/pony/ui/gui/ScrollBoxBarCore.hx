@@ -6,7 +6,6 @@ import pony.events.Signal2;
 import pony.magic.HasLink;
 import pony.magic.HasSignal;
 import pony.ui.gui.ButtonCore;
-import pony.ui.gui.SliderCore;
 
 /**
  * ScrollBoxBarCore
@@ -29,7 +28,6 @@ import pony.ui.gui.SliderCore;
 	private final slider: SliderCore;
 	private final scrollPanelSize: Float;
 
-	private var scrollerSize: Float = 0;
 	private var startPoint: Float = 0;
 
 	public function new(t: ButtonCore, scrollPanelSize: Float, totalA: Float, totalB: Float, vert: Bool, wheelSpeed: Float) {
@@ -77,7 +75,7 @@ import pony.ui.gui.SliderCore;
 			eContentPos.dispatch(0);
 			eMaskSize.dispatch(totalB);
 		} else {
-			scrollerSize = totalA * totalA / c;
+			final scrollerSize: Float = totalA * totalA / c;
 			slider.setSize(totalA - scrollerSize);
 			eSize.dispatch(scrollerSize, scrollPanelSize);
 			eMaskSize.dispatch(totalB - scrollPanelSize);
@@ -88,13 +86,9 @@ import pony.ui.gui.SliderCore;
 	}
 
 	public function wheelHandler(delta: Float): Void slider.wheelValue(delta);
-
 	public function start(p: Float): Void startPoint = slider.value + p;
-
 	public function move(p: Float): Void slider.setPosValue(startPoint - p);
-
 	private function posHandler(pos: Float): Void ePos.dispatch(pos, totalB - scrollPanelSize);
-
 	private function valueHandler(v: Float): Void eContentPos.dispatch(-v);
 
 }

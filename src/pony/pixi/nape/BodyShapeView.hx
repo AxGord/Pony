@@ -2,7 +2,6 @@ package pony.pixi.nape;
 
 import haxe.io.BytesInput;
 import pixi.core.graphics.Graphics;
-import pony.Byte;
 import pony.physics.nape.BodyShape;
 
 /**
@@ -11,7 +10,8 @@ import pony.physics.nape.BodyShape;
  */
 class BodyShapeView extends BodyBaseView<BodyShape> {
 
-	override private function drawDebug(g: Graphics): Void {
+	#if (haxe_ver < 4.2) override #end
+	private function drawDebug(g: Graphics): Void {
 		final bi: BytesInput = new BytesInput(core.sbytes);
 		final pb: Byte = bi.readByte();
 		final fp: Byte = bi.readByte();

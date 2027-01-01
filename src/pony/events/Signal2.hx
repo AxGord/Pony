@@ -68,7 +68,7 @@ abstract Signal2<T1, T2>(Priority<Listener2<T1, T2>>) from Event2<T1, T2> from P
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert1<ST1>(f: Event1<ST1> -> T1 -> T2 -> Void): Signal1<ST1> {
-		final ns = new Event1();
+		final ns: Event1<ST1> = new Event1();
 		this.add(f.bind(ns));
 		return ns;
 	}
@@ -202,7 +202,6 @@ abstract Signal2<T1, T2>(Priority<Listener2<T1, T2>>) from Event2<T1, T2> from P
 	}
 
 	private inline function directAdd(e: Listener2<T1, T2>): Signal2<T1, T2> return this.add(e);
-
 	private inline function directRemove(e: Listener2<T1, T2>): Bool return this.remove(e);
 
 	private inline function unlistenSubChange(l: Listener2<T1, T2>): Void {
@@ -223,9 +222,6 @@ abstract Signal2<T1, T2>(Priority<Listener2<T1, T2>>) from Event2<T1, T2> from P
 
 	@:op(A - B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function sub1_op(a1: T1): Signal1<T2> return sub1(a1);
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function sub2_op(a2: T2): Signal1<T1> return sub2(a2);
 
 	@:op(A / B) #if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function not_op(a1: T1): Signal2<T1, T2> return not1(a1);

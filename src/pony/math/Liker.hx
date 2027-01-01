@@ -10,6 +10,7 @@ import pony.time.DeltaTime;
 class Liker implements Declarator {
 
 	@:arg private var base: Array<Array<Float>>;
+
 	@:arg public var min: Float = 1;
 	@:arg public var max: Float = 1;
 
@@ -63,7 +64,7 @@ class Liker implements Declarator {
 				else
 					return 0;
 			} else if (a < b) {
-				final r = b - a;
+				final r: Float = b - a;
 				if (r < min)
 					k += 1 - r / min;
 				else

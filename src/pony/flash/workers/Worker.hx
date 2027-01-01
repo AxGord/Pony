@@ -18,18 +18,15 @@ import pony.time.DTimer;
  */
 class Worker implements IWorkerGatePool implements HasSignal {
 
-	public static function fromFile(f: String, cb: Worker -> Void): Void FLTools.loadBytes(f, fromBytes.bind(_, cb));
+	@:auto public var log: Signal1<String>;
 
-	public static function fromBytes(b: Bytes, cb: Worker -> Void): Void cb(new Worker(b));
+	private final lw: WorkerInput<String, Int>;
 
-	private var bgWorker: flash.system.Worker;
 	private var lock: Bool = true;
 
 	private final unlockers: List<Void -> Void> = new List<Void -> Void>();
 
-	@:auto public var log: Signal1<String>;
-
-	private final lw: WorkerInput<String, Int>;
+	private var bgWorker: flash.system.Worker;
 
 	public function new(b: Bytes): Void {
 		bgWorker = WorkerDomain.current.createWorker(b.getData(), true);
@@ -109,5 +106,8 @@ class Worker implements IWorkerGatePool implements HasSignal {
 		lock = false;
 		for (u in unlockers) u();
 	}
+
+	public static function fromFile(f: String, cb: Worker -> Void): Void FLTools.loadBytes(f, fromBytes.bind(_, cb));
+	public static function fromBytes(b: Bytes, cb: Worker -> Void): Void cb(new Worker(b));
 
 }

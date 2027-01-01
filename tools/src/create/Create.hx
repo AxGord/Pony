@@ -31,7 +31,7 @@ class Create {
 			break;
 		}
 		if (type == null) Utils.error('Wrong app type');
-		if (FileSystem.exists(Utils.MAIN_FILE)) Utils.error(Utils.MAIN_FILE + ' exists');
+		if (FileSystem.exists(Utils.MAIN_FILE)) Utils.error('${Utils.MAIN_FILE} exists');
 		final project: Project = new Project(name);
 		setProjectConfig(project, type);
 		Utils.savePonyProject(project.result());
@@ -99,6 +99,14 @@ class Create {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private static inline function createDirs(a: Array<String>): Void for (d in a) FileSystem.createDirectory(d);
+
+	private static inline function createPixiData(project: Project, vscAllow: Bool): Void {
+		createPixiProjectsData(project, vscAllow, 'pixitemplate.hx.tpl');
+	}
+
+	private static inline function createHeapsData(project: Project, vscAllow: Bool): Void {
+		createHeapsProjectsData(project, vscAllow, 'heapstemplate.hx.tpl');
+	}
 
 	private static function copyFromPony(file: String, ?to: String): Void {
 		File.copy(Tools.ponyPath() + file, Sys.getCwd() + (to != null ? to + file : file));
@@ -206,10 +214,6 @@ class Create {
 		createIndexHtml(project);
 	}
 
-	private static inline function createPixiData(project: Project, vscAllow: Bool): Void {
-		createPixiProjectsData(project, vscAllow, 'pixitemplate.hx.tpl');
-	}
-
 	private static function createPixiXmlData(project: Project, vscAllow: Bool): Void {
 		createPixiProjectsData(project, vscAllow, 'pixixmltemplate.hx.tpl');
 		saveTemplate('app.xml', 'pixixmltemplate.xml');
@@ -229,10 +233,6 @@ class Create {
 		if (vscAllow) VSCode.createHeaps(project.server.httpPort, project.build.outputPath, outputFile);
 		createIndexHtml(project);
 		if (project.hashlink.android != null) copyFromTools(testSertFile, project.build.outputPath);
-	}
-
-	private static inline function createHeapsData(project: Project, vscAllow: Bool): Void {
-		createHeapsProjectsData(project, vscAllow, 'heapstemplate.hx.tpl');
 	}
 
 	private static function createHeapsXmlData(project: Project, vscAllow: Bool): Void {

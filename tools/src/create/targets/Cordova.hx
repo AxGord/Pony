@@ -10,9 +10,9 @@ import pony.text.TextTools;
  */
 class Cordova {
 
-	private static inline final CORDOVA: String = 'cordova';
-	private static inline final DSS: String = '.DS_Store';
-	private static inline final DRW: String = 'drawable-';
+	private static final CORDOVA: String = 'cordova';
+	private static final DSS: String = '.DS_Store';
+	private static final DRW: String = 'drawable-';
 
 	public static function set(project: Project): Void {
 		Pixi.set(project);

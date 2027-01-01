@@ -2,7 +2,6 @@ package pony.net.http.modules.mmodels;
 
 import pony.db.mysql.MySQL;
 import pony.fs.Dir;
-import pony.net.http.IModule;
 import pony.net.http.WebServer;
 
 using pony.Tools;
@@ -46,25 +45,22 @@ final class MModels implements IModule {
 
 		final connectList: Map<String, ModelConnect> = [];
 
-		for (k in list.keys()) switch list[k].connect(cpq) {
+		for (k => model in list) switch model.connect(cpq) {
 			case BREAK: return BREAK;
 			case REG(obj): connectList[k] = cast obj;
 			case NOTREG:
 		}
 
 		final post: Map<String, String> = cpq.connection.mix();
-		final h: Map<String, Map<String, Map<String, String>>> = new Map<String, Map<String, Map<String, String>>>();
+		final h: Map<String, Map<String, Map<String, String>>> = [];
 		for (k in post.keys()) {
 			final a: Array<String> = k.split('.');
-			if (a.length == 3) {
-				if (!h.exists(a[0])) h.set(a[0], new Map<String, Map<String, String>>());
-				if (!h.get(a[0]).exists(a[1])) h.get(a[0]).set(a[1], new Map<String, String>());
-				h.get(a[0]).get(a[1]).set(a[2], post[k]);
-			}
+			if (a.length != 3) continue;
+			if (!h.exists(a[0])) h[a[0]] = new Map<String, Map<String, String>>();
+			if (!h[a[0]].exists(a[1])) h[a[0]][a[1]] = new Map<String, String>();
+			h[a[0]][a[1]][a[2]] = post[k];
 		}
-		for (k in h.keys()) if (list.exists(k)) {
-			if (connectList[k].action(h.get(k))) return BREAK;
-		}
+		for (k => value in h) if (list.exists(k) && connectList[k].action(value)) return BREAK;
 		return REG(cast new MModelsConnect(this, cpq, connectList));
 	}
 

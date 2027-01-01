@@ -25,338 +25,6 @@ import starling.textures.Texture;
 using pony.flash.FLTools;
 using pony.flash.starling.displayFactory.DisplayListStaticExtentions;
 
-/**
- * AtlasCreator
- * @author Maletin
- */
-class AtlasCreator {
-
-	private static inline final _border: Int = 1;
-	private static inline final _additionalBufferSize: Int = 20;
-	private static inline final _additionalBufferSizeLimit: Int = 1024;
-	private static final _loadedTextures: Map<String, TextureStorage> = initStorageMap();
-	private static final _framesLoadedTextures: Map<String, Map<Int, TextureStorage>> = [];
-
-	private final _atlases: Array<Atlas> = [];
-
-	public function new() {
-		_atlases.push(new Atlas());
-	}
-
-	public function addImage(
-		source: flash.display.DisplayObject, coordinateSpace: flash.display.DisplayObject, disposeable: Bool, frame: Null<Int> = -1,
-		ignoreCache: Bool = false
-	): Image {
-		final className: String = Type.getClassName(Type.getClass(source));
-
-		var result: Image;
-
-		var rect: Rectangle = source.getBounds(coordinateSpace);
-		rectToInt(rect);
-
-		final matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
-		final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
-
-		var texture: Texture;
-		var preloadedTextures: Dynamic = null;
-		var dPivot: Point;
-		if (frame != -1) {
-			if (!ignoreCache && _framesLoadedTextures.exists(className) && _framesLoadedTextures[className].exists(frame))
-				preloadedTextures = _framesLoadedTextures[className][frame].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
-		} else if (!ignoreCache && _loadedTextures.exists(className)) {
-			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
-		}
-		if (preloadedTextures != null) {
-			texture = preloadedTextures.data;
-			dPivot = preloadedTextures.dPivot;
-			// trace("Using existing texture");
-		} else {
-			final drawResult: Dynamic = draw(source, coordinateSpace);
-
-			final nonAlphaRect: Rectangle = drawResult.nonAlphaRect;
-
-			final textureBase: Dynamic = createTexture(
-				drawResult.bitmapData, drawResult.bitmapDataRect, !disposeable, drawResult.restorationCallback
-			);
-
-			texture = new SubTexture(textureBase.texture, textureBase.addedTo, disposeable);
-
-			dPivot = new Point(_border - nonAlphaRect.x - rect.x + matrixPoint.x, _border - nonAlphaRect.y - rect.y + matrixPoint.y);
-		}
-
-		result = new Image(texture);
-
-		result.pivotX = dPivot.x;
-		result.pivotY = dPivot.y;
-
-		result.x = matrixPoint.x;
-		result.y = matrixPoint.y;
-		if (frame != -1) {
-			if (!_framesLoadedTextures.exists(className) || !_framesLoadedTextures[className].exists(frame)) {
-				if (!_framesLoadedTextures.exists(className)) _framesLoadedTextures[className] = new Map<Int, TextureStorage>();
-				_framesLoadedTextures[className][frame] = new TextureStorage();
-			}
-			_framesLoadedTextures[className][frame].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, texture, dPivot);
-		} else {
-			if (!_loadedTextures.exists(className)) _loadedTextures[className] = new TextureStorage();
-			_loadedTextures[className].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, texture, dPivot);
-		}
-		return result;
-	}
-
-	public function addClip(source: flash.display.MovieClip, coordinateSpace: flash.display.DisplayObject, disposeable: Bool): MovieClip {
-		var textures: Vector<Texture>;
-
-		source.gotoAndStop(1);
-		var maxRect: Rectangle = null;
-		var rect: Rectangle;
-		final className: String = Type.getClassName(Type.getClass(source));
-		var matrix: Matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
-
-		var preloadedTextures: Dynamic = null;
-		var dPivot: Point = null;
-
-		if (_loadedTextures.exists(className))
-			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
-		if (preloadedTextures != null) {
-			textures = preloadedTextures.data;
-			dPivot = preloadedTextures.dPivot;
-			// trace("Using existing textures");
-		} else {
-			textures = new Vector<Texture>();
-			final rects: Array<Rectangle> = [];
-			final addedRects: Array<Rectangle> = [];
-			final addedTextures: Array<Texture> = [];
-
-			for (i in 0...source.totalFrames) {
-				source.gotoAndStop(i + 1); // Because first frame on a flash timeline is 1, not 0
-
-				// Sync childrens
-				for (ch in source.childrens()) if (Std.is(ch, flash.display.MovieClip))
-					cast(ch, flash.display.MovieClip).gotoAndStop(i + 1);
-
-				rect = source.getBounds(coordinateSpace);
-				rectToInt(rect);
-
-				if (source.numChildren == 0) {
-					rects.push(null);
-					addedRects.push(null);
-					addedTextures.push(null);
-
-					continue;
-				}
-
-				matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
-
-				final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
-
-				matrix.translate(_additionalBufferSize - rect.x, _additionalBufferSize - rect.y);
-
-				final drawResult: Dynamic = draw(source, coordinateSpace);
-
-				final nonAlphaRect: Rectangle = drawResult.nonAlphaRect;
-
-				final textureBase: Dynamic = createTexture(
-					drawResult.bitmapData, drawResult.bitmapDataRect, !disposeable,
-					frameRestorationCallback.bind(source, i, drawResult.restorationCallback)
-				);
-
-				nonAlphaRect.x -= matrixPoint.x - rect.x;
-				nonAlphaRect.y -= matrixPoint.y - rect.y;
-
-				rects.push(nonAlphaRect);
-				addedRects.push(textureBase.addedTo);
-				addedTextures.push(textureBase.texture);
-			}
-
-			var maxRect: Rectangle = null;
-
-			for (i in 0...rects.length) {
-				final currentRect: Rectangle = rects[i];
-
-				if (currentRect == null) continue;
-
-				if (maxRect == null) {
-					maxRect = rects[i].clone();
-					continue;
-				}
-
-				if (maxRect.top > currentRect.top) maxRect.top = currentRect.top;
-				if (maxRect.left > currentRect.left) maxRect.left = currentRect.left;
-				if (maxRect.bottom < currentRect.bottom) maxRect.bottom = currentRect.bottom;
-				if (maxRect.right < currentRect.right) maxRect.right = currentRect.right;
-			}
-
-			for (i in 0...addedTextures.length) {
-				if (addedTextures[i] == null) {
-					textures.push(new SubTexture(Texture.fromColor(maxRect.width, maxRect.height, 0x0), maxRect, true, maxRect));
-				} else {
-					final currentRect: Rectangle = rects[i];
-					final frame: Rectangle = new Rectangle(
-						maxRect.x - currentRect.x, maxRect.y - currentRect.y, maxRect.width, maxRect.height
-					);
-					textures.push(new SubTexture(addedTextures[i], addedRects[i], disposeable, frame));
-				}
-
-				if (dPivot != null) continue;
-				source.gotoAndStop(i + 1);
-				dPivot = new Point(_border - maxRect.x, _border - maxRect.y);
-			}
-		}
-
-		source.gotoAndStop(1);
-		matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
-		final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
-
-		if (!_loadedTextures.exists(className)) _loadedTextures[className] = new TextureStorage();
-		_loadedTextures[className].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, textures, dPivot);
-
-		final clip: MovieClip = new MovieClip(textures, 60);
-
-		clip.pivotX = dPivot.x;
-		clip.pivotY = dPivot.y;
-
-		clip.x = matrixPoint.x;
-		clip.y = matrixPoint.y;
-
-		return clip;
-	}
-
-	public function showAtlases(): Void {
-		for (i in 0..._atlases.length) _atlases[i].drawOnScreen();
-	}
-
-	public function generate(): Void {
-		_atlases[_atlases.length - 1].generate(false);
-	}
-
-	private function draw(source: flash.display.DisplayObject, coordinateSpace: flash.display.DisplayObject): Dynamic {
-		var additionalSize: Int = _additionalBufferSize;
-
-		var rect: Rectangle = source.getBounds(coordinateSpace);
-		rectToInt(rect);
-
-		final matrix: Matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
-
-		matrix.translate(additionalSize - rect.x, additionalSize - rect.y);
-
-		while (additionalSize < _additionalBufferSizeLimit) {
-			var buffer: BitmapData = ReusableBitmapData.getPowTwo(
-				Std.int(rect.width + additionalSize * 2), Std.int(rect.height + additionalSize * 2)
-			);
-			buffer.draw(source, matrix, null, null, null, true);
-
-			var bufferRect: Rectangle = buffer.getColorBoundsRect(0xFF000000, 0x00000000, false);
-			final nonAlphaRect: Rectangle = bufferRect.clone();
-
-			nonAlphaRect.x -= additionalSize;
-			nonAlphaRect.y -= additionalSize;
-
-			if (
-				(bufferRect.left == 0 || bufferRect.top == 0 || bufferRect.right == buffer.width || bufferRect.bottom == buffer.height)
-				&& bufferRect.width != 0 && bufferRect.height != 0
-			) {
-				matrix.translate(additionalSize, additionalSize); // Works ONLY FOR x2!
-				additionalSize *= 2;
-
-				// matrix.translate(-additionalSize, -additionalSize);//Works for every multiplier
-				// additionalSize *= 3;
-				// matrix.translate(additionalSize, additionalSize);
-			} else {
-				// TODO support for larger textures?
-				if (bufferRect.width > Atlas.size - 2 * _border) bufferRect.width = nonAlphaRect.width = Atlas.size - 2 * _border;
-				if (bufferRect.height > Atlas.size - 2 * _border) bufferRect.height = nonAlphaRect.height = Atlas.size - 2 * _border;
-				return {
-					nonAlphaRect: nonAlphaRect,
-					bitmapData: buffer,
-					bitmapDataRect: bufferRect,
-					restorationCallback: bitmapDataRestorationCallback.bind(
-						Std.int(rect.width + additionalSize * 2), Std.int(rect.height + additionalSize * 2), source, matrix
-					)
-				};
-			}
-		}
-
-		throw 'Object $source is too big';
-	}
-
-	private function bitmapDataRestorationCallback(sizeX: Int, sizeY: Int, source: DisplayObject, matrix: Matrix): BitmapData {
-		var result: BitmapData = ReusableBitmapData.getPowTwo(sizeX, sizeY);
-		result.draw(source, matrix, null, null, null, true);
-		return result;
-	}
-
-	private function frameRestorationCallback(source: flash.display.MovieClip, frame: Int, callback: Void -> BitmapData): BitmapData {
-		source.gotoAndStop(frame + 1);
-		return callback();
-	}
-
-	private function createTexture(
-		bitmapData: BitmapData, area: Rectangle, toAtlas: Bool, ?restorationCallback: Void -> BitmapData
-	): Dynamic {
-		if (toAtlas) {
-			var addedTo: Rectangle = _atlases[_atlases.length - 1].add(bitmapData, area, restorationCallback);
-			if (addedTo == null) {
-				_atlases.push(new Atlas());
-				addedTo = _atlases[_atlases.length - 1].add(bitmapData, area, restorationCallback);
-			}
-
-			return { texture: _atlases[_atlases.length - 1].texture, addedTo: addedTo };
-		}
-		area = area.clone();
-
-		area.top -= AtlasCreator.getBorder();
-		area.left -= AtlasCreator.getBorder();
-		area.bottom += AtlasCreator.getBorder();
-		area.right += AtlasCreator.getBorder();
-
-		var texture: Texture = null;
-
-		if (area.width > bitmapData.width * 0.5 && area.height > bitmapData.height * 0.5) {
-			// Can't place it in a smaller bitmapData
-			texture = Texture.fromBitmapData(bitmapData, false);
-			texture.root.onRestore = function(): Void {
-				final bmpd = restorationCallback();
-				texture.root.uploadBitmapData(bmpd);
-			}
-			return { texture: texture, addedTo: area };
-		}
-		var smallerBitmapData: BitmapData = ReusableBitmapData.getPowTwo(cast area.width, cast area.height);
-		smallerBitmapData.copyPixels(bitmapData, area, new Point(0, 0));
-
-		texture = Texture.fromBitmapData(smallerBitmapData, false);
-		area.x = area.y = 0;
-
-		texture.root.onRestore = function(): Void {
-			final bmpd = restorationCallback();
-			var smallerBmpd: BitmapData = ReusableBitmapData.getPowTwo(cast area.width, cast area.height);
-			smallerBmpd.copyPixels(bmpd, area, new Point(0, 0));
-			texture.root.uploadBitmapData(smallerBmpd);
-		}
-		return { texture: texture, addedTo: area };
-	}
-
-	public static inline function getBorder(): Int return _border;
-
-	private static function initStorageMap(): Map<String, TextureStorage> {
-		final result: Map<String, TextureStorage> = [];
-		result['flash.display.MovieClip'] = new TextureStorage(false);
-		result['flash.text.StaticText'] = new TextureStorage(false);
-		result['flash.text.TextField'] = new TextureStorage(false);
-		result['flash.display.Shape'] = new TextureStorage(false);
-
-		return result;
-	}
-
-	private static function rectToInt(rect: Rectangle): Void {
-		rect.top = Math.floor(rect.top);
-		rect.left = Math.floor(rect.left);
-		rect.bottom = Math.ceil(rect.bottom);
-		rect.right = Math.ceil(rect.right);
-	}
-
-}
-
 private class Atlas {
 
 	public static var size: Int = 2048;
@@ -365,8 +33,9 @@ private class Atlas {
 
 	public var pack: MaxRectsBinPack = new MaxRectsBinPack(size, size, false);
 	public var texture: Texture = Texture.empty(size, size, true, false, false, 1);
-	public var upToDate: Bool = false;
-	public var full: Bool = false;
+
+	public var upToDate(default, null): Bool = false;
+	public var full(default, null): Bool = false;
 
 	private final _bitmapDataRestoration: Array<BitmapData -> Void> = [];
 
@@ -406,16 +75,13 @@ private class Atlas {
 
 	public function generate(finalize: Bool): Void {
 		if (upToDate) return;
-
 		texture.root.uploadBitmapData(lastActiveAtlasBmpd);
-
 		upToDate = true;
-
 		if (finalize) full = true;
 	}
 
 	public function drawOnScreen(): Void {
-		var debugImage: Image = new Image(texture);
+		final debugImage: Image = new Image(texture);
 		debugImage.touchable = true;
 		untyped Starling.current.root.addChild(debugImage);
 		TouchManager.addListener(debugImage, _ -> debugImage.startUniversalDrag(), [TouchEventType.Down]);
@@ -423,7 +89,7 @@ private class Atlas {
 	}
 
 	private function textureRestore(): Void {
-		var bitmapData = ReusableBitmapData.getPowTwo(size, size);
+		final bitmapData = ReusableBitmapData.getPowTwo(size, size);
 		for (i in 0..._bitmapDataRestoration.length) _bitmapDataRestoration[i](bitmapData);
 		texture.root.uploadBitmapData(bitmapData);
 	}
@@ -445,25 +111,20 @@ private class TextureStorage {
 
 	public function add(a: Float, b: Float, c: Float, d: Float, filters: Dynamic, data: Dynamic, dPivot: Point): Void {
 		if (!_allowsAddition) return;
-
 		if (get(a, b, c, d, filters) == null) _textures.push({ a: a, b: b, c: c, d: d, filters: filters, data: data, dPivot: dPivot });
 	}
 
 	public function get(a: Float, b: Float, c: Float, d: Float, filters: Dynamic): Dynamic {
 		if (!_allowsAddition) return null;
-
-		for (i => texture in _textures)
+		for (texture in _textures)
 			if ((texture.a == a) && (texture.b == b) && (texture.c == c) && (texture.d == d) && (filtersEqual(texture.filters, filters)))
 				return texture;
-
 		return null;
 	}
 
 	public function filtersEqual(a: Dynamic, b: Dynamic): Bool {
 		if (a.length != b.length) return false;
-
 		for (i in 0...a.length) if (Type.getClass(a[i]) != Type.getClass(b[i])) return false;
-
 		for (i in 0...a.length) switch Type.getClass(a[i]) {
 			case BevelFilter:
 				if (a[i].angle != b[i].angle) return false;
@@ -520,8 +181,333 @@ private class TextureStorage {
 			case _:
 				return false;
 		}
-
 		return true;
+	}
+
+}
+
+/**
+ * AtlasCreator
+ * @author Maletin
+ */
+class AtlasCreator {
+
+	private static inline final _border: Int = 1;
+	private static inline final _additionalBufferSize: Int = 20;
+	private static inline final _additionalBufferSizeLimit: Int = 1024;
+	private static final _loadedTextures: Map<String, TextureStorage> = initStorageMap();
+	private static final _framesLoadedTextures: Map<String, Map<Int, TextureStorage>> = [];
+
+	private final _atlases: Array<Atlas> = [];
+
+	public function new() {
+		_atlases.push(new Atlas());
+	}
+
+	public function addImage(
+		source: flash.display.DisplayObject, coordinateSpace: flash.display.DisplayObject, disposeable: Bool, frame: Null<Int> = -1,
+		ignoreCache: Bool = false
+	): Image {
+		final className: String = Type.getClassName(Type.getClass(source));
+
+		var result: Image;
+
+		final rect: Rectangle = source.getBounds(coordinateSpace);
+		rectToInt(rect);
+
+		final matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
+		final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
+
+		var texture: Texture;
+		var preloadedTextures: Dynamic = null;
+		var dPivot: Point;
+		if (frame != -1) {
+			if (!ignoreCache && _framesLoadedTextures.exists(className) && _framesLoadedTextures[className].exists(frame))
+				preloadedTextures = _framesLoadedTextures[className][frame].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
+		} else if (!ignoreCache && _loadedTextures.exists(className)) {
+			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
+		}
+		if (preloadedTextures != null) {
+			texture = preloadedTextures.data;
+			dPivot = preloadedTextures.dPivot;
+			// trace("Using existing texture");
+		} else {
+			final drawResult: Dynamic = draw(source, coordinateSpace);
+			final nonAlphaRect: Rectangle = drawResult.nonAlphaRect;
+			final textureBase: Dynamic = createTexture(
+				drawResult.bitmapData, drawResult.bitmapDataRect, !disposeable, drawResult.restorationCallback
+			);
+			texture = new SubTexture(textureBase.texture, textureBase.addedTo, disposeable);
+			dPivot = new Point(_border - nonAlphaRect.x - rect.x + matrixPoint.x, _border - nonAlphaRect.y - rect.y + matrixPoint.y);
+		}
+
+		result = new Image(texture);
+
+		result.pivotX = dPivot.x;
+		result.pivotY = dPivot.y;
+
+		result.x = matrixPoint.x;
+		result.y = matrixPoint.y;
+		if (frame != -1) {
+			if (!_framesLoadedTextures.exists(className) || !_framesLoadedTextures[className].exists(frame)) {
+				if (!_framesLoadedTextures.exists(className)) _framesLoadedTextures[className] = new Map<Int, TextureStorage>();
+				_framesLoadedTextures[className][frame] = new TextureStorage();
+			}
+			_framesLoadedTextures[className][frame].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, texture, dPivot);
+		} else {
+			if (!_loadedTextures.exists(className)) _loadedTextures[className] = new TextureStorage();
+			_loadedTextures[className].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, texture, dPivot);
+		}
+		return result;
+	}
+
+	public function addClip(source: flash.display.MovieClip, coordinateSpace: flash.display.DisplayObject, disposeable: Bool): MovieClip {
+		var textures: Vector<Texture>;
+
+		source.gotoAndStop(1);
+		final className: String = Type.getClassName(Type.getClass(source));
+		var matrix: Matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
+
+		var preloadedTextures: Dynamic = null;
+		var dPivot: Point = null;
+
+		if (_loadedTextures.exists(className))
+			preloadedTextures = _loadedTextures[className].get(matrix.a, matrix.b, matrix.c, matrix.d, source.filters);
+		if (preloadedTextures != null) {
+			textures = preloadedTextures.data;
+			dPivot = preloadedTextures.dPivot;
+			// trace("Using existing textures");
+		} else {
+			textures = new Vector<Texture>();
+			final rects: Array<Rectangle> = [];
+			final addedRects: Array<Rectangle> = [];
+			final addedTextures: Array<Texture> = [];
+
+			for (i in 0...source.totalFrames) {
+				source.gotoAndStop(i + 1); // Because first frame on a flash timeline is 1, not 0
+
+				// Sync childrens
+				for (ch in source.childrens()) if (Std.is(ch, flash.display.MovieClip))
+					cast(ch, flash.display.MovieClip).gotoAndStop(i + 1);
+
+				final rect: Rectangle = source.getBounds(coordinateSpace);
+				rectToInt(rect);
+
+				if (source.numChildren == 0) {
+					rects.push(null);
+					addedRects.push(null);
+					addedTextures.push(null);
+
+					continue;
+				}
+
+				matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
+
+				final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
+
+				matrix.translate(_additionalBufferSize - rect.x, _additionalBufferSize - rect.y);
+
+				final drawResult: Dynamic = draw(source, coordinateSpace);
+
+				final nonAlphaRect: Rectangle = drawResult.nonAlphaRect;
+
+				final textureBase: Dynamic = createTexture(
+					drawResult.bitmapData, drawResult.bitmapDataRect, !disposeable,
+					frameRestorationCallback.bind(source, i, drawResult.restorationCallback)
+				);
+
+				nonAlphaRect.x -= matrixPoint.x - rect.x;
+				nonAlphaRect.y -= matrixPoint.y - rect.y;
+
+				rects.push(nonAlphaRect);
+				addedRects.push(textureBase.addedTo);
+				addedTextures.push(textureBase.texture);
+			}
+
+			var rectangle: Rectangle = null;
+
+			for (rect in rects) {
+				final currentRect: Rectangle = rect;
+
+				if (currentRect == null) continue;
+
+				if (rectangle == null) {
+					rectangle = rect.clone();
+					continue;
+				}
+
+				if (rectangle.top > currentRect.top) rectangle.top = currentRect.top;
+				if (rectangle.left > currentRect.left) rectangle.left = currentRect.left;
+				if (rectangle.bottom < currentRect.bottom) rectangle.bottom = currentRect.bottom;
+				if (rectangle.right < currentRect.right) rectangle.right = currentRect.right;
+			}
+
+			for (i => addedTexture in addedTextures) {
+				if (addedTexture == null) {
+					textures.push(new SubTexture(Texture.fromColor(rectangle.width, rectangle.height, 0x0), rectangle, true, rectangle));
+				} else {
+					final currentRect: Rectangle = rects[i];
+					final frame: Rectangle = new Rectangle(
+						rectangle.x - currentRect.x, rectangle.y - currentRect.y, rectangle.width, rectangle.height
+					);
+					textures.push(new SubTexture(addedTexture, addedRects[i], disposeable, frame));
+				}
+
+				if (dPivot != null) continue;
+				source.gotoAndStop(i + 1);
+				dPivot = new Point(_border - rectangle.x, _border - rectangle.y);
+			}
+		}
+
+		source.gotoAndStop(1);
+		matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
+		final matrixPoint: Point = matrix.transformPoint(new Point(0, 0));
+
+		if (!_loadedTextures.exists(className)) _loadedTextures[className] = new TextureStorage();
+		_loadedTextures[className].add(matrix.a, matrix.b, matrix.c, matrix.d, source.filters, textures, dPivot);
+
+		final clip: MovieClip = new MovieClip(textures, 60);
+
+		clip.pivotX = dPivot.x;
+		clip.pivotY = dPivot.y;
+
+		clip.x = matrixPoint.x;
+		clip.y = matrixPoint.y;
+
+		return clip;
+	}
+
+	public function showAtlases(): Void {
+		for (i in 0..._atlases.length) _atlases[i].drawOnScreen();
+	}
+
+	public function generate(): Void {
+		_atlases[_atlases.length - 1].generate(false);
+	}
+
+	private function draw(source: flash.display.DisplayObject, coordinateSpace: flash.display.DisplayObject): Dynamic {
+		var additionalSize: Int = _additionalBufferSize;
+
+		final rect: Rectangle = source.getBounds(coordinateSpace);
+		rectToInt(rect);
+
+		final matrix: Matrix = StarlingConverter.matrixCalculation(source, coordinateSpace);
+
+		matrix.translate(additionalSize - rect.x, additionalSize - rect.y);
+
+		while (additionalSize < _additionalBufferSizeLimit) {
+			final buffer: BitmapData = ReusableBitmapData.getPowTwo(
+				Std.int(rect.width + additionalSize * 2), Std.int(rect.height + additionalSize * 2)
+			);
+			buffer.draw(source, matrix, null, null, null, true);
+
+			final bufferRect: Rectangle = buffer.getColorBoundsRect(0xFF000000, 0x00000000, false);
+			final nonAlphaRect: Rectangle = bufferRect.clone();
+
+			nonAlphaRect.x -= additionalSize;
+			nonAlphaRect.y -= additionalSize;
+
+			if (
+				(bufferRect.left == 0 || bufferRect.top == 0 || bufferRect.right == buffer.width || bufferRect.bottom == buffer.height)
+				&& bufferRect.width != 0 && bufferRect.height != 0
+			) {
+				matrix.translate(additionalSize, additionalSize); // Works ONLY FOR x2!
+				additionalSize *= 2;
+
+				// matrix.translate(-additionalSize, -additionalSize);//Works for every multiplier
+				// additionalSize *= 3;
+				// matrix.translate(additionalSize, additionalSize);
+			} else {
+				// TODO support for larger textures?
+				if (bufferRect.width > Atlas.size - 2 * _border) bufferRect.width = nonAlphaRect.width = Atlas.size - 2 * _border;
+				if (bufferRect.height > Atlas.size - 2 * _border) bufferRect.height = nonAlphaRect.height = Atlas.size - 2 * _border;
+				return {
+					nonAlphaRect: nonAlphaRect,
+					bitmapData: buffer,
+					bitmapDataRect: bufferRect,
+					restorationCallback: bitmapDataRestorationCallback.bind(
+						Std.int(rect.width + additionalSize * 2), Std.int(rect.height + additionalSize * 2), source, matrix
+					)
+				};
+			}
+		}
+
+		throw 'Object $source is too big';
+	}
+
+	private function bitmapDataRestorationCallback(sizeX: Int, sizeY: Int, source: DisplayObject, matrix: Matrix): BitmapData {
+		final result: BitmapData = ReusableBitmapData.getPowTwo(sizeX, sizeY);
+		result.draw(source, matrix, null, null, null, true);
+		return result;
+	}
+
+	private function frameRestorationCallback(source: flash.display.MovieClip, frame: Int, callback: Void -> BitmapData): BitmapData {
+		source.gotoAndStop(frame + 1);
+		return callback();
+	}
+
+	private function createTexture(
+		bitmapData: BitmapData, area: Rectangle, toAtlas: Bool, ?restorationCallback: Void -> BitmapData
+	): Dynamic {
+		if (toAtlas) {
+			var addedTo: Rectangle = _atlases[_atlases.length - 1].add(bitmapData, area, restorationCallback);
+			if (addedTo == null) {
+				_atlases.push(new Atlas());
+				addedTo = _atlases[_atlases.length - 1].add(bitmapData, area, restorationCallback);
+			}
+
+			return { texture: _atlases[_atlases.length - 1].texture, addedTo: addedTo };
+		}
+		area = area.clone();
+
+		area.top -= AtlasCreator.getBorder();
+		area.left -= AtlasCreator.getBorder();
+		area.bottom += AtlasCreator.getBorder();
+		area.right += AtlasCreator.getBorder();
+
+		var texture: Texture = null;
+
+		if (area.width > bitmapData.width * 0.5 && area.height > bitmapData.height * 0.5) {
+			// Can't place it in a smaller bitmapData
+			texture = Texture.fromBitmapData(bitmapData, false);
+			texture.root.onRestore = function(): Void {
+				final bmpd = restorationCallback();
+				texture.root.uploadBitmapData(bmpd);
+			}
+			return { texture: texture, addedTo: area };
+		}
+		final smallerBitmapData: BitmapData = ReusableBitmapData.getPowTwo(cast area.width, cast area.height);
+		smallerBitmapData.copyPixels(bitmapData, area, new Point(0, 0));
+
+		texture = Texture.fromBitmapData(smallerBitmapData, false);
+		area.x = area.y = 0;
+
+		texture.root.onRestore = function(): Void {
+			final bmpd = restorationCallback();
+			final smallerBmpd: BitmapData = ReusableBitmapData.getPowTwo(cast area.width, cast area.height);
+			smallerBmpd.copyPixels(bmpd, area, new Point(0, 0));
+			texture.root.uploadBitmapData(smallerBmpd);
+		}
+		return { texture: texture, addedTo: area };
+	}
+
+	public static inline function getBorder(): Int return _border;
+
+	private static function initStorageMap(): Map<String, TextureStorage> {
+		final result: Map<String, TextureStorage> = [];
+		result['flash.display.MovieClip'] = new TextureStorage(false);
+		result['flash.text.StaticText'] = new TextureStorage(false);
+		result['flash.text.TextField'] = new TextureStorage(false);
+		result['flash.display.Shape'] = new TextureStorage(false);
+
+		return result;
+	}
+
+	private static function rectToInt(rect: Rectangle): Void {
+		rect.top = Math.floor(rect.top);
+		rect.left = Math.floor(rect.left);
+		rect.bottom = Math.ceil(rect.bottom);
+		rect.right = Math.ceil(rect.right);
 	}
 
 }

@@ -3,17 +3,6 @@ package magic;
 import massive.munit.Assert;
 import pony.magic.SuperPuper;
 
-class SuperPuperTest {
-
-	@Test public function testExample(): Void {
-		final obj: SecondChildClass = new SecondChildClass();
-		var result;
-		obj.test('Hello', r -> result = r);
-		Assert.areEqual(result, 'Hello world!');
-	}
-
-}
-
 final class SecondChildClass extends ChildClass {
 
 	override public function test(arg: String, cb: String -> Void): Void {
@@ -40,6 +29,17 @@ class BaseClass implements SuperPuper {
 
 	@:puper public function test(arg: String, cb: String -> Void): Void {
 		cb('$arg!');
+	}
+
+}
+
+class SuperPuperTest {
+
+	@Test public function testExample(): Void {
+		final obj: SecondChildClass = new SecondChildClass();
+		var result;
+		obj.test('Hello', r -> result = r);
+		Assert.areEqual(result, 'Hello world!');
 	}
 
 }

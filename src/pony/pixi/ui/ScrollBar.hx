@@ -4,7 +4,6 @@ import pixi.core.display.DisplayObject.DestroyOptions;
 import pixi.core.sprites.Sprite;
 import pony.events.Signal0;
 import pony.geom.Point;
-import pony.pixi.ui.Bar;
 import pony.ui.touch.pixi.Touchable;
 import pony.ui.touch.Touch;
 
@@ -15,8 +14,7 @@ import pony.ui.touch.Touch;
 class ScrollBar extends Sprite {
 
 	public var pos(default, set): Int = 0;
-
-	public var onReady: Signal0;
+	public var onReady(default, null): Signal0;
 
 	private final totalSize: Float;
 	private final vert: Bool;
@@ -33,7 +31,7 @@ class ScrollBar extends Sprite {
 		super();
 		this.vert = vert;
 		totalSize = size;
-		final point = vert ? new Point(0, size) : new Point(size, 0);
+		final point: Point<Int> = vert ? new Point(0, size) : new Point(size, 0);
 		bar = new Bar(point, begin, body, offset, false, useSpriteSheet, creep);
 		addChild(bar);
 		onReady = bar.onReady;
@@ -51,6 +49,8 @@ class ScrollBar extends Sprite {
 		return pos;
 	}
 
+	public inline function scroll(delta: Int): Void pos += delta;
+
 	public function updateContent(size: Float): Void {
 		contentSize = size;
 		bar.core.percent = size > totalSize ? totalSize / size : 1;
@@ -59,8 +59,6 @@ class ScrollBar extends Sprite {
 	}
 
 	public dynamic function onChangePosition(v: Int): Void {}
-
-	public inline function scroll(delta: Int): Void pos += delta;
 
 	public function setTouchable(t: Touchable): Void {
 		touchable = t;

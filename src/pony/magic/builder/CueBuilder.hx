@@ -5,6 +5,7 @@ using StringTools;
 import haxe.macro.Expr.Metadata;
 import haxe.macro.Type.ClassType;
 import haxe.macro.Type.Ref;
+import pony.math.MathTools;
 #if macro
 import haxe.macro.Context;
 import haxe.macro.Expr;
@@ -25,8 +26,9 @@ using pony.macro.Tools;
 class CueBuilder {
 
 	#if macro
-	private static inline final INDEX: String = 'INDEX';
-	private static inline final TITLE: String = 'TITLE ';
+
+	private static final INDEX: String = 'INDEX';
+	private static final TITLE: String = 'TITLE ';
 	#end
 
 	macro public static function build(): Array<Field> {
@@ -53,7 +55,7 @@ class CueBuilder {
 			title = title.replace('/', '_').replace(' ', '_');
 			data.push(new Pair(title, Time.fromString(time)));
 		}
-		data.sort((a, b) -> a.b - b.b);
+		data.sort((a, b) -> MathTools.compare(a.b, b.b));
 
 		final fields: Array<Field> = Context.getBuildFields();
 

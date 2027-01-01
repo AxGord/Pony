@@ -18,9 +18,11 @@ class Exterface implements Dynamic<Exterface> implements pony.magic.HasSignal {
 	public var name(default, null): String;
 
 	#if !macro
+
 	@:auto public var signal: Signal2<Dynamic, Dynamic>;
 
 	public static var get: Exterface = new Exterface();
+
 	private static var map: Map<String, Exterface> = [];
 
 	private function new(?name: String) {
@@ -39,7 +41,7 @@ class Exterface implements Dynamic<Exterface> implements pony.magic.HasSignal {
 
 	public static function regLog(): Void {
 		#if !debug
-		Log.trace = function(m: Dynamic, ?p: PosInfos): Void get.log.call(p.fileName + ':' + p.lineNumber + ': ' + m);
+		Log.trace = function(m: Dynamic, ?p: PosInfos): Void get.log.call('${p.fileName}:${p.lineNumber}: $m');
 		#end
 	}
 
@@ -75,6 +77,7 @@ class Exterface implements Dynamic<Exterface> implements pony.magic.HasSignal {
 	}
 
 	#if debug
+
 	public function _trace(t: Dynamic): Dynamic {
 		trace('Call $name: $t');
 		return null;

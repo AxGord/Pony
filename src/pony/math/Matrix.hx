@@ -10,9 +10,7 @@ import pony.geom.Point;
 @:nullSafety(Strict) abstract Matrix<T>(Array<Array<T>>) from Array<Array<T>> to Array<Array<T>> {
 
 	public inline function get(p: Point<Int>): T return this[p.x][p.y];
-
 	public inline function set(p: Point<Int>, value: T): T return this[p.x][p.y] = value;
-
 	public function cut(x: Int, y: Int): Matrix<T> return [ for (i in 0...x) [ for (j in 0...y) this[i][j] ] ];
 
 	public function hor(d: Int): Matrix<T> {
@@ -38,7 +36,7 @@ import pony.geom.Point;
 	 * Creates a new List by applying function `f` to all matrix elements.
 	 * The order of elements is preserved.
 	**/
-	public function map<B>(f: T -> B): Matrix<B> return [ for (x in this) [ for (y in x) f(y) ] ];
+	public function map<B>(f: T -> B): Matrix<B> return [ for (x in this) x.map(y -> f(y)) ];
 
 	public function indexOf(e: T): Null<Point<Int>> {
 		for (x in 0...this.length) {
@@ -68,6 +66,7 @@ import pony.geom.Point;
 	}
 
 	#if (haxe_ver >= '4.0.0')
+
 	extern public inline function keyValueIterator(): KeyValueIterator<Point<UInt>, T> {
 		var x: UInt = 0;
 		var y: UInt = 0;

@@ -40,7 +40,7 @@ private typedef ImageminResult = Array<ImageminResultEntry>;
 			? [JPG, PNG, WEBP]
 			: @:nullSafety(Off) cfg.format.split(',').map(StringTools.trim);
 		log('Formats: ${formats.join(', ')}');
-		if (formats.indexOf(JPG) != -1 || (cfg.jpgfrompng && formats.indexOf(PNG) != -1)) {
+		if (formats.contains(JPG) || (cfg.jpgfrompng && formats.contains(PNG))) {
 			final dir: Dir = cfg.from;
 			var filter: String = '.$JPG';
 			if (cfg.jpgfrompng) filter += ' .$JPG';
@@ -67,17 +67,16 @@ private typedef ImageminResult = Array<ImageminResultEntry>;
 				});
 			}
 		}
-		if (formats.indexOf(PNG) != -1) {
+		if (formats.contains(PNG)) {
 			tasks.add();
 			var target: Array<String> = [];
-			if (cfg.ignore.length > 0) {
+			if (cfg.ignore.length > 0)
 				for (f in from) {
 					f = f.substr(0, -2);
 					for (file in (f: Dir).files('.png')) if (!cfg.ignore.contains(file.first)) target.push(file.first);
 				}
-			} else {
+			else
 				target = from.addToStringsEnd(PNG);
-			}
 
 			if (cfg.pngq == null) {
 				pngpack(target, cfg.to);
@@ -90,55 +89,52 @@ private typedef ImageminResult = Array<ImageminResultEntry>;
 					.then(_pngpack.bind(cfg.to));
 			}
 		}
-		if (formats.indexOf(WEBP) != -1 || (cfg.webpfrompng && formats.indexOf(PNG) != -1)) {
-			tasks.add();
-			final cformats: Array<String> = [];
-			if (cfg.webpfrompng) {
-				cformats.push(PNG);
-				// Fnt helper
-				final ext: String = '.fnt';
-				for (file in from) {
-					final d: Dir = file.substr(0, -2);
-					for (f in d.files(ext)) {
-						final ef: File = (f.fullDir + f.shortName).first + '.$PNG';
-						if (!ef.exists) continue;
-						final nf: File = cfg.to + f.shortName + '_$WEBP' + ext;
-						nf.createWays();
-						final shn: String = f.shortName + '.$WEBP';
-						log(f.name + ': ' + ef.name + ' -> ' + shn);
-						nf.content = (
-							@:nullSafety(Off)
-							(f.content: String)
-						).replaceInQuote(ef.name, shn).replaceInSingleQuote(ef.name, shn);
-					}
+		if (!formats.contains(WEBP) && (!cfg.webpfrompng || !formats.contains(PNG))) return;
+		tasks.add();
+		final cformats: Array<String> = [];
+		if (cfg.webpfrompng) {
+			cformats.push(PNG);
+			// Fnt helper
+			final ext: String = '.fnt';
+			for (file in from) {
+				final d: Dir = file.substr(0, -2);
+				for (f in d.files(ext)) {
+					final ef: File = (f.fullDir + f.shortName).first + '.$PNG';
+					if (!ef.exists) continue;
+					final nf: File = cfg.to + f.shortName + '_$WEBP' + ext;
+					nf.createWays();
+					final shn: String = f.shortName + '.$WEBP';
+					log(f.name + ': ' + ef.name + ' -> ' + shn);
+					nf.content = (
+						@:nullSafety(Off)
+						(f.content: String)
+					).replaceInQuote(ef.name, shn).replaceInSingleQuote(ef.name, shn);
 				}
 			}
-			// if (cfg.webpfromjpg) formats.push('jpg');
-			for (e in cformats) {
-				// json helper
-				final ext: String = '.json';
-				for (file in from) {
-					final d: Dir = file.substr(0, -2);
-					for (f in d.files(ext)) {
-						final ef: File = (f.fullDir + f.shortName).first + '.$e';
-						log('Generate $WEBP json, check file: $f, $ef');
-						if (!ef.exists) continue;
-						final nf: File = cfg.to + f.shortName + '_$WEBP' + ext;
-						log(nf);
-						nf.createWays();
-						nf.content = StringTools.replace(
-							@:nullSafety(Off) (f.content: String), '"${ef.name}"', '"' + f.shortName + '.$WEBP"'
-						);
-					}
-				}
-			}
-			cformats.push(WEBP);
-			NPM.imagemin(
-				from.addToStringsEnd('{${cformats.join(',')}}'),
-				{ destination: cfg.to, plugins: [NPM.imagemin_webp({ nearLossless: cfg.webpq, quality: cfg.webpq, method: 6 })] }
-			)
-				.then(completeHandler);
 		}
+		// if (cfg.webpfromjpg) formats.push('jpg');
+		for (e in cformats) {
+			// json helper
+			final ext: String = '.json';
+			for (file in from) {
+				final d: Dir = file.substr(0, -2);
+				for (f in d.files(ext)) {
+					final ef: File = (f.fullDir + f.shortName).first + '.$e';
+					log('Generate $WEBP json, check file: $f, $ef');
+					if (!ef.exists) continue;
+					final nf: File = cfg.to + f.shortName + '_$WEBP' + ext;
+					log(nf);
+					nf.createWays();
+					nf.content = StringTools.replace(@:nullSafety(Off) (f.content: String), '"${ef.name}"', '"' + f.shortName + '.$WEBP"');
+				}
+			}
+		}
+		cformats.push(WEBP);
+		NPM.imagemin(
+			from.addToStringsEnd('{${cformats.join(',')}}'),
+			{ destination: cfg.to, plugins: [NPM.imagemin_webp({ nearLossless: cfg.webpq, quality: cfg.webpq, method: 6 })] }
+		)
+			.then(completeHandler);
 	}
 
 	private function completeHandler(r: ImageminResult): Void {

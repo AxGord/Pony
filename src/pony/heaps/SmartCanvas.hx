@@ -66,7 +66,6 @@ abstract SmallDeviceQuality(Int) to Int {
 	}
 
 	public inline function updateSize(): Void {}
-
 	public dynamic function ratioMod(value: Float): Float return value;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -101,9 +100,7 @@ abstract SmallDeviceQuality(Int) to Int {
 	}
 
 	private function takeDynStageHandler(): Void onStageResize << dynStageResize;
-
 	private function lostDynStageHandler(): Void onStageResize >> dynStageResize;
-
 	private function dynStageResize(): Void eDynStageResize.dispatch(dynStage);
 
 	private function setSize(w: Int, h: Int): Void {

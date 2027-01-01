@@ -1,6 +1,5 @@
 package pony.net.http.modules.mmodels;
 
-import pony.net.http.CPQ;
 import pony.net.http.WebServer.EConnect;
 
 /**

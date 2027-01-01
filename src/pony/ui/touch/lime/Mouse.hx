@@ -13,6 +13,7 @@ import pony.ui.touch.Mouse as M;
 class Mouse {
 
 	#if !notouch
+
 	private static var moveEvent: Event<Float -> Float -> Void>;
 	private static var downEvent: Event<Float -> Float -> lime.ui.MouseButton -> Void>;
 	private static var upEvent: Event<Float -> Float -> Int -> Void>;
@@ -91,16 +92,12 @@ class Mouse {
 	}
 
 	#if !notouch
+
 	private static function leftDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.LEFT);
-
 	private static function rightDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.RIGHT);
-
 	private static function middleDown(x: Float, y: Float): Void downEvent.dispatch(x, y, lime.ui.MouseButton.MIDDLE);
-
 	private static function leftUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.LEFT);
-
 	private static function rightUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.RIGHT);
-
 	private static function middleUp(x: Float, y: Float): Void upEvent.dispatch(x, y, lime.ui.MouseButton.MIDDLE);
 	#end
 

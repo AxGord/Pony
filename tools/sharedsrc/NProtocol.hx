@@ -1,5 +1,5 @@
-import pony.net.rpc.*;
 import pony.events.*;
+import pony.net.rpc.*;
 import types.*;
 
 /**

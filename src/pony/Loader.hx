@@ -19,11 +19,11 @@ class Loader implements HasSignal {
 
 	private final actions: List<Void -> Void> = new List<Void -> Void>();
 
-	private var totalActions(default, null): Int = 0;
-
 	public var total: Int = 0;
 	public var complites: Int = 0;
 	public var loaded: Bool = false;
+
+	private var totalActions(default, null): Int = 0;
 
 	public function new(intensivity: Int = 10, beginWait: Int = 0) {
 		this.intensivity = intensivity;
@@ -40,6 +40,21 @@ class Loader implements HasSignal {
 			DeltaTime.fixedUpdate.add(wait);
 	}
 
+	public function end(): Void {
+		DeltaTime.fixedUpdate.remove(update);
+		loaded = true;
+	}
+
+	public function addAction(f: Void -> Void): Void {
+		totalActions++;
+		actions.push(f);
+	}
+
+	private inline function begin(): Void DeltaTime.fixedUpdate.add(update);
+	private inline function listPercent(): Float return 1 - actions.length / totalActions;
+	private inline function counterPercent(): Float return complites / total;
+	private inline function fastEnd(): Void eComplete.dispatch();
+
 	private function fast(): Void {
 		eComplete.dispatch();
 	}
@@ -50,8 +65,6 @@ class Loader implements HasSignal {
 			begin();
 		}
 	}
-
-	private inline function begin(): Void DeltaTime.fixedUpdate.add(update);
 
 	private function update(): Void {
 		for (_ in 0...intensivity) {
@@ -77,21 +90,5 @@ class Loader implements HasSignal {
 		);
 		if (actions.length == 0 && complites == total) eComplete.dispatch();
 	}
-
-	private inline function listPercent(): Float return 1 - actions.length / totalActions;
-
-	private inline function counterPercent(): Float return complites / total;
-
-	public function end(): Void {
-		DeltaTime.fixedUpdate.remove(update);
-		loaded = true;
-	}
-
-	public function addAction(f: Void -> Void): Void {
-		totalActions++;
-		actions.push(f);
-	}
-
-	private inline function fastEnd(): Void eComplete.dispatch();
 
 }

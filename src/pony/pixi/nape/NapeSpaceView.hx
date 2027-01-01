@@ -15,26 +15,6 @@ import pony.physics.nape.NapeSpace;
 import pony.ui.touch.Touchable;
 
 /**
- * NapeSpaceView
- * @author AxGord <axgord@gmail.com>
- */
-@:forward() abstract NapeSpaceView(NapeSpaceViewBase) from NapeSpaceViewBase to NapeSpaceViewBase {
-
-	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
-		this = new NapeSpaceViewBase(w, h, gravity);
-	}
-
-	@:op(a.b) public inline function resolve(s: String): NapeGroupView {
-		return this.resolve(s);
-	}
-
-	public static inline function clearCache(): Void {
-		NapeSpaceViewBase.clearCache();
-	}
-
-}
-
-/**
  * NapeSpaceViewBase
  * @author AxGord <axgord@gmail.com>
  */
@@ -53,7 +33,7 @@ class NapeSpaceViewBase extends Sprite implements pony.magic.HasLink {
 	public function new(w: Float, h: Float, ?gravity: Point<Float>) {
 		super();
 		core = new NapeSpace(w, h, gravity);
-		final bgm = new Graphics();
+		final bgm: Graphics = new Graphics();
 		bgm.beginFill(0x212121);
 		bgm.drawRect(0, 0, w, h);
 		addChild(bgm);
@@ -89,7 +69,7 @@ class NapeSpaceViewBase extends Sprite implements pony.magic.HasLink {
 	 *  @return Graphics - for adding to stage
 	 */
 	public function bg(?color: Null<Int>): Graphics {
-		final g = new Graphics();
+		final g: Graphics = new Graphics();
 		if (color == null)
 			g.beginFill(0, 0);
 		else
@@ -146,6 +126,26 @@ class NapeSpaceViewBase extends Sprite implements pony.magic.HasLink {
 	public static function clearCache(): Void {
 		BodyShape.CACHE = new Map();
 		BodyBaseView.clearCache();
+	}
+
+}
+
+/**
+ * NapeSpaceView
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward abstract NapeSpaceView(NapeSpaceViewBase) from NapeSpaceViewBase to NapeSpaceViewBase {
+
+	public inline function new(w: Float, h: Float, ?gravity: Point<Float>): Void {
+		this = new NapeSpaceViewBase(w, h, gravity);
+	}
+
+	@:op(a.b) public inline function resolve(s: String): NapeGroupView {
+		return this.resolve(s);
+	}
+
+	public static inline function clearCache(): Void {
+		NapeSpaceViewBase.clearCache();
 	}
 
 }

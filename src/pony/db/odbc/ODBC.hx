@@ -8,8 +8,7 @@ import pony.db.Table;
  * ODBC
  * @author AxGord <axgord@gmail.com>
  */
-class ODBC extends #if nodejs
-pony.db.odbc.nodejs.ODBC #end implements ISQL implements Dynamic<Table> {
+class CODBC extends pony.db.odbc.nodejs.ODBC implements ISQL {
 
 	private var tables: Map<String, Table> = [];
 
@@ -32,6 +31,22 @@ pony.db.odbc.nodejs.ODBC #end implements ISQL implements Dynamic<Table> {
 		tables = null;
 		connected = null;
 		super.destroy();
+	}
+
+}
+
+/**
+ * ODBC
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward abstract ODBC(CODBC) {
+
+	public function new(connectionString: String): Void {
+		this = new CODBC(connectionString);
+	}
+
+	@:op(a.b) public inline function resolve(s: String): Table {
+		return this.resolve(s);
 	}
 
 }

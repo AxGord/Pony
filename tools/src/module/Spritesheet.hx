@@ -13,6 +13,67 @@ import sys.io.FileInput;
 import sys.io.FileOutput;
 import types.BASection;
 
+private typedef SpritesheetUnit = {
+	input: String,
+	output: String,
+	size: Point<Int>,
+	count: Int,
+	colorKey: Null<UColor>
+}
+
+private typedef SpritesheetConfig = {
+	> types.BAConfig,
+	from: String,
+	to: String,
+	size: Point<Int>,
+	count: Int,
+	colorKey: Null<UColor>,
+	units: Array<SpritesheetUnit>
+}
+
+@:nullSafety(Strict) private class SpritesheetReader extends BAReader<SpritesheetConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path':
+				selfCreate(xml);
+			case 'unit':
+				cfg.units.push({
+					input: normalize(xml.innerData),
+					output: xml.has.to ? normalize(xml.att.to) : normalize(xml.innerData),
+					size: readSize(xml, cfg.size),
+					count: xml.has.count ? BAReader.parseSide(normalize(xml.att.count), 'count') : cfg.count,
+					colorKey: xml.has.colorKey ? normalize(xml.att.colorKey) : cfg.colorKey
+				});
+			case _:
+				super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.from = '';
+		cfg.to = '';
+		cfg.size = new Point<Int>(0, 0);
+		cfg.count = 0;
+		cfg.colorKey = null;
+		cfg.units = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'from': cfg.from += val;
+			case 'to': cfg.to += val;
+			case 'wh': cfg.size = BAReader.parseWh(val, name);
+			case 'w': cfg.size = new Point<Int>(BAReader.parseSide(val, name), cfg.size.y);
+			case 'h': cfg.size = new Point<Int>(cfg.size.x, BAReader.parseSide(val, name));
+			case 'count': cfg.count = BAReader.parseSide(val, name);
+			case 'colorKey': cfg.colorKey = val;
+		}
+	}
+
+}
+
 /**
  * Spritesheet module
  * Cuts uniform grid spritesheets into numbered frames, so a packer that only accepts
@@ -94,67 +155,6 @@ import types.BASection;
 		while (i < pixels.length) {
 			if (pixels.get(i) == blue && pixels.get(i + 1) == green && pixels.get(i + 2) == red) pixels.fill(i, CHANNELS, 0);
 			i += CHANNELS;
-		}
-	}
-
-}
-
-private typedef SpritesheetUnit = {
-	input: String,
-	output: String,
-	size: Point<Int>,
-	count: Int,
-	colorKey: Null<UColor>
-}
-
-private typedef SpritesheetConfig = {
-	> types.BAConfig,
-	from: String,
-	to: String,
-	size: Point<Int>,
-	count: Int,
-	colorKey: Null<UColor>,
-	units: Array<SpritesheetUnit>
-}
-
-@:nullSafety(Strict) private class SpritesheetReader extends BAReader<SpritesheetConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path':
-				selfCreate(xml);
-			case 'unit':
-				cfg.units.push({
-					input: normalize(xml.innerData),
-					output: xml.has.to ? normalize(xml.att.to) : normalize(xml.innerData),
-					size: readSize(xml, cfg.size),
-					count: xml.has.count ? BAReader.parseSide(normalize(xml.att.count), 'count') : cfg.count,
-					colorKey: xml.has.colorKey ? normalize(xml.att.colorKey) : cfg.colorKey
-				});
-			case _:
-				super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.from = '';
-		cfg.to = '';
-		cfg.size = new Point<Int>(0, 0);
-		cfg.count = 0;
-		cfg.colorKey = null;
-		cfg.units = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'from': cfg.from += val;
-			case 'to': cfg.to += val;
-			case 'wh': cfg.size = BAReader.parseWh(val, name);
-			case 'w': cfg.size = new Point<Int>(BAReader.parseSide(val, name), cfg.size.y);
-			case 'h': cfg.size = new Point<Int>(cfg.size.x, BAReader.parseSide(val, name));
-			case 'count': cfg.count = BAReader.parseSide(val, name);
-			case 'colorKey': cfg.colorKey = val;
 		}
 	}
 

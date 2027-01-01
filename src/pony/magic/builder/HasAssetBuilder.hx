@@ -67,6 +67,7 @@ class HasAssetBuilder {
 	}
 
 	#if macro
+
 	private static function addBaseFields(
 		fields: Array<Field>, names: Array<Expr>, list: Array<Expr>, patchesFields: Map<String, String>
 	): Void {
@@ -157,7 +158,7 @@ class HasAssetBuilder {
 			pos: Context.currentPos()
 		});
 		fields.push({
-			name: f == 'def' ? 'asset' : 'asset_' + f,
+			name: f == 'def' ? 'asset' : 'asset_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -185,7 +186,7 @@ class HasAssetBuilder {
 			pos: Context.currentPos()
 		});
 		fields.push({
-			name: f == 'def' ? 'image' : 'image_' + f,
+			name: f == 'def' ? 'image' : 'image_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -195,7 +196,7 @@ class HasAssetBuilder {
 			pos: Context.currentPos()
 		});
 		fields.push({
-			name: f == 'def' ? 'spine' : 'spine_' + f,
+			name: f == 'def' ? 'spine' : 'spine_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -206,7 +207,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'sound' : 'sound_' + f,
+			name: f == 'def' ? 'sound' : 'sound_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -217,7 +218,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'getTexture' : 'getTexture_' + f,
+			name: f == 'def' ? 'getTexture' : 'getTexture_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -228,7 +229,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'font' : 'font_' + f,
+			name: f == 'def' ? 'font' : 'font_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -239,7 +240,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'animation' : 'animation_' + f,
+			name: f == 'def' ? 'animation' : 'animation_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -250,7 +251,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'clip' : 'clip_' + f,
+			name: f == 'def' ? 'clip' : 'clip_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -261,7 +262,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'text' : 'text_' + f,
+			name: f == 'def' ? 'text' : 'text_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -272,7 +273,7 @@ class HasAssetBuilder {
 		});
 
 		fields.push({
-			name: f == 'def' ? 'bin' : 'bin_' + f,
+			name: f == 'def' ? 'bin' : 'bin_$f',
 			access: [APublic, AStatic],
 			kind: FieldType.FFun({
 				args: [{ name: 'asset', type: macro : Int }],
@@ -355,7 +356,7 @@ class HasAssetBuilder {
 		final result: Map<String, String> = [];
 		for (pk => value in parentPathes)
 			if (patchesFields.iterator().hasNext()) {
-				final prefix: String = pk == 'def' ? '' : pk + '_';
+				final prefix: String = pk == 'def' ? '' : '${pk}_';
 				var path: String = value;
 				if (path.length > 0) path += '/';
 				for (k => value in patchesFields) result[prefix + k] = path + value;

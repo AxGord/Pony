@@ -31,10 +31,10 @@ using pony.math.MathTools;
 	public static var limitBorder: Float = 50;
 	public static var border: Single = 5;
 	public static var defaultColorMod: LV<Color> = new LV(null);
-	public static var panel: Bool = false;
-	public static var textObject: GameObject;
+	public static var panel(default, null): Bool = false;
+	public static var textObject(default, null): GameObject;
 	public static var r: Rect;
-	public static var lr: Rect;
+	public static var lr(default, null): Rect;
 	public static var texture: Texture;
 
 	private static inline final distanceToLong: Float = 5;

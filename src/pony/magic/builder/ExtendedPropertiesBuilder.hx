@@ -16,7 +16,8 @@ using Lambda;
 class ExtendedPropertiesBuilder {
 
 	#if macro
-	private static inline final hprefix: String = '_';
+
+	private static final hprefix: String = '_';
 	private static final repList: Array<String> = [];
 	private static final pmeta = [':toProp', 'toProp', ':prop', 'prop'];
 
@@ -35,7 +36,7 @@ class ExtendedPropertiesBuilder {
 				fs.push({ kind: FVar(t, e), name: hprefix + f.name, pos: f.pos, access: f.access.indexOf(AStatic) != -1 ? [AStatic] : [] });
 				repList.push(f.name);
 				final fn: String = 'get_${f.name}';
-				if (funs.indexOf(fn) == -1)
+				if (!funs.contains(fn))
 					fs.push({
 						kind: FFun({ args: [], ret: t, expr: macro return $i{hprefix + f.name} }),
 						name: fn,
@@ -89,6 +90,7 @@ class ExtendedPropertiesBuilder {
 	}
 
 	#if macro
+
 	private static inline function lvlused(): Array<String> return used.exists(lvl) ? used[lvl] : [];
 
 	private static function repl(e: Expr): Expr {
@@ -98,7 +100,7 @@ class ExtendedPropertiesBuilder {
 		switch e.expr {
 			case EVars(args):
 				final a: Array<String> = lvlused();
-				for (arg in args) if (repList.indexOf(arg.name) != -1) a.push(arg.name);
+				for (arg in args) if (repList.contains(arg.name)) a.push(arg.name);
 				used[lvl] = a;
 			#if (haxe_ver >= 4)
 			case EFunction(FNamed(name), f):
@@ -115,14 +117,14 @@ class ExtendedPropertiesBuilder {
 		switch e.expr {
 			case EFunction(_, f):
 				final a: Array<String> = lvlused();
-				for (arg in f.args) if (repList.indexOf(arg.name) != -1) a.push(arg.name);
+				for (arg in f.args) if (repList.contains(arg.name)) a.push(arg.name);
 				used[lvl] = a;
 			case _:
 		}
 
 		e = ExprTools.map(
 			switch e.expr {
-				case EConst(CIdent(s)) if (curRepl.indexOf(s) != -1):
+				case EConst(CIdent(s)) if (curRepl.contains(s)):
 					{ pos: e.pos, expr: EField({ pos: e.pos, expr: EConst(CIdent('this')) }, hprefix + s) };
 				case EField({ pos: _, expr: EConst(CIdent('this')) }, s):
 					{ pos: e.pos, expr: EField({ pos: e.pos, expr: EConst(CIdent('this')) }, hprefix + s) };

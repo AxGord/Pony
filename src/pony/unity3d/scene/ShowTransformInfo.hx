@@ -11,8 +11,9 @@ import unityengine.Vector3;
 @:nativeGen class ShowTransformInfo extends MonoBehaviour {
 
 	#if debug
-	public var infoRotation: Quaternion;
-	public var infoPosition: Vector3;
+
+	public var infoRotation(default, null): Quaternion;
+	public var infoPosition(default, null): Vector3;
 
 	public function Update(): Void {
 		infoRotation = transform.rotation;

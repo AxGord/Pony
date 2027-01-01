@@ -27,6 +27,314 @@ typedef HtmlVideoOptions = {
 	?virtualPlay: Bool
 }
 
+@:final private class HtmlVideoLoader implements HasSignal {
+
+	public var qualities(default, set): Array<String> = null;
+
+	public var isPlaying(get, never): Bool;
+
+	public var qualityIndex: Int = 1;
+	@:auto public var onLoad: Signal0;
+	@:auto public var onUnload: Signal0;
+
+	private var retryCount: Int = 0;
+	private var unloaded: Bool = true;
+	private var element: VideoElement;
+	private var videoSource: SourceElement;
+	private var retryDelay: Int;
+	private var maxRetries: Int;
+
+	public function new(videoElement: VideoElement, retryDelay: Int, maxRetries: Int) {
+		element = videoElement;
+		this.retryDelay = retryDelay;
+		this.maxRetries = maxRetries;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_isPlaying(): Bool {
+		return element.currentTime > 0 && !element.paused && !element.ended && element.readyState > 2;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function set_qualities(q: Array<String>): Array<String> {
+		if (qualityIndex >= q.length) qualityIndex = q.length - 1;
+		return qualities = q;
+	}
+
+	public inline function unloadVideo(): Void {
+		if (unloaded) {
+			_unloadVideo();
+		} else {
+			final playingbefore: Bool = isPlaying;
+			_unloadVideo();
+			if (playingbefore) element.load();
+		}
+	}
+
+	public function loadVideo(url: String): Void {
+		if (qualities != null) {
+			url = url.replace('{quality}', qualities[qualityIndex]);
+			url = url.replace('/quality/', '/' + qualities[qualityIndex] + '/');
+		}
+		final playingbefore: Bool = isPlaying;
+		_unloadVideo();
+		videoSource = cast js.Browser.document.createElement('source'); // must play from <source> not .src coz mobile browsers are retarded
+		videoSource.addEventListener('error', videoSourceErrorHandler);
+		videoSource.src = url;
+		element.appendChild(videoSource);
+		if (!playingbefore) element.load();
+		unloaded = false;
+		eLoad.dispatch();
+	}
+
+	public function qualityUp(): Void if (qualities != null && qualityIndex < qualities.length - 1) qualityIndex++;
+	public function qualityDown(): Void if (qualities != null && qualityIndex > 0) qualityIndex--;
+
+	private function _unloadVideo(): Void {
+		eUnload.dispatch();
+		element.muted = true;
+		retryCount = 0;
+		if (unloaded) return;
+		if (videoSource != null) {
+			videoSource.src = '';
+			videoSource.removeEventListener('error', videoSourceErrorHandler);
+			element.removeChild(videoSource);
+			videoSource = null;
+		}
+		element.removeAttribute('src');
+		unloaded = true;
+	}
+
+	private function videoSourceErrorHandler(e: Error): Void DTimer.fixedDelay(retryDelay, retryConnect);
+
+	private function retryConnect(): Void {
+		if (videoSource == null || retryCount >= maxRetries) return;
+		loadVideo(videoSource.src);
+		retryCount++;
+	}
+
+}
+
+@:final private class HtmlVideoPlayProgress extends Tumbler {
+
+	public var progress(default, null): Percent = new Percent();
+	public var start(default, set): Time = 0;
+	public var total(default, null): Time;
+
+	public var current(get, never): Time;
+	public var elementCurrentTime(get, set): Float;
+
+	@:bindable public var position: Time;
+	@:auto public var onEnd: Signal0;
+	@:auto public var onSync: Signal0;
+
+	private final timer: DTimer;
+
+	private var ended: Bool = false;
+	private var element: VideoElement;
+
+	public function new(videoElement: VideoElement) {
+		super(false);
+		element = videoElement;
+		element.addEventListener('timeupdate', timeupdateHandler);
+		element.addEventListener('progress', progressHandler);
+		element.addEventListener('ended', endedHandler);
+		progress.changeFull - true << endedHandler;
+		timer = DTimer.createFixedTimer(1000, -1);
+		timer.complete << tick;
+		onEnable << enableHandler;
+		onDisable << disableHandler;
+	}
+
+	@:abstract private inline function get_elementCurrentTime(): Float return try element.currentTime catch (_: Any) 0;
+
+	@:abstract private inline function set_elementCurrentTime(v: Float): Float {
+		try {
+			element.currentTime = v;
+		} catch (_: Any) {}
+		return v;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_current(): Time return Time.fromSeconds(Std.int(element.currentTime));
+
+	private function set_start(v: Time): Time {
+		if (v != start) {
+			start = v;
+			progress.current = elementCurrentTime = v.totalSeconds;
+			position = v;
+		}
+		return v;
+	}
+
+	public inline function dispathEnd(): Void eEnd.saveDispatch();
+
+	public function reset(): Void {
+		timer.reset();
+		total = null;
+		ended = false;
+		start = 0;
+		progress.total = -1;
+	}
+
+	private function enableHandler(): Void timer.start();
+	private function disableHandler(): Void timer.stop();
+
+	private function timeupdateHandler(): Void {
+		if (ended) {
+			element.pause();
+			dispathEnd();
+		} else {
+			progress.current = elementCurrentTime;
+		}
+	}
+
+	private function progressHandler(): Void {
+		if (total == null && element.duration > 0) {
+			final t: Time = Time.fromSeconds(Std.int(element.duration));
+			if (start >= t) {
+				eEnd.dispatch();
+			} else {
+				total = t;
+				position = start;
+				progress.current = elementCurrentTime = start.totalSeconds;
+				progress.total = total;
+			}
+		}
+	}
+
+	private function endedHandler(): Void {
+		if (ended) return;
+		ended = true;
+		eEnd.dispatch();
+	}
+
+	private function tick(): Void {
+		position += 1000;
+		if (pony.math.MathTools.approximately(position.totalSeconds, progress.current, 3)) return;
+		progress.current = elementCurrentTime = position.totalSeconds;
+		eSync.dispatch();
+	}
+
+}
+
+@:final private class HtmlVideoLoadProgress extends Tumbler implements HasSignal {
+
+	public var onFullLoad(default, null): Signal0;
+
+	@:bindable public var loading: Bool = false;
+	public var qualityUpSpeed: Float = 1.5;
+	public var qualityDownSpeed: Float = 0.8;
+
+	public var progress(default, null): Percent = new Percent(0);
+	public var targetTime(default, set): Time = null;
+
+	@:auto public var onReady: Signal0;
+	@:auto public var onLoad: Signal0;
+	@:auto public var onQualityUp: Signal0;
+	@:auto public var onQualityDown: Signal0;
+
+	private var isReady(get, never): Bool;
+
+	private var posOnBegin: Bool = true;
+	private var element: VideoElement;
+	private var bufferingTreshhold: Float;
+	private var beginLoadTime: Float;
+
+	public function new(videoElement: VideoElement, bufferingTreshhold: Float) {
+		super(false);
+		element = videoElement;
+		this.bufferingTreshhold = bufferingTreshhold;
+		element.addEventListener('progress', updateVideoLoadPercentage);
+		element.addEventListener('loadeddata', updateVideoLoadPercentage);
+		progress.changeRun << changeRunHandler;
+		onDisable << reset;
+		changeEnabled << updateLoading;
+		// load speed calc
+		onEnable << startLoadHandler;
+		onFullLoad = progress.changeFull - true;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_isReady(): Bool {
+		return enabled && element.readyState > 2 && element.duration != 0 && element.buffered.length > 0;
+	}
+
+	private function set_targetTime(v: Time): Time {
+		if (v != targetTime) {
+			if (progress.total != -1 && enabled && posOnBegin) {
+				onFullLoad >> endLoadHandler;
+				onDisable >> slowSpeedDetected;
+			}
+			targetTime = v;
+			progress.allow = v.totalSeconds + bufferingTreshhold;
+			if (progress.total != -1 && enabled) {
+				if (posOnBegin)
+					startLoadHandler();
+				else
+					eQualityDown.dispatch();
+				posOnBegin = false;
+			}
+		}
+		return v;
+	}
+
+	public function reset(): Void {
+		posOnBegin = true;
+		progress.allow = bufferingTreshhold;
+		progress.current = 0;
+		progress.total = -1;
+	}
+
+	private function startLoadHandler(): Void {
+		if (targetTime.totalSeconds <= 3) {
+			beginLoadTime = Date.now().getTime();
+			onFullLoad < endLoadHandler;
+			onDisable < slowSpeedDetected;
+		} else {
+			beginLoadTime = null;
+		}
+	}
+
+	private function slowSpeedDetected(): Void {
+		onFullLoad >> endLoadHandler;
+		final time: Float = (Date.now().getTime() - beginLoadTime) / 1000;
+		if (time - beginLoadTime > 10) eQualityDown.dispatch();
+	}
+
+	private function endLoadHandler(): Void {
+		onDisable >> slowSpeedDetected;
+		final time: Float = (Date.now().getTime() - beginLoadTime) / 1000;
+		final p: Float = element.duration / time;
+		// trace('Test results: ', p, element.duration, time);
+		if (p > qualityUpSpeed)
+			eQualityUp.dispatch();
+		else if (p < qualityDownSpeed)
+			eQualityDown.dispatch();
+		beginLoadTime = null;
+	}
+
+	private function changeRunHandler(v: Bool): Void {
+		if (v)
+			eReady.dispatch();
+		else
+			eLoad.dispatch();
+		updateLoading();
+	}
+
+	private function updateVideoLoadPercentage(): Void {
+		if (isReady) {
+			progress.total = Std.int(element.duration);
+			progress.current = Std.int(element.buffered.end(element.buffered.length - 1));
+		} else {
+			progress.current = 0;
+		}
+	}
+
+	private function updateLoading(): Void loading = enabled && !progress.run;
+
+}
+
 /**
  * HtmlVideo
  * @author AxGord <axgord@gmail.com>
@@ -178,18 +486,14 @@ class HtmlVideo implements HasSignal implements HasLink {
 	}
 
 	public function play(): Void if (options.virtualPlay) position.enable();
-
 	public function stop(): Void if (options.virtualPlay) position.disable();
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function set_startTime(v: Time): Time return position.start = v;
 
 	private function muteHandler(): Void videoElement.muted = true;
-
 	private function unmuteHandler(): Void if (loadProgress.run) videoElement.muted = false;
-
 	private function setActualMuted(): Void videoElement.muted = muted.enabled;
-
 	private function updateResultVisible(): Void resultVisible = visible.enabled && loadProgress.run;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -205,9 +509,7 @@ class HtmlVideo implements HasSignal implements HasLink {
 	private inline function get_style(): CSSStyleDeclaration return videoElement.style;
 
 	private function showHtmlElement(): Void videoElement.style.display = 'block';
-
 	private function hideHtmlElement(): Void videoElement.style.display = 'none';
-
 	private function videoClickHandler(): Void eClick.dispatch();
 
 	private function playVideo(): Void {
@@ -218,316 +520,5 @@ class HtmlVideo implements HasSignal implements HasLink {
 			DTimer.fixedDelay(1000, playVideo);
 		if (!JsTools.isMobile) videoElement.muted = muted.enabled;
 	}
-
-}
-
-@:final private class HtmlVideoLoader implements HasSignal {
-
-	public var qualities(default, set): Array<String> = null;
-
-	public var isPlaying(get, never): Bool;
-
-	public var qualityIndex: Int = 1;
-	@:auto public var onLoad: Signal0;
-	@:auto public var onUnload: Signal0;
-
-	private var retryCount: Int = 0;
-	private var unloaded: Bool = true;
-	private var element: VideoElement;
-	private var videoSource: SourceElement;
-	private var retryDelay: Int;
-	private var maxRetries: Int;
-
-	public function new(videoElement: VideoElement, retryDelay: Int, maxRetries: Int) {
-		element = videoElement;
-		this.retryDelay = retryDelay;
-		this.maxRetries = maxRetries;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_isPlaying(): Bool {
-		return element.currentTime > 0 && !element.paused && !element.ended && element.readyState > 2;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function set_qualities(q: Array<String>): Array<String> {
-		if (qualityIndex >= q.length) qualityIndex = q.length - 1;
-		return qualities = q;
-	}
-
-	public inline function unloadVideo(): Void {
-		if (unloaded) {
-			_unloadVideo();
-		} else {
-			final playingbefore: Bool = isPlaying;
-			_unloadVideo();
-			if (playingbefore) element.load();
-		}
-	}
-
-	public function loadVideo(url: String): Void {
-		if (qualities != null) {
-			url = url.replace('{quality}', qualities[qualityIndex]);
-			url = url.replace('/quality/', '/' + qualities[qualityIndex] + '/');
-		}
-		final playingbefore: Bool = isPlaying;
-		_unloadVideo();
-		videoSource = cast js.Browser.document.createElement('source'); // must play from <source> not .src coz mobile browsers are retarded
-		videoSource.addEventListener('error', videoSourceErrorHandler);
-		videoSource.src = url;
-		element.appendChild(videoSource);
-		if (!playingbefore) element.load();
-		unloaded = false;
-		eLoad.dispatch();
-	}
-
-	public function qualityUp(): Void if (qualities != null && qualityIndex < qualities.length - 1) qualityIndex++;
-
-	public function qualityDown(): Void if (qualities != null && qualityIndex > 0) qualityIndex--;
-
-	private function _unloadVideo(): Void {
-		eUnload.dispatch();
-		element.muted = true;
-		retryCount = 0;
-		if (unloaded) return;
-		if (videoSource != null) {
-			videoSource.src = '';
-			videoSource.removeEventListener('error', videoSourceErrorHandler);
-			element.removeChild(videoSource);
-			videoSource = null;
-		}
-		element.removeAttribute('src');
-		unloaded = true;
-	}
-
-	private function videoSourceErrorHandler(e: Error): Void DTimer.fixedDelay(retryDelay, retryConnect);
-
-	private function retryConnect(): Void {
-		if (videoSource == null || retryCount >= maxRetries) return;
-		loadVideo(videoSource.src);
-		retryCount++;
-	}
-
-}
-
-@:final private class HtmlVideoPlayProgress extends Tumbler {
-
-	public var progress(default, null): Percent = new Percent();
-	public var start(default, set): Time = 0;
-	public var total(default, null): Time;
-
-	public var current(get, never): Time;
-	public var elementCurrentTime(get, set): Float;
-
-	@:bindable public var position: Time;
-	@:auto public var onEnd: Signal0;
-	@:auto public var onSync: Signal0;
-
-	private final timer: DTimer;
-
-	private var ended: Bool = false;
-	private var element: VideoElement;
-
-	public function new(videoElement: VideoElement) {
-		super(false);
-		element = videoElement;
-		element.addEventListener('timeupdate', timeupdateHandler);
-		element.addEventListener('progress', progressHandler);
-		element.addEventListener('ended', endedHandler);
-		progress.changeFull - true << endedHandler;
-		timer = DTimer.createFixedTimer(1000, -1);
-		timer.complete << tick;
-		onEnable << enableHandler;
-		onDisable << disableHandler;
-	}
-
-	@:abstract private inline function get_elementCurrentTime(): Float return try element.currentTime catch (_: Any) 0;
-
-	@:abstract private inline function set_elementCurrentTime(v: Float): Float {
-		try {
-			element.currentTime = v;
-		} catch (_: Any) {}
-		return v;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_current(): Time return Time.fromSeconds(Std.int(element.currentTime));
-
-	private function set_start(v: Time): Time {
-		if (v != start) {
-			start = v;
-			progress.current = elementCurrentTime = v.totalSeconds;
-			position = v;
-		}
-		return v;
-	}
-
-	public inline function dispathEnd(): Void eEnd.saveDispatch();
-
-	public function reset(): Void {
-		timer.reset();
-		total = null;
-		ended = false;
-		start = 0;
-		progress.total = -1;
-	}
-
-	private function enableHandler(): Void timer.start();
-
-	private function disableHandler(): Void timer.stop();
-
-	private function timeupdateHandler(): Void {
-		if (ended) {
-			element.pause();
-			dispathEnd();
-		} else {
-			progress.current = elementCurrentTime;
-		}
-	}
-
-	private function progressHandler(): Void {
-		if (total == null && element.duration > 0) {
-			final t: Time = Time.fromSeconds(Std.int(element.duration));
-			if (start >= t) {
-				eEnd.dispatch();
-			} else {
-				total = t;
-				position = start;
-				progress.current = elementCurrentTime = start.totalSeconds;
-				progress.total = total;
-			}
-		}
-	}
-
-	private function endedHandler(): Void {
-		if (ended) return;
-		ended = true;
-		eEnd.dispatch();
-	}
-
-	private function tick(): Void {
-		position += 1000;
-		if (pony.math.MathTools.approximately(position.totalSeconds, progress.current, 3)) return;
-		progress.current = elementCurrentTime = position.totalSeconds;
-		eSync.dispatch();
-	}
-
-}
-
-@:final private class HtmlVideoLoadProgress extends Tumbler implements HasSignal {
-
-	@:bindable public var loading: Bool = false;
-	@:auto public var onReady: Signal0;
-	@:auto public var onLoad: Signal0;
-	@:auto public var onQualityUp: Signal0;
-	@:auto public var onQualityDown: Signal0;
-
-	public var onFullLoad(default, null): Signal0;
-
-	public var qualityUpSpeed: Float = 1.5;
-	public var qualityDownSpeed: Float = 0.8;
-
-	public var progress(default, null): Percent = new Percent(0);
-	public var targetTime(default, set): Time = null;
-
-	private var element: VideoElement;
-	private var bufferingTreshhold: Float;
-
-	private var isReady(get, never): Bool;
-
-	private var beginLoadTime: Float;
-	private var posOnBegin: Bool = true;
-
-	public function new(videoElement: VideoElement, bufferingTreshhold: Float) {
-		super(false);
-		element = videoElement;
-		this.bufferingTreshhold = bufferingTreshhold;
-		element.addEventListener('progress', updateVideoLoadPercentage);
-		element.addEventListener('loadeddata', updateVideoLoadPercentage);
-		progress.changeRun << changeRunHandler;
-		onDisable << reset;
-		changeEnabled << updateLoading;
-		// load speed calc
-		onEnable << startLoadHandler;
-		onFullLoad = progress.changeFull - true;
-	}
-
-	private function startLoadHandler(): Void {
-		if (targetTime.totalSeconds <= 3) {
-			beginLoadTime = Date.now().getTime();
-			onFullLoad < endLoadHandler;
-			onDisable < slowSpeedDetected;
-		} else {
-			beginLoadTime = null;
-		}
-	}
-
-	private function slowSpeedDetected(): Void {
-		onFullLoad >> endLoadHandler;
-		final time: Float = (Date.now().getTime() - beginLoadTime) / 1000;
-		if (time - beginLoadTime > 10) eQualityDown.dispatch();
-	}
-
-	private function endLoadHandler(): Void {
-		onDisable >> slowSpeedDetected;
-		final time: Float = (Date.now().getTime() - beginLoadTime) / 1000;
-		final p: Float = element.duration / time;
-		// trace('Test results: ', p, element.duration, time);
-		if (p > qualityUpSpeed)
-			eQualityUp.dispatch();
-		else if (p < qualityDownSpeed)
-			eQualityDown.dispatch();
-		beginLoadTime = null;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_isReady(): Bool {
-		return enabled && element.readyState > 2 && element.duration != 0 && element.buffered.length > 0;
-	}
-
-	private function set_targetTime(v: Time): Time {
-		if (v != targetTime) {
-			if (progress.total != -1 && enabled && posOnBegin) {
-				onFullLoad >> endLoadHandler;
-				onDisable >> slowSpeedDetected;
-			}
-			targetTime = v;
-			progress.allow = v.totalSeconds + bufferingTreshhold;
-			if (progress.total != -1 && enabled) {
-				if (posOnBegin)
-					startLoadHandler();
-				else
-					eQualityDown.dispatch();
-				posOnBegin = false;
-			}
-		}
-		return v;
-	}
-
-	public function reset(): Void {
-		posOnBegin = true;
-		progress.allow = bufferingTreshhold;
-		progress.current = 0;
-		progress.total = -1;
-	}
-
-	private function changeRunHandler(v: Bool): Void {
-		if (v)
-			eReady.dispatch();
-		else
-			eLoad.dispatch();
-		updateLoading();
-	}
-
-	private function updateVideoLoadPercentage(): Void {
-		if (isReady) {
-			progress.total = Std.int(element.duration);
-			progress.current = Std.int(element.buffered.end(element.buffered.length - 1));
-		} else {
-			progress.current = 0;
-		}
-	}
-
-	private function updateLoading(): Void loading = enabled && !progress.run;
 
 }

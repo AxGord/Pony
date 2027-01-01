@@ -30,7 +30,6 @@ class Project {
 	public var name: String;
 
 	public function new(name: String) this.name = name;
-
 	private inline function get_rname(): String return name == null ? 'App' : name;
 
 	public function result(): Xml {
@@ -101,16 +100,15 @@ class Project {
 			else
 				root.addChild(thirdbuild.result());
 		}
-		if (fourthbuild.active) {
-			if (build.active && build.appNode != null && fourthbuild.appNode != null)
-				fourthbuild.addTo(build);
-			else if (secondbuild.active && secondbuild.appNode != null && fourthbuild.appNode != null)
-				fourthbuild.addTo(secondbuild);
-			else if (thirdbuild.active && thirdbuild.appNode != null && fourthbuild.appNode != null)
-				fourthbuild.addTo(thirdbuild);
-			else
-				root.addChild(thirdbuild.result());
-		}
+		if (!fourthbuild.active) return;
+		if (build.active && build.appNode != null && fourthbuild.appNode != null)
+			fourthbuild.addTo(build);
+		else if (secondbuild.active && secondbuild.appNode != null && fourthbuild.appNode != null)
+			fourthbuild.addTo(secondbuild);
+		else if (thirdbuild.active && thirdbuild.appNode != null && fourthbuild.appNode != null)
+			fourthbuild.addTo(thirdbuild);
+		else
+			root.addChild(fourthbuild.result());
 	}
 
 	public function getMain(): String {

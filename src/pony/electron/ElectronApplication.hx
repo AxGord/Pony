@@ -92,9 +92,7 @@ class ElectronApplication extends VSTraceHelper implements HasAbstract {
 	}
 
 	private function readyHandler(_): Void init();
-
 	private function init(): Void createMainWindow();
-
 	@:abstract private function createMainWindow(): Void;
 
 	private function closeAllHandler(_): Void {

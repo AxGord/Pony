@@ -1,5 +1,19 @@
 package pony.geom;
 
+typedef AlignType = Pair<VAlign, HAlign>;
+
+enum VAlign {
+	Top;
+	Middle;
+	Bottom;
+}
+
+enum HAlign {
+	Left;
+	Center;
+	Right;
+}
+
 /**
  * Align
  * @author AxGord <axgord@gmail.com>
@@ -47,7 +61,6 @@ package pony.geom;
 	}
 
 	@:from public static inline function fromString(s: String): Null<Align> {
-		if (s == null) return null;
 		var hor: Null<HAlign> = null;
 		var vert: Null<VAlign> = null;
 		for (v in s.split(' ')) if (v != '') switch v.toLowerCase() {
@@ -67,18 +80,4 @@ package pony.geom;
 		return new Pair(VAlign.createByIndex(v % 3), HAlign.createByIndex(Std.int(v / 3) - 1));
 	}
 
-}
-
-typedef AlignType = Pair<VAlign, HAlign>;
-
-enum VAlign {
-	Top;
-	Middle;
-	Bottom;
-}
-
-enum HAlign {
-	Left;
-	Center;
-	Right;
 }

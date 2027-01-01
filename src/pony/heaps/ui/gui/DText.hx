@@ -46,13 +46,9 @@ import pony.geom.Point;
 	}
 
 	private function get_size(): Point<Float> return GUIUtils.textSize(this) * new Point<Float>(scaleX, scaleY);
-
 	public inline function enable(): Void enabled = true;
-
 	public inline function disable(): Void enabled = false;
-
 	public function wait(cb: Void -> Void): Void cb();
-
 	public function destroyIWH(): Void {}
 
 }

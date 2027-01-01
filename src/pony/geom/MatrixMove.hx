@@ -2,7 +2,6 @@ package pony.geom;
 
 import pony.events.Event1;
 import pony.events.Signal1;
-import pony.geom.IWards;
 import pony.ui.keyboard.Key;
 import pony.ui.keyboard.Keyboard;
 
@@ -16,7 +15,7 @@ typedef MatrixIndex = { r: Int, c: Int }
  */
 class MatrixMove {
 
-	public var change: Signal1<Int>;
+	public final change: Signal1<Int>;
 
 	private final moveMatrix: Matrix;
 	private final wards: IWards;

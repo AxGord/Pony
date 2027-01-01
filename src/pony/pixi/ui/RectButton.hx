@@ -44,11 +44,8 @@ class RectButton extends BaseLayout<RubberLayoutCore<Container>> {
 	}
 
 	private inline function get_cursor(): Bool return g.buttonMode;
-
 	private inline function set_cursor(v: Bool): Bool return g.buttonMode = v;
-
 	private inline function get_touchActive(): Bool return g.interactive;
-
 	private inline function set_touchActive(v: Bool): Bool return g.interactive = v;
 
 	override public function add(obj: Container): Void {
@@ -82,7 +79,6 @@ class RectButton extends BaseLayout<RubberLayoutCore<Container>> {
 	}
 
 	private function disableHandler(): Void cursor = false;
-
 	private function enableHandler(): Void cursor = true;
 
 }

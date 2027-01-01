@@ -18,13 +18,24 @@ import flash.geom.Rectangle;
 import flash.net.*;
 import flash.Vector;
 
+class FreeRectangleChoiceHeuristic {
+
+	public static inline final BestShortSideFit: Int = 0; ///< -BSSF: Positions the Rectangle against the short side of a free Rectangle Into which it fits the best.
+	public static inline final BestLongSideFit: Int = 1; ///< -BLSF: Positions the Rectangle against the long side of a free Rectangle Into which it fits the best.
+	public static inline final BestAreaFit: Int = 2; ///< -BAF: Positions the Rectangle Into the smallest free Rectangle Into which it fits.
+	public static inline final BottomLeftRule: Int = 3; ///< -BL: Does the Tetris placement.
+	public static inline final ContactPoIntRule: Int = 4; ///< -CP: Choosest the placement where the Rectangle touches other Rectangles as much as possible.
+
+}
+
 class MaxRectsBinPack {
 
 	public static inline final MAX_VALUE: Int = 2147483647;
 
-	public var binWidth: Int = 0;
-	public var binHeight: Int = 0;
-	public var allowRotations: Bool = false;
+	public var binWidth(default, null): Int = 0;
+	public var binHeight(default, null): Int = 0;
+	public var allowRotations(default, null): Bool = false;
+
 	public var usedRectangles: Vector<Rectangle> = new Vector<Rectangle>();
 	public var freeRectangles: Vector<Rectangle> = new Vector<Rectangle>();
 
@@ -89,29 +100,6 @@ class MaxRectsBinPack {
 		return n >= 2 ? count(n / 2) : n;
 	}
 
-	private function insert2(rectangles: Vector<Rectangle>, dst: Vector<Rectangle>, method: Int): Void {
-		dst.length = 0;
-		while (rectangles.length > 0) {
-			var bestScore1: Int = MAX_VALUE;
-			var bestScore2: Int = MAX_VALUE;
-			var bestRectangleIndex: Int = -1;
-			var bestNode: Rectangle = new Rectangle();
-			for (i in 0...rectangles.length) {
-				final score1: Int = 0;
-				final score2: Int = 0;
-				final newNode: Rectangle = scoreRectangle(cast rectangles[i].width, cast rectangles[i].height, method, score1, score2);
-				if (score1 >= bestScore1 && (score1 != bestScore1 || score2 >= bestScore2)) continue;
-				bestScore1 = score1;
-				bestScore2 = score2;
-				bestNode = newNode;
-				bestRectangleIndex = i;
-			}
-			if (bestRectangleIndex == -1) return;
-			placeRectangle(bestNode);
-			rectangles.splice(bestRectangleIndex, 1);
-		}
-	}
-
 	private function placeRectangle(node: Rectangle): Void {
 		var numRectanglesToProcess: Int = freeRectangles.length;
 		// for(i in 0...numRectanglesToProcess) {
@@ -130,51 +118,14 @@ class MaxRectsBinPack {
 		usedRectangles.push(node);
 	}
 
-	private function scoreRectangle(width: Int, height: Int, method: Int, score1: Int, score2: Int): Rectangle {
-		var newNode: Rectangle = new Rectangle();
-		score1 = MAX_VALUE;
-		score2 = MAX_VALUE;
-		switch method {
-			case FreeRectangleChoiceHeuristic.BestShortSideFit:
-				newNode = findPositionForNewNodeBestShortSideFit(width, height);
-			case FreeRectangleChoiceHeuristic.BottomLeftRule:
-				newNode = findPositionForNewNodeBottomLeft(width, height, score1, score2);
-			case FreeRectangleChoiceHeuristic.ContactPoIntRule:
-				newNode = findPositionForNewNodeContactPoInt(width, height, score1);
-				// todo: reverse
-				score1 = -score1; // Reverse since we are minimizing, but for contact poInt score bigger is better.
-			case FreeRectangleChoiceHeuristic.BestLongSideFit:
-				newNode = findPositionForNewNodeBestLongSideFit(width, height, score2, score1);
-			case FreeRectangleChoiceHeuristic.BestAreaFit:
-				newNode = findPositionForNewNodeBestAreaFit(width, height, score1, score2);
-		}
-
-		// Cannot fit the current Rectangle.
-		if (newNode.height == 0) {
-			score1 = MAX_VALUE;
-			score2 = MAX_VALUE;
-		}
-
-		return newNode;
-	}
-
-	/// Computes the ratio of used surface area.
-	private function occupancy(): Float {
-		var usedSurfaceArea: Float = 0;
-		for (i in 0...usedRectangles.length) usedSurfaceArea += usedRectangles[i].width * usedRectangles[i].height;
-
-		return usedSurfaceArea / (binWidth * binHeight);
-	}
-
 	private function findPositionForNewNodeBottomLeft(width: Int, height: Int, bestY: Int, bestX: Int): Rectangle {
 		final bestNode: Rectangle = new Rectangle();
 		// memset(bestNode, 0, sizeof(Rectangle));
 
 		bestY = MAX_VALUE;
-		var rect: Rectangle;
 		var topSideY: Int;
 		for (i in 0...freeRectangles.length) {
-			rect = freeRectangles[i];
+			final rect: Rectangle = freeRectangles[i];
 			// Try to place the Rectangle in upright (non-flipped) orientation.
 			if (rect.width >= width && rect.height >= height) {
 				topSideY = cast(rect.y + height);
@@ -208,20 +159,15 @@ class MaxRectsBinPack {
 
 		bestShortSideFit = MAX_VALUE;
 		bestLongSideFit = score2;
-		var rect: Rectangle;
-		var leftoverHoriz: Int;
-		var leftoverVert: Int;
-		var shortSideFit: Int;
-		var longSideFit: Int;
 
 		for (i in 0...freeRectangles.length) {
-			rect = freeRectangles[i];
+			final rect: Rectangle = freeRectangles[i];
 			// Try to place the Rectangle in upright (non-flipped) orientation.
 			if (rect.width >= width && rect.height >= height) {
-				leftoverHoriz = cast Math.abs(rect.width - width);
-				leftoverVert = cast Math.abs(rect.height - height);
-				shortSideFit = cast Math.min(leftoverHoriz, leftoverVert);
-				longSideFit = cast Math.max(leftoverHoriz, leftoverVert);
+				final leftoverHoriz: Int = cast Math.abs(rect.width - width);
+				final leftoverVert: Int = cast Math.abs(rect.height - height);
+				final shortSideFit: Int = cast Math.min(leftoverHoriz, leftoverVert);
+				final longSideFit: Int = cast Math.max(leftoverHoriz, leftoverVert);
 
 				if (shortSideFit < bestShortSideFit || (shortSideFit == bestShortSideFit && longSideFit < bestLongSideFit)) {
 					bestNode.x = rect.x;
@@ -232,15 +178,11 @@ class MaxRectsBinPack {
 					bestLongSideFit = longSideFit;
 				}
 			}
-			var flippedLeftoverHoriz: Int;
-			var flippedLeftoverVert: Int;
-			var flippedShortSideFit: Int;
-			var flippedLongSideFit: Int;
 			if (allowRotations && rect.width >= height && rect.height >= width) {
-				flippedLeftoverHoriz = cast Math.abs(rect.width - height);
-				flippedLeftoverVert = cast Math.abs(rect.height - width);
-				flippedShortSideFit = cast Math.min(flippedLeftoverHoriz, flippedLeftoverVert);
-				flippedLongSideFit = cast Math.max(flippedLeftoverHoriz, flippedLeftoverVert);
+				final flippedLeftoverHoriz: Int = cast Math.abs(rect.width - height);
+				final flippedLeftoverVert: Int = cast Math.abs(rect.height - width);
+				final flippedShortSideFit: Int = cast Math.min(flippedLeftoverHoriz, flippedLeftoverVert);
+				final flippedLongSideFit: Int = cast Math.max(flippedLeftoverHoriz, flippedLeftoverVert);
 
 				if (
 					flippedShortSideFit < bestShortSideFit
@@ -265,14 +207,13 @@ class MaxRectsBinPack {
 		final bestNode: Rectangle = new Rectangle();
 		// memset(&bestNode, 0, sizeof(Rectangle));
 		bestLongSideFit = MAX_VALUE;
-		var rect: Rectangle;
 
 		var leftoverHoriz: Int;
 		var leftoverVert: Int;
 		var shortSideFit: Int;
 		var longSideFit: Int;
 		for (i in 0...freeRectangles.length) {
-			rect = freeRectangles[i];
+			final rect: Rectangle = freeRectangles[i];
 			// Try to place the Rectangle in upright (non-flipped) orientation.
 			if (rect.width >= width && rect.height >= height) {
 				leftoverHoriz = cast Math.abs(rect.width - width);
@@ -316,16 +257,14 @@ class MaxRectsBinPack {
 
 		bestAreaFit = MAX_VALUE;
 
-		var rect: Rectangle;
 
 		var leftoverHoriz: Int;
 		var leftoverVert: Int;
 		var shortSideFit: Int;
-		var areaFit: Int;
 
 		for (i in 0...freeRectangles.length) {
-			rect = freeRectangles[i];
-			areaFit = cast(rect.width * rect.height - width * height);
+			final rect: Rectangle = freeRectangles[i];
+			final areaFit: Int = cast(rect.width * rect.height - width * height);
 
 			// Try to place the Rectangle in upright (non-flipped) orientation.
 			if (rect.width >= width && rect.height >= height) {
@@ -371,9 +310,8 @@ class MaxRectsBinPack {
 
 		if (x == 0 || x + width == binWidth) score += height;
 		if (y == 0 || y + height == binHeight) score += width;
-		var rect: Rectangle;
 		for (i in 0...usedRectangles.length) {
-			rect = usedRectangles[i];
+			final rect: Rectangle = usedRectangles[i];
 			if (rect.x == x + width || rect.x + rect.width == x)
 				score += commonIntervalLength(cast rect.y, cast(rect.y + rect.height), y, y + height);
 			if (rect.y == y + height || rect.y + rect.height == y)
@@ -388,10 +326,9 @@ class MaxRectsBinPack {
 
 		bestContactScore = -1;
 
-		var rect: Rectangle;
 		var score: Int;
 		for (i in 0...freeRectangles.length) {
-			rect = freeRectangles[i];
+			final rect: Rectangle = freeRectangles[i];
 			// Try to place the Rectangle in upright (non-flipped) orientation.
 			if (rect.width >= width && rect.height >= height) {
 				score = contactPoIntScoreNode(cast rect.x, cast rect.y, width, height);
@@ -464,9 +401,8 @@ class MaxRectsBinPack {
 
 	private function pruneFreeList(): Void {
 		var i: Int = 0;
-		var j: Int = 0;
 		while (i < freeRectangles.length) {
-			j = i + 1;
+			var j: Int = i + 1;
 			while (j < freeRectangles.length) {
 				if (isContainedIn(freeRectangles[i], freeRectangles[j])) {
 					freeRectangles.splice(i, 1);
@@ -482,15 +418,5 @@ class MaxRectsBinPack {
 	private function isContainedIn(a: Rectangle, b: Rectangle): Bool {
 		return a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height;
 	}
-
-}
-
-class FreeRectangleChoiceHeuristic {
-
-	public static inline final BestShortSideFit: Int = 0; ///< -BSSF: Positions the Rectangle against the short side of a free Rectangle Into which it fits the best.
-	public static inline final BestLongSideFit: Int = 1; ///< -BLSF: Positions the Rectangle against the long side of a free Rectangle Into which it fits the best.
-	public static inline final BestAreaFit: Int = 2; ///< -BAF: Positions the Rectangle Into the smallest free Rectangle Into which it fits.
-	public static inline final BottomLeftRule: Int = 3; ///< -BL: Does the Tetris placement.
-	public static inline final ContactPoIntRule: Int = 4; ///< -CP: Choosest the placement where the Rectangle touches other Rectangles as much as possible.
 
 }

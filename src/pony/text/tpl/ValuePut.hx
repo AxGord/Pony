@@ -1,7 +1,5 @@
 package pony.text.tpl;
 
-import pony.text.tpl.TplPut;
-
 /**
  * ValuePut
  * @author AxGord
@@ -14,10 +12,7 @@ class ValuePut extends TplPut<String, {}> {
 	}
 
 	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (name == 'value')
-			return a;
-		else
-			return @await parent.shortTag(name, arg, null);
+		return name == 'value' ? a : @await parent.shortTag(name, arg, null);
 	}
 
 }

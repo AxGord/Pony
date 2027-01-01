@@ -61,11 +61,9 @@ class MySQL extends SQLBase {
 	 * Make action, query with boolean result
 	 */
 	@:async public function action(q: String, ?actName: String, ?p: PosInfos): Bool {
-		var err;
-		var _;
-		final _ = @await query(q, p);
+		var err, _, _ = @await query(q, p);
 		if (err == null) return true;
-		error(actName == null ? '$err' : "Can't " + actName + ': ' + err.stack, p);
+		error(actName == null ? Std.string(err) : "Can't " + actName + ': ' + err.stack, p);
 		return false;
 	}
 
@@ -93,7 +91,7 @@ class MySQL extends SQLBase {
 		final c = Reflect.copy(config);
 		Reflect.deleteField(c, 'database');
 		connection = mysqlClass.createConnection(c);
-		final err: pony.db.mysql.nodejs.NodeMySQL.NodeMySQL_Connection = @await connection.connect();
+		final err: Dynamic = @await connection.connect();
 		if (err != null) {
 			error('Error connecting: ' + err.stack);
 			return;
@@ -130,7 +128,7 @@ class MySQL extends SQLBase {
 	}
 
 	private static function parseFlags(f: Int): Array<Flags> {
-		return [ for (k in Flags.toStr.keys()) if (f & k != 0) k ];
+		return [ for (k in Flags.toStr.keys()) if ((f & k) != 0) k ];
 	}
 
 }

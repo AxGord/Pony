@@ -18,7 +18,7 @@ class Main {
 		Sys.println('');
 		Sys.println('Command-Line Tools');
 		Sys.println(
-			Utils.ansiForeground('Library version: ', AnsiForeground.LightGray) + Utils.ponyVersion + ' [' + Utils.getHaxelibVersion() + ']'
+			Utils.ansiForeground('Library version: ', AnsiForeground.LightGray) + Utils.ponyVersion + ' [${Utils.getHaxelibVersion()}]'
 		);
 		Sys.println(Utils.ansiForeground('Library path: ', AnsiForeground.LightGray) + Utils.libPath);
 		Sys.println(Utils.ansiForeground('Build date: ', AnsiForeground.LightGray) + Tools.getBuildDate());
@@ -34,7 +34,7 @@ class Main {
 	}
 
 	private static function trySubProjects(args: Array<String>): Bool {
-		if (args[0] == 'haxelib' || args.indexOf('all') == -1) return false;
+		if (args[0] == 'haxelib' || !args.contains('all')) return false;
 		runSubProjects(args);
 		return true;
 	}
@@ -44,7 +44,7 @@ class Main {
 		var p: String = Utils.path(expath);
 		p = p.substr(0, p.lastIndexOf(Utils.PD) + 1);
 		if (p == Utils.toolsPath) return false;
-		var pony: String = Utils.toolsPath + 'pony';
+		var pony: String = '${Utils.toolsPath}pony';
 		if (Utils.isWindows) pony += '.exe';
 		Utils.exit(Sys.command(pony, args));
 		return true;
@@ -139,22 +139,15 @@ class Main {
 		return nArgs;
 	}
 
-	private static function addCfg(?a: Array<String>, args: AppCfg): Array<String> {
-		if (a == null) a = [];
-		if (args.app != null) a.push(args.app);
-		if (args.debug) a.push('debug');
-		return a;
-	}
-
 	private static function runSubProjects(args: Array<String>): Void {
 		final xml: Fast = Utils.getXml();
 		if (xml == null) {
-			Utils.error(Utils.MAIN_FILE + ' not exists');
+			Utils.error('${Utils.MAIN_FILE} not exists');
 		} else {
 			final startTime = Sys.time();
 			final apps: Array<String> = searchApps(xml.node.build);
 			final uapps: Array<String> = [];
-			for (app in apps) if (uapps.indexOf(app) == -1) uapps.push(app);
+			for (app in apps) if (!uapps.contains(app)) uapps.push(app);
 			final argsBefore: Array<String> = [];
 			final argsAfter: Array<String> = [];
 			var arg: String;
@@ -174,11 +167,10 @@ class Main {
 
 	private static function searchApps(x: Fast): Array<String> {
 		var apps: Array<String> = [];
-		if (x.hasNode.apps) {
+		if (x.hasNode.apps)
 			for (node in x.node.apps.elements) apps.push(node.name);
-		} else {
+		else
 			for (node in x.elements) apps = apps.concat(searchApps(node));
-		}
 		return apps;
 	}
 

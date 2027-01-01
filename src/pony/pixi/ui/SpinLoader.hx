@@ -61,13 +61,9 @@ class SpinLoader extends Sprite implements IWH {
 	}
 
 	private function get_size(): Point<Float> return spin != 0 ? new Point<Float>(0, 0) : _size;
-
 	public inline function startPulse(): Void pulse.play();
-
 	public inline function stopPulse(): Void pulse.stopOnBegin();
-
 	public function wait(cb: Void -> Void): Void cb();
-
 	public function destroyIWH(): Void destroy();
 
 	override public function destroy(?options: haxe.extern.EitherType<Bool, DestroyOptions>): Void {
@@ -91,9 +87,7 @@ class SpinLoader extends Sprite implements IWH {
 	}
 
 	private function stopSpinHandler(): Void DeltaTime.fixedUpdate >> spinHandler;
-
 	private function spinHandler(v: Float): Void rotation += v * spin;
-
 	private function pulseHandler(v: Float): Void alpha = v;
 
 	private function changeHandler(v: Float): Void {

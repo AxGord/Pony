@@ -22,6 +22,7 @@ interface IHttpConnection {
 	var end: Bool;
 
 	#if nodejs
+
 	/** Sends a JSON body; `status` carries the API's failure codes. **/
 	function sendJson(text: String, status: Int = 200): Void;
 

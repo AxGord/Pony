@@ -14,119 +14,6 @@ enum abstract Phase(Int) {
 	final Air;
 }
 
-class HasListenerTest {
-
-	@Test public function testListenAndUnlisten(): Void {
-		final clock: Event0 = new Event0();
-		final keys: Event1<Int> = new Event1<Int>();
-		final target: Plain = new Plain(clock, keys);
-		clock.dispatch();
-		keys.dispatch(1);
-		keys.dispatch(2);
-		Assert.areEqual('tick,key,key', target.log.join(','));
-		target.destroy();
-		clock.dispatch();
-		keys.dispatch(1);
-		Assert.areEqual('tick,key,key', target.log.join(','));
-	}
-
-	@Test public function testConditionFollowsState(): Void {
-		final clock: Event0 = new Event0();
-		final target: Machine = new Machine(clock);
-		clock.dispatch();
-		Assert.areEqual('', target.log.join(','));
-		target.phase = Phase.Air;
-		clock.dispatch();
-		clock.dispatch();
-		// `cut` shares the Air phase and is spent on the first dispatch of the visit.
-		Assert.areEqual('fly,cut,fly', target.log.join(','));
-		target.phase = Phase.Ground;
-		clock.dispatch();
-		Assert.areEqual('fly,cut,fly,run', target.log.join(','));
-	}
-
-	/**
-	 * A conditional `@:listenOnce` re-arms on every entry into the state, so it fires once per
-	 * visit rather than once per lifetime.
-	 */
-	@Test public function testListenOnceReArmsPerVisit(): Void {
-		final clock: Event0 = new Event0();
-		final target: Machine = new Machine(clock);
-		target.phase = Phase.Air;
-		clock.dispatch();
-		clock.dispatch();
-		Assert.areEqual('fly,cut,fly', target.log.join(','));
-		target.phase = Phase.Ground;
-		clock.dispatch();
-		target.phase = Phase.Air;
-		clock.dispatch();
-		Assert.areEqual('fly,cut,fly,run,fly,cut', target.log.join(','));
-	}
-
-	/** Every bindable in the condition drives the re-check, not just the first one. */
-	@Test public function testCompoundCondition(): Void {
-		final clock: Event0 = new Event0();
-		final target: Compound = new Compound(clock);
-		clock.dispatch();
-		Assert.areEqual('air', target.take());
-		target.running = true;
-		clock.dispatch();
-		Assert.areEqual('air', target.take());
-		target.grounded = true;
-		clock.dispatch();
-		Assert.areEqual('both', target.take());
-		target.running = false;
-		clock.dispatch();
-		Assert.areEqual('', target.take());
-		target.running = true;
-		clock.dispatch();
-		Assert.areEqual('both', target.take());
-		target.grounded = false;
-		clock.dispatch();
-		Assert.areEqual('air', target.take());
-	}
-
-	/** A constant in the condition is not a bindable and must not be tracked. */
-	@Test public function testConditionWithConstant(): Void {
-		final clock: Event0 = new Event0();
-		final target: Compound = new Compound(clock);
-		target.running = true;
-		target.count = Compound.LIMIT;
-		clock.dispatch();
-		Assert.areEqual('air', target.take());
-		target.count = Compound.LIMIT + 1;
-		clock.dispatch();
-		Assert.areEqual('air,over', target.take());
-		target.running = false;
-		clock.dispatch();
-		Assert.areEqual('air', target.take());
-	}
-
-	/** The condition may read a bindable of another object through a field. */
-	@Test public function testConditionThroughField(): Void {
-		final clock: Event0 = new Event0();
-		final horse: Horse = new Horse();
-		final target: Rider = new Rider(clock, horse);
-		clock.dispatch();
-		Assert.areEqual('', target.log.join(','));
-		horse.phase = Phase.Ground;
-		clock.dispatch();
-		Assert.areEqual('ride', target.log.join(','));
-		horse.phase = Phase.Idle;
-		clock.dispatch();
-		Assert.areEqual('ride', target.log.join(','));
-	}
-
-	/** Lower priority runs earlier, whatever the declaration order. */
-	@Test public function testPriorityOrdersHandlers(): Void {
-		final clock: Event0 = new Event0();
-		final target: Ordered = new Ordered(clock);
-		clock.dispatch();
-		Assert.areEqual('early,mid,late', target.log.join(','));
-	}
-
-}
-
 /** One handler over several signals, and `unlisten` through the generated `destroy`. */
 private class Plain implements HasListener {
 
@@ -242,5 +129,118 @@ private class Ordered implements HasListener {
 
 	@:listen(clock, priority = -10)
 	private function early(): Void log.push('early');
+
+}
+
+class HasListenerTest {
+
+	@Test public function testListenAndUnlisten(): Void {
+		final clock: Event0 = new Event0();
+		final keys: Event1<Int> = new Event1<Int>();
+		final target: Plain = new Plain(clock, keys);
+		clock.dispatch();
+		keys.dispatch(1);
+		keys.dispatch(2);
+		Assert.areEqual('tick,key,key', target.log.join(','));
+		target.destroy();
+		clock.dispatch();
+		keys.dispatch(1);
+		Assert.areEqual('tick,key,key', target.log.join(','));
+	}
+
+	@Test public function testConditionFollowsState(): Void {
+		final clock: Event0 = new Event0();
+		final target: Machine = new Machine(clock);
+		clock.dispatch();
+		Assert.areEqual('', target.log.join(','));
+		target.phase = Phase.Air;
+		clock.dispatch();
+		clock.dispatch();
+		// `cut` shares the Air phase and is spent on the first dispatch of the visit.
+		Assert.areEqual('fly,cut,fly', target.log.join(','));
+		target.phase = Phase.Ground;
+		clock.dispatch();
+		Assert.areEqual('fly,cut,fly,run', target.log.join(','));
+	}
+
+	/**
+	 * A conditional `@:listenOnce` re-arms on every entry into the state, so it fires once per
+	 * visit rather than once per lifetime.
+	 */
+	@Test public function testListenOnceReArmsPerVisit(): Void {
+		final clock: Event0 = new Event0();
+		final target: Machine = new Machine(clock);
+		target.phase = Phase.Air;
+		clock.dispatch();
+		clock.dispatch();
+		Assert.areEqual('fly,cut,fly', target.log.join(','));
+		target.phase = Phase.Ground;
+		clock.dispatch();
+		target.phase = Phase.Air;
+		clock.dispatch();
+		Assert.areEqual('fly,cut,fly,run,fly,cut', target.log.join(','));
+	}
+
+	/** Every bindable in the condition drives the re-check, not just the first one. */
+	@Test public function testCompoundCondition(): Void {
+		final clock: Event0 = new Event0();
+		final target: Compound = new Compound(clock);
+		clock.dispatch();
+		Assert.areEqual('air', target.take());
+		target.running = true;
+		clock.dispatch();
+		Assert.areEqual('air', target.take());
+		target.grounded = true;
+		clock.dispatch();
+		Assert.areEqual('both', target.take());
+		target.running = false;
+		clock.dispatch();
+		Assert.areEqual('', target.take());
+		target.running = true;
+		clock.dispatch();
+		Assert.areEqual('both', target.take());
+		target.grounded = false;
+		clock.dispatch();
+		Assert.areEqual('air', target.take());
+	}
+
+	/** A constant in the condition is not a bindable and must not be tracked. */
+	@Test public function testConditionWithConstant(): Void {
+		final clock: Event0 = new Event0();
+		final target: Compound = new Compound(clock);
+		target.running = true;
+		target.count = Compound.LIMIT;
+		clock.dispatch();
+		Assert.areEqual('air', target.take());
+		target.count = Compound.LIMIT + 1;
+		clock.dispatch();
+		Assert.areEqual('air,over', target.take());
+		target.running = false;
+		clock.dispatch();
+		Assert.areEqual('air', target.take());
+	}
+
+	/** The condition may read a bindable of another object through a field. */
+	@Test public function testConditionThroughField(): Void {
+		final clock: Event0 = new Event0();
+		final horse: Horse = new Horse();
+		final target: Rider = new Rider(clock, horse);
+		clock.dispatch();
+		Assert.areEqual('', target.log.join(','));
+		horse.phase = Phase.Ground;
+		clock.dispatch();
+		Assert.areEqual('ride', target.log.join(','));
+		horse.phase = Phase.Idle;
+		clock.dispatch();
+		Assert.areEqual('ride', target.log.join(','));
+	}
+
+	/** Lower priority runs earlier, whatever the declaration order. */
+	@Test public function testPriorityOrdersHandlers(): Void {
+		final clock: Event0 = new Event0();
+		final target: Ordered = new Ordered(clock);
+		clock.dispatch();
+		Assert.areEqual('early,mid,late', target.log.join(','));
+	}
 
 }

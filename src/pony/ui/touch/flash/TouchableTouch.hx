@@ -50,7 +50,7 @@ import pony.ui.touch.flash.Touch;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function unlock(t: Int): Void touchId = -1;
+	private inline function unlock(): Void touchId = -1;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -86,7 +86,7 @@ import pony.ui.touch.flash.Touch;
 		}
 		over = false;
 		down = false;
-		unlock(t.id);
+		unlock();
 	}
 
 	private function touchMoveHandler(e: TouchEvent): Void {
@@ -103,7 +103,7 @@ import pony.ui.touch.flash.Touch;
 		if (!isNotLock(e.touchPointID)) return;
 		over = false;
 		base.dispatchOutDown(e.touchPointID);
-		if (!down) unlock(e.touchPointID);
+		if (!down) unlock();
 	}
 
 	private function cancleTouchHandler(id: Int): Void {
@@ -116,7 +116,7 @@ import pony.ui.touch.flash.Touch;
 		over = false;
 		base.dispatchOutDown(id);
 		base.dispatchOutUp(id);
-		unlock(id);
+		unlock();
 	}
 
 	public static function init(): Void {

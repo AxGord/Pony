@@ -24,6 +24,7 @@ class TooltipSource extends MovieClip {
 	}
 
 	#if starling
+
 	public function convert(coordinateSpace: flash.display.DisplayObject): starling.display.DisplayObject {
 		final result = StarlingConverter.getSprite(this, coordinateSpace, false);
 		StarlingUtils.setChildrenTextureSmoothing(result);

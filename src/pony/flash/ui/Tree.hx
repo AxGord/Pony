@@ -27,6 +27,7 @@ class Tree extends Sprite implements FLStage {
 	public static var additionalAnimationTimePerPixel: Float = 0.00015;
 
 	#if !starling
+
 	private var _header: TreeElement;
 
 	private final _nodes: Array<DisplayObject> = [];
@@ -137,7 +138,6 @@ class Tree extends Sprite implements FLStage {
 
 	private function set_animated(value: Bool): Bool {
 		animated = #if tweenmax value #else false #end;
-
 		return animated;
 	}
 
@@ -146,7 +146,7 @@ class Tree extends Sprite implements FLStage {
 
 		button.core.onClick.add(func);
 
-		final node = new Sprite();
+		final node: Sprite = new Sprite();
 		node.addChild(button);
 		addToPoint(p, node);
 		_nodes.push(node);
@@ -160,7 +160,7 @@ class Tree extends Sprite implements FLStage {
 		_headerButton = button;
 		button.core.onClick.add(toggleMinimize);
 
-		final node = new Sprite();
+		final node: Sprite = new Sprite();
 		node.addChild(button);
 		button.x = p.x;
 		button.y = p.y;

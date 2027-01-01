@@ -27,18 +27,16 @@ import hxd.res.DefaultFont;
 	}
 
 	public function listenTrace(color: UInt = DEFAULT_TRACE_COLOR): Void {
-		if (origTrace == null) {
-			traceColor = color;
-			origTrace = Log.trace;
-			Log.trace = traceHandler;
-		}
+		if (origTrace != null) return;
+		traceColor = color;
+		origTrace = Log.trace;
+		Log.trace = traceHandler;
 	}
 
 	public function unlistenTrace(): Void {
-		if (origTrace != null) {
-			Log.trace = cast origTrace;
-			@:nullSafety(Off) origTrace = null;
-		}
+		if (origTrace == null) return;
+		Log.trace = cast origTrace;
+		@:nullSafety(Off) origTrace = null;
 	}
 
 	public function swListenTrace(): Void {

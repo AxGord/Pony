@@ -52,16 +52,11 @@ import types.ServerConfig;
 	}
 
 	private function errorWithTime(s: String, ?p: PosInfos): Void error('${now()} $s', p);
-
 	private function logWithTime(s: String, ?p: PosInfos): Void log('${now()} $s', p);
 
 	private function now(): String {
 		final d: Date = Date.now();
-		#if (haxe_ver >= 4.000)
-		final z: Int = d.getTimezoneOffset();
-		#else
-		final z: Int = untyped __js__('new Date().getTimezoneOffset()');
-		#end
+		final z: Int = #if (haxe_ver >= 4.000) d.getTimezoneOffset() #else untyped __js__('new Date().getTimezoneOffset()') #end;
 		return Time.fromFloat((d.getTime() - z * 60 * 1000) % (24 * 60 * 60 * 1000));
 	}
 

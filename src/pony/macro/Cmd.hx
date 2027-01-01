@@ -22,7 +22,7 @@ class Cmd {
 		final x: Fast = new Fast(Xml.parse(File.getContent(file)));
 		final cp: Array<String> = Context.getClassPath();
 		for (n in x.node.project.node.compileTargets.nodes.compile) {
-			var s: String = StringTools.replace(n.att.path, '\\', '/');
+			var s: String = n.att.path.replace('\\', '/');
 			for (e in cp) s = s.replace(e, '');
 			s = s.replace('/', '.');
 			Context.getModule(s.substr(0, s.length - 3));

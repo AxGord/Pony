@@ -20,7 +20,6 @@ using hugs.HUGSWrapper;
 	private static inline final maxDist: Float = 200;
 	private static inline final minDist: Float = 30;
 	private static inline final zoomSpeed: Float = 5;
-	private static inline final isInerted: Bool = false;
 	private static inline final liveUpdate: Bool = false;
 
 	public var target: unityengine.Transform;
@@ -147,7 +146,6 @@ using hugs.HUGSWrapper;
 				distance -= zoomSpeed;
 				this.transform.Translate(unityengine.Vector3.forward.mul(zoomSpeed));
 			}
-
 			if (unityengine.Input.GetAxis('Mouse ScrollWheel') > 0 && distance < maxDist) {
 				distance += zoomSpeed;
 				transform.Translate(unityengine.Vector3.forward.mul(-zoomSpeed));
@@ -157,7 +155,6 @@ using hugs.HUGSWrapper;
 				distance += zoomSpeed;
 				this.transform.Translate(unityengine.Vector3.forward.mul(-zoomSpeed));
 			}
-
 			if (unityengine.Input.GetAxis('Mouse ScrollWheel') > 0 && distance > minDist) {
 				distance -= zoomSpeed;
 				transform.Translate(unityengine.Vector3.forward.mul(zoomSpeed));

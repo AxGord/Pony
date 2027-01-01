@@ -1,14 +1,27 @@
 {
 	"languageVersion": "4.0",
-	"compilerOracle": "lint-oracle.hxml",
+	"compilerOracle": [
+		{ "hxml": "lint/common.hxml" },
+		{ "hxml": "tests/test.hxml", "dir": "tests" },
+		{ "hxml": "tools/displayNode.hxml", "dir": "tools" },
+		{ "hxml": "socketTests/Client/build.hxml", "dir": "socketTests/Client" },
+		{ "hxml": "lint/swf.hxml" },
+		{ "hxml": "lint/hl.hxml" },
+		{ "hxml": "lint/server.hxml" },
+		{ "hxml": "lint/pixi.hxml" },
+		{ "hxml": "lint/neko.hxml" },
+		{ "hxml": "lint/xr.hxml" }
+	],
 	"compilerOracleServer": false,
 	"resolutionRoots": [
-		"src"
+		"src",
+		"tools/src",
+		"tools/sharedsrc",
+		"tools/nodesrc"
 	],
 	"resolutionLibs": [
 		"hxnodejs",
 		"hxbitmini",
-		"hx3compat",
 		"continuation",
 		"mconsole",
 		"munit",
@@ -19,6 +32,14 @@
 		"pixijs"
 	],
 	"rules": {
+		"member-order": {
+			"fixedOrderMeta": [
+				"@:arg",
+				"@:use",
+				"@:own",
+				"@:share"
+			]
+		},
 		"unused-public-member": false,
 		"redundant-parens": {
 			"atoms": true,
@@ -48,6 +69,7 @@
 		"prefer-keyvalue-loop": true,
 		"prefer-line-comment": true,
 		"prefer-lpad": true,
+		"prefer-map": true,
 		"prefer-typed-throw": true,
 		"redundant-ascription": true,
 		"redundant-cast-type": true,
@@ -61,6 +83,25 @@
 		"shorten-type-ref": true,
 		"static-constant": true,
 		"try-catch-null-guard": true,
-		"while-true-condition": true
+		"while-true-condition": true,
+		"module-type-order": true,
+		"comment-width": true,
+		"unused-loop-binder": true,
+		"redundant-braces": true,
+		"mixed-logical-parens": true,
+		"anon-short-fields": true,
+		"default-repeated-argument": true,
+		"prefer-copy-method": true,
+		"prefer-existing-typedef": true,
+		"prefer-private-secondary-type": true,
+		"range-comprehension-feeds-call": true,
+		"prefer-value-loop": true,
+		"redundant-isvar": true,
+		"avoid-any": true,
+		"avoid-haxe-json": true,
+		"callback-out-param": true,
+		"doc-length": true,
+		"unused-type": true,
+		"avoid-reflection": true
 	}
 }

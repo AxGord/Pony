@@ -28,11 +28,10 @@ using pony.js.node.NodeJSUtils;
 
 	override public function close(): Void {
 		super.close();
-		if (socket != null) {
-			socket.end();
-			@:nullSafety(Off) socket.destroy();
-			socket = null;
-		}
+		if (socket == null) return;
+		socket.end();
+		@:nullSafety(Off) socket.destroy();
+		socket = null;
 	}
 
 	public function send(data: BytesOutput): Void q.call(data);

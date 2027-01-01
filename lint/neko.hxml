@@ -1,0 +1,8 @@
+# Compiler oracle entry for `hxq lint` (apqlint.json -> compilerOracle): the MySQL client on the haxe
+# std (pony.db.mysql.haxe, `#if (cpp || neko || php)`), which lint/server.hxml leaves out.
+# Typecheck only (--no-output).
+-cp src
+--no-output
+-lib hxbitmini
+-neko bin/lint-oracle-neko.n
+--macro include('pony.db.mysql.haxe')

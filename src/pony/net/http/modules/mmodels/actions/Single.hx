@@ -1,6 +1,5 @@
 package pony.net.http.modules.mmodels.actions;
 
-import pony.net.http.modules.mmodels.Action;
 import pony.net.http.WebServer;
 import pony.Pair;
 import pony.text.tpl.ITplPut;
@@ -8,18 +7,6 @@ import pony.text.tpl.TplData;
 import pony.text.tpl.Valuator;
 
 using pony.Tools;
-
-/**
- * Single
- * @author AxGord <axgord@gmail.com>
- */
-class Single extends Action {
-
-	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
-		return new Pair(REG(cast new SingleConnect(this, cpq, modelConnect)), null);
-	}
-
-}
 
 /**
  * SingleConnect
@@ -49,7 +36,10 @@ final class SinglePut extends pony.text.tpl.TplPut<SingleConnect, CPQ> {
 		final v: String = mp.b == null ? null : Reflect.field(mp.b, f);
 		final cargs: Array<String> = if (a.hasPathArg)
 			(v == null ? [a.pathQuery] : [v])
-		else if (v == null) [] else [v];
+		else if (v == null)
+			[]
+		else
+			[v];
 		final a: Dynamic = @await a.call(cargs);
 		return if (args.exists('!'))
 			a == null ? @await mp.tplData(content) : ''
@@ -64,17 +54,12 @@ final class SinglePut extends pony.text.tpl.TplPut<SingleConnect, CPQ> {
 	@:async private function div(arg: String, args: Map<String, String>, e: Dynamic): String {
 		final n: String = args['div'] == null ? 'single' : args['div'];
 		final na: Array<String> = [];
-		if (args.exists('cols')) {
-			var s: String = '<div class="$n">';
-			for (f in args['cols'].split(',').map(StringTools.trim)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
-			s += '</div>';
-			na.push(s);
-		} else {
-			var s: String = '<div class="$n">';
-			for (f in Reflect.fields(e)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
-			s += '</div>';
-			na.push(s);
-		}
+		final cols: Null<String> = args['cols'];
+		final fields: Array<String> = cols == null ? Reflect.fields(e) : cols.split(',').map(StringTools.trim);
+		var s: String = '<div class="$n">';
+		for (f in fields) s += '<div class="$f">' + @await html(e, f) + '</div>';
+		s += '</div>';
+		na.push(s);
 		return na.join(arg == null ? '' : arg);
 	}
 
@@ -109,6 +94,18 @@ class SinglePutSub extends Valuator<SinglePut, Dynamic> {
 
 	@:async override public function valu(name: String, arg: String): String {
 		return Reflect.hasField(b, name) ? '${Reflect.field(b, name)}' : null;
+	}
+
+}
+
+/**
+ * Single
+ * @author AxGord <axgord@gmail.com>
+ */
+class Single extends Action {
+
+	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
+		return new Pair(REG(cast new SingleConnect(this, cpq, modelConnect)), null);
 	}
 
 }

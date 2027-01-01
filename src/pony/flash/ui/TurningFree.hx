@@ -13,6 +13,7 @@ import pony.ui.touch.Touchable;
 class TurningFree extends Turning {
 
 	#if !starling
+
 	@:stage public var button: Button;
 	@:stage public var lmin: MovieClip;
 	@:stage public var lmax: MovieClip;

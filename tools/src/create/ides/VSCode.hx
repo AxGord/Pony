@@ -10,16 +10,15 @@ class VSCode {
 
 	public static var allowCreate(get, never): Bool;
 
-	private static inline final PRELAUNCH_TASK: String = 'default';
-	private static inline final ANDROID_TASK: String = 'pony android';
-	private static inline final IPHONE_TASK: String = 'pony iphone';
+	private static final PRELAUNCH_TASK: String = 'default';
+	private static final ANDROID_TASK: String = 'pony android';
+	private static final IPHONE_TASK: String = 'pony iphone';
 
 	private static var cordova: Bool = false;
 	private static var air: Bool = false;
 	private static var heaps: Bool = false;
 
 	private static function get_allowCreate(): Bool return !FileSystem.exists('.vscode');
-
 	public static inline function createDir(): Void FileSystem.createDirectory('.vscode');
 
 	public static function create(ponycmd: String, auto: Bool = false, server: Bool = true): Void {
@@ -168,8 +167,8 @@ class VSCode {
 			{
 				name: 'MacOS (HashLink SDL)',
 				type: 'hl',
-				program: "${workspaceFolder}/" + '$output$app.hl',
-				cwd: "${workspaceFolder}/" + output,
+				program: '$${workspaceFolder}/$output$app.hl',
+				cwd: '$${workspaceFolder}/$output',
 				request: 'launch',
 				preLaunchTask: 'mac debug'
 			},
@@ -177,7 +176,7 @@ class VSCode {
 				name: 'Windows (HashLink DirectX)',
 				type: 'hl',
 				program: '$${workspaceFolder}/$output$app.hl',
-				cwd: "${workspaceFolder}/" + output,
+				cwd: '$${workspaceFolder}/$output',
 				request: 'launch',
 				preLaunchTask: 'win debug'
 			},
@@ -247,7 +246,7 @@ class VSCode {
 			request: 'launch',
 			name: 'Launch Program',
 			program: '$${workspaceFolder}/$output/$app',
-			cwd: "${workspaceFolder}/" + output,
+			cwd: '$${workspaceFolder}/$output',
 			preLaunchTask: PRELAUNCH_TASK,
 			console: 'internalConsole',
 			internalConsoleOptions: 'openOnSessionStart'
@@ -374,7 +373,7 @@ class VSCode {
 					protocol: 'inspector',
 					runtimeExecutable: electronExecutable,
 					runtimeArgs: [output, '--remote-debugging-port=$port'],
-					windows: { runtimeExecutable: electronExecutable + '.cmd' },
+					windows: { runtimeExecutable: '$electronExecutable.cmd' },
 					preLaunchTask: PRELAUNCH_TASK,
 					internalConsoleOptions: 'neverOpen'
 				}: Dynamic),
@@ -398,7 +397,7 @@ class VSCode {
 					preLaunchTask: PRELAUNCH_TASK,
 					runtimeExecutable: electronExecutable,
 					runtimeArgs: [output, '--remote-debugging-port=$port'],
-					windows: { runtimeExecutable: electronExecutable + '.cmd' }
+					windows: { runtimeExecutable: '$electronExecutable.cmd' }
 				}: Dynamic)
 			],
 			compounds: [{ name: '${confNamePrefix}All', configurations: [mainConfName, renderConfName] }]

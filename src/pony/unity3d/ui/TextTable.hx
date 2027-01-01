@@ -16,7 +16,6 @@ import unityengine.Vector3;
 @:nativeGen class TextTable extends pony.ui.gui.TextTableCore implements Declarator {
 
 	private var gos: List<GameObject> = new List();
-
 	@:arg private var startpos: IntPoint;
 	@:arg private var fp: Point<Float>;
 	@:arg private var z: Float;

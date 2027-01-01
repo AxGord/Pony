@@ -23,7 +23,7 @@ class MixinBuilder {
 		final fields: Array<Field> = Context.getBuildFields();
 		final local: Null<Ref<ClassType>> = Context.getLocalClass();
 		final localName: String = local.toString();
-		if (ready.indexOf(localName) != -1) return fields;
+		if (ready.contains(localName)) return fields;
 		ready.push(localName);
 
 		for (i in local.get().interfaces) if (i.t.toString() == 'pony.magic.Mixin') {

@@ -36,7 +36,6 @@ class Templates {
 	}
 
 	public inline function exists(key: String): Bool return list.exists(key);
-
 	public inline function get(key: String): TplSystem return list[key];
 
 	public inline function iterator(): Iterator<TplSystem> {

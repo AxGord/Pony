@@ -13,7 +13,7 @@ import unityengine.MonoBehaviour;
 
 	private static final beginTime: String = '08:00:00';
 
-	public var timer: DTimer;
+	public var timer(default, null): DTimer;
 
 	private function Start(): Void {
 		timer = DTimer.clock(beginTime);

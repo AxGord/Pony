@@ -8,9 +8,7 @@ import pony.ui.touch.starling.touchManager.TouchEventType;
 import pony.ui.touch.starling.touchManager.TouchManager;
 import pony.ui.touch.starling.touchManager.TouchManagerEvent;
 import starling.display.DisplayObject;
-import starling.display.Image;
 import starling.display.Sprite;
-import starling.textures.TextureSmoothing;
 
 /**
  * StarlingBar

@@ -21,6 +21,7 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	public static var busy(link, never): Bool = GLOBALQUEUE.busy;
 
 	private static inline final CONFIG_PRIORITY: Int = -100;
+
 	private static var GLOBALQUEUE: Queue<(Void -> Void) -> Void> = new Queue<(Void -> Void) -> Void>(globalRunNextRun);
 
 	@:nullSafety(Off) public var modules: Modules;
@@ -54,12 +55,9 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function parseGroup(xml: Fast): Null<Array<String>> {
-		if (xml != null && xml.has.group) {
-			final r: Array<String> = xml.att.group.split(' ').filter(checkLength);
-			return r.length > 0 ? r : null;
-		} else {
-			return null;
-		}
+		if (xml == null || !xml.has.group) return null;
+		final r: Array<String> = xml.att.group.split(' ').filter(checkLength);
+		return r.length > 0 ? r : null;
 	}
 
 	private function checkLength(s: String): Bool return s.length > 0;
@@ -69,16 +67,16 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	private function get_nodes(): Array<Fast> {
 		return xname == null ? [] : @:nullSafety(Off) modules.xml.nodes.resolve(xname);
 	}
+
 	#else
+
 	private function get_nodes(): List<Fast> {
 		return xname == null ? new List<Fast>() : @:nullSafety(Off) modules.xml.nodes.resolve(xname);
 	}
 	#end
 
 	private static function globalRunNextRun(fn: Void -> Void): Void fn();
-
 	public static function lockQueue(): Void GLOBALQUEUE.call(Tools.nullFunction0);
-
 	public static function unlockQueue(): Void GLOBALQUEUE.next();
 
 	private function addToRun(fn: Void -> Void): Void {
@@ -104,9 +102,7 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	}
 
 	@:abstract public function init(): Void;
-
 	@:abstract private function runModule(before: Bool, section: BASection): Void;
-
 	@:abstract private function readConfig(ac: AppCfg): Void;
 
 	private function initSections(priority: Int, ?current: BASection): Void {
@@ -116,7 +112,6 @@ class Module extends Logable implements HasAbstract implements HasLink {
 	}
 
 	private function moduleBefore(section: BASection): Void runModule(true, section);
-
 	private function moduleAfter(section: BASection): Void runModule(false, section);
 
 	private function addConfigListener(): Void {

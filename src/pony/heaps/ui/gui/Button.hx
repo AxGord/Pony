@@ -80,7 +80,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	public function wait(cb: Void -> Void): Void cb();
-
 	public function destroyIWH(): Void destroy();
 
 	private function visual1Handler(mode: Int, state: ButtonState): Void {

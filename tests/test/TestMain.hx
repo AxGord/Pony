@@ -1,5 +1,4 @@
 import massive.munit.client.HTTPClient;
-import massive.munit.client.JUnitReportClient;
 import massive.munit.client.RichPrintClient;
 import massive.munit.client.SummaryReportClient;
 import massive.munit.TestRunner;
@@ -14,13 +13,14 @@ import js.Lib;
 class TestMain {
 
 	public function new() {
-		final suites: Array<Class<massive.munit.TestSuite>> = [];
-		suites.push(TestSuite);
+		final suites: Array<Class<massive.munit.TestSuite>> = [TestSuite];
 
 		#if MCOVER
 		final client = new mcover.coverage.munit.client.MCoverPrintClient();
-		final httpClient = new HTTPClient(new mcover.coverage.munit.client.MCoverSummaryReportClient());
+		final httpClient: HTTPClient = new HTTPClient(new mcover.coverage.munit.client.MCoverSummaryReportClient());
+
 		#else
+
 		final client: RichPrintClient = new RichPrintClient();
 		final httpClient: HTTPClient = new HTTPClient(new SummaryReportClient());
 		#end

@@ -40,7 +40,6 @@ class Tween implements HasSignal implements Declarator {
 	@:auto public var onProgress: Signal1<Float>;
 	@:auto public var onComplete: Signal1<Float>;
 	@:auto public var onSkip: Signal1<Int>;
-
 	@:arg public var range: Interval<Float> = 0...1;
 
 	/**
@@ -49,8 +48,11 @@ class Tween implements HasSignal implements Declarator {
 	private var invert: Bool;
 
 	private var updateSignal: Signal1<DT>;
+
 	public var time(get, set): Time;
+
 	public var progress(default, null): Float = 0;
+
 	private var sr: Float;
 	private var playing: Bool = false;
 	private var type: TweenType;
@@ -78,7 +80,6 @@ class Tween implements HasSignal implements Declarator {
 	}
 
 	private inline function get_time(): Time return 1000 / sr;
-
 	private inline function set_time(time: Time): Time return sr = 1000 / time;
 
 	private function progressHandler(v: Float): Void {
@@ -92,7 +93,6 @@ class Tween implements HasSignal implements Declarator {
 	}
 
 	private function invertInvert(): Void invert = !invert;
-
 	private function endPlay(): Void playing = false;
 
 	public function playForward(?dt: DT): Void {

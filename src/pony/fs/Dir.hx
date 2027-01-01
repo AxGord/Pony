@@ -32,15 +32,10 @@ abstract Dir(Unit) from Unit {
 	}
 
 	public inline function delete(): Void FileSystem.deleteDirectory(first);
-
 	public inline function create(): Void FileSystem.createDirectory(first);
-
 	@:to public inline function toString(): String return this.toString();
-
 	@:arrayAccess public inline function arrayAccess(key: Int): Dir return this[key];
-
 	public inline function iterator(): Iterator<Dir> return this.iterator();
-
 	@:op(A + B) public inline function addString(a: String): Unit return this.addString(a);
 
 	public function content(?filter: String, allowDir: Bool = false, sortByName: Bool = false): Array<Unit> {
@@ -50,7 +45,7 @@ abstract Dir(Unit) from Unit {
 			final np: String = d + '/' + e;
 			final isDir: Bool = try FileSystem.isDirectory(np) catch (_: Any) false;
 			if ((allowDir || !isDir) && (isDir || checkFilter(flt, e)) && !result.exists(e))
-				result[e] = [ for (d in this.wayStringIterator()) d + '/$e' ];
+				result[e] = [ for (d in this.wayStringIterator()) '$d/$e' ];
 		}
 		final r: Array<Unit> = [ for (e in result) e ];
 		if (sortByName) r.sort(compareNames);
@@ -118,24 +113,18 @@ abstract Dir(Unit) from Unit {
 		final a: Array<String> = first.split('/');
 		var d: Null<String> = a.shift();
 		for (e in a) {
-			d += '/' + e;
+			d += '/$e';
 			if (!FileSystem.exists(d)) FileSystem.createDirectory(d);
 		}
 	}
 
 	public function file(name: String): File return addString(name);
-
 	@:to private inline function toUnit(): Unit return this;
 
 	public static function compareNames(a: Unit, b: Unit): Int {
 		final an: String = a.name.toLowerCase();
 		final bn: String = b.name.toLowerCase();
-		return if (an == bn)
-			0
-		else if (an > bn)
-			1
-		else
-			-1;
+		return if (an == bn) 0 else if (an > bn) 1 else -1;
 	}
 
 	private static function checkFilter(filter: Array<String>, unit: String): Bool {

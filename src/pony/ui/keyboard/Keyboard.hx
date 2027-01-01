@@ -4,7 +4,6 @@ import pony.events.Signal1;
 import pony.magic.Declarator;
 import pony.magic.HasLink;
 import pony.magic.HasSignal;
-import pony.ui.keyboard.IKeyboard;
 import pony.ui.keyboard.Key;
 
 /**
@@ -15,139 +14,10 @@ import pony.ui.keyboard.Key;
  */
 class Keyboard implements Declarator implements HasSignal implements HasLink {
 
-	@:auto public static var down: Signal1<Key>;
-	@:auto public static var up: Signal1<Key>;
-	@:auto public static var input: Signal1<UInt>;
-	@:auto public static var press: Signal1<Key>;
-	@:auto public static var click: Signal1<Key>;
-
 	public static var pressedKeys: Array<Key> = [];
-
-	private static var km: IKeyboard;
-	private static var _enabled: Bool = false;
-
 	public static var enabled(default, set): Bool = false;
 	public static var disabled(default, set): Bool = false;
 	public static var preventDefault(link, link): Bool = km.preventDefault;
-
-	private static var presser: Presser;
-
-	private static function __init__(): Void {
-		#if js
-		km = new pony.ui.keyboard.js.Keyboard();
-		#elseif (HUGS && !WITHOUTUNITY)
-		km = new pony.ui.keyboard.unity.Keyboard();
-		#elseif flash
-		km = new pony.ui.keyboard.flash.Keyboard();
-		#elseif heaps
-		km = new pony.ui.keyboard.heaps.Keyboard();
-		#elseif !(neko && munit)
-		#error 'Keyboard not supported for current target'
-		#end
-		autoEnableMode();
-	}
-
-	private static function takeListeners(): Void if (haveListeners()) enable();
-
-	private static function lostListeners(): Void if (!haveListeners()) disable();
-
-	private static inline function haveListeners(): Bool return !down.empty || !up.empty || !press.empty || !click.empty;
-
-	private static function downPress(k: Key): Void {
-		if (presser == null) presser = new Presser(_press);
-		if (pressedKeys.indexOf(k) != -1) return;
-		pressedKeys.push(k);
-		eDown.dispatch(k);
-		ePress.dispatch(k);
-	}
-
-	private static function _press(): Void for (k in pressedKeys) ePress.dispatch(k);
-
-	private static function upPress(k: Key): Void {
-		eUp.dispatch(k);
-		if (pressedKeys.indexOf(k) == -1) return;
-		eClick.dispatch(k);
-		pressedKeys.remove(k);
-		if (pressedKeys.length != 0) return;
-		presser.destroy();
-		presser = null;
-	}
-
-	private static function inputPress(k: UInt): Void {
-		eInput.dispatch(k);
-	}
-
-	private static function enable(): Void {
-		if (_enabled || km == null) return;
-		_enabled = true;
-		km.enable();
-		km.down << downPress;
-		km.up << upPress;
-		km.input << inputPress;
-	}
-
-	private static function disable(): Void {
-		if (!_enabled || km == null) return;
-		_enabled = false;
-		if (presser != null) presser.destroy();
-		pressedKeys = [];
-		km.up.clear();
-		km.down.clear();
-		km.input.clear();
-		km.disable();
-	}
-
-	private static function set_enabled(b: Bool): Bool {
-		if (b == enabled) return b;
-		if (b) {
-			disabled = false;
-			manualEnableMode();
-			enable();
-		} else {
-			autoEnableMode();
-			lostListeners();
-		}
-		enabled = b;
-		return b;
-	}
-
-	private static function set_disabled(b: Bool): Bool {
-		if (b == disabled) return b;
-		if (b) {
-			enabled = false;
-			manualEnableMode();
-			disable();
-		} else {
-			autoEnableMode();
-			lostListeners();
-		}
-		disabled = b;
-		return b;
-	}
-
-	private static function manualEnableMode(): Void {
-		eDown.onTake.remove(takeListeners);
-		eUp.onTake.remove(takeListeners);
-		ePress.onTake.remove(takeListeners);
-		eClick.onTake.remove(takeListeners);
-
-		eDown.onLost.remove(lostListeners);
-		eUp.onLost.remove(lostListeners);
-		ePress.onLost.remove(lostListeners);
-		eClick.onLost.remove(lostListeners);
-	}
-
-	private static function autoEnableMode(): Void {
-		eDown.onTake.add(takeListeners);
-		eUp.onTake.add(takeListeners);
-		ePress.onTake.add(takeListeners);
-		eClick.onTake.add(takeListeners);
-
-		eDown.onLost.add(lostListeners);
-		eUp.onLost.add(lostListeners);
-		ePress.onLost.add(lostListeners);
-		eClick.onLost.add(lostListeners);
-	}
 
 	public static var map: Map<Int, Key> = [
 		8 => Backspace,
@@ -251,5 +121,131 @@ class Keyboard implements Declarator implements HasSignal implements HasLink {
 		221 => RightSquareBracket,
 		1270 => Back
 	];
+
+	@:auto public static var down: Signal1<Key>;
+	@:auto public static var up: Signal1<Key>;
+	@:auto public static var input: Signal1<UInt>;
+	@:auto public static var press: Signal1<Key>;
+	@:auto public static var click: Signal1<Key>;
+
+	private static var _enabled: Bool = false;
+	private static var km: IKeyboard;
+	private static var presser: Presser;
+
+	private static function set_enabled(b: Bool): Bool {
+		if (b == enabled) return b;
+		if (b) {
+			disabled = false;
+			manualEnableMode();
+			enable();
+		} else {
+			autoEnableMode();
+			lostListeners();
+		}
+		enabled = b;
+		return b;
+	}
+
+	private static function set_disabled(b: Bool): Bool {
+		if (b == disabled) return b;
+		if (b) {
+			enabled = false;
+			manualEnableMode();
+			disable();
+		} else {
+			autoEnableMode();
+			lostListeners();
+		}
+		disabled = b;
+		return b;
+	}
+
+	private static inline function haveListeners(): Bool return !down.empty || !up.empty || !press.empty || !click.empty;
+
+	private static function __init__(): Void {
+		#if js
+		km = new pony.ui.keyboard.js.Keyboard();
+		#elseif (HUGS && !WITHOUTUNITY)
+		km = new pony.ui.keyboard.unity.Keyboard();
+		#elseif flash
+		km = new pony.ui.keyboard.flash.Keyboard();
+		#elseif heaps
+		km = new pony.ui.keyboard.heaps.Keyboard();
+		#elseif !(neko && munit)
+		#error 'Keyboard not supported for current target'
+		#end
+		autoEnableMode();
+	}
+
+	private static function takeListeners(): Void if (haveListeners()) enable();
+	private static function lostListeners(): Void if (!haveListeners()) disable();
+
+	private static function downPress(k: Key): Void {
+		if (presser == null) presser = new Presser(_press);
+		if (pressedKeys.contains(k)) return;
+		pressedKeys.push(k);
+		eDown.dispatch(k);
+		ePress.dispatch(k);
+	}
+
+	private static function _press(): Void for (k in pressedKeys) ePress.dispatch(k);
+
+	private static function upPress(k: Key): Void {
+		eUp.dispatch(k);
+		if (!pressedKeys.contains(k)) return;
+		eClick.dispatch(k);
+		pressedKeys.remove(k);
+		if (pressedKeys.length != 0) return;
+		presser.destroy();
+		presser = null;
+	}
+
+	private static function inputPress(k: UInt): Void {
+		eInput.dispatch(k);
+	}
+
+	private static function enable(): Void {
+		if (_enabled || km == null) return;
+		_enabled = true;
+		km.enable();
+		km.down << downPress;
+		km.up << upPress;
+		km.input << inputPress;
+	}
+
+	private static function disable(): Void {
+		if (!_enabled || km == null) return;
+		_enabled = false;
+		if (presser != null) presser.destroy();
+		pressedKeys = [];
+		km.up.clear();
+		km.down.clear();
+		km.input.clear();
+		km.disable();
+	}
+
+	private static function manualEnableMode(): Void {
+		eDown.onTake.remove(takeListeners);
+		eUp.onTake.remove(takeListeners);
+		ePress.onTake.remove(takeListeners);
+		eClick.onTake.remove(takeListeners);
+
+		eDown.onLost.remove(lostListeners);
+		eUp.onLost.remove(lostListeners);
+		ePress.onLost.remove(lostListeners);
+		eClick.onLost.remove(lostListeners);
+	}
+
+	private static function autoEnableMode(): Void {
+		eDown.onTake.add(takeListeners);
+		eUp.onTake.add(takeListeners);
+		ePress.onTake.add(takeListeners);
+		eClick.onTake.add(takeListeners);
+
+		eDown.onLost.add(lostListeners);
+		eUp.onLost.add(lostListeners);
+		ePress.onLost.add(lostListeners);
+		eClick.onLost.add(lostListeners);
+	}
 
 }

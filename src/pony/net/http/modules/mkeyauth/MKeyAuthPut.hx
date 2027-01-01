@@ -12,14 +12,12 @@ import pony.text.tpl.TplPut;
 final class MKeyAuthPut extends TplPut<MKeyAuthConnect, {}> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (name == 'keyauth') {
-			if (a.authed())
-				return @await sub(a, null, MKeyAuthPutSub, content);
-			else
-				return '';
-		} else {
-			return @await super.tag(name, content, arg, args, kid);
-		}
+		return if (name != 'keyauth')
+			@await super.tag(name, content, arg, args, kid)
+		else if (a.authed())
+			@await sub(a, null, MKeyAuthPutSub, content)
+		else
+			'';
 	}
 
 }

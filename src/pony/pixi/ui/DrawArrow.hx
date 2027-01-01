@@ -10,10 +10,11 @@ import pony.math.MathTools;
  */
 class DrawArrow {
 
-	public var linew: Float = 6;
-	public var arrowheadAngle: Float = 30;
-	public var arrowheadLen: Float = 40;
-	public var g: Graphics;
+	public var linew(default, null): Float = 6;
+	public var arrowheadAngle(default, null): Float = 30;
+	public var arrowheadLen(default, null): Float = 40;
+	public var g(default, null): Graphics;
+
 	public var color: Int;
 
 	public function new(?g: Graphics, linew: Float = 6, arrowheadAngle: Float = 30, arrowheadLen: Float = 40, color: Int = 0) {

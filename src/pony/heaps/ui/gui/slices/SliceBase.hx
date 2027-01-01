@@ -6,7 +6,6 @@ import h3d.Vector4 as Vector;
 import h3d.Vector;
 #end
 import h2d.Bitmap;
-import h2d.Drawable;
 import h2d.Graphics;
 import h2d.Object;
 import h2d.Tile;
@@ -19,9 +18,9 @@ import pony.magic.HasLink;
  */
 @:nullSafety(Strict) final class SliceBase implements HasLink {
 
-	private final tiles: Array<Tile>;
 	private final groups: Map<Int, TileGroup> = [];
 	private final solo: Map<Int, Bitmap> = [];
+	private final tiles: Array<Tile>;
 
 	private var wrap: Map<Int, Graphics> = [];
 
@@ -50,20 +49,12 @@ import pony.magic.HasLink;
 		}
 		for (i in soloTexture) solo[i] = new Bitmap(tiles[i], target);
 		for (i in wrap) {
-			var g: Graphics = new Graphics(target);
+			final g: Graphics = new Graphics(target);
 			g.tileWrap = true;
 			g.beginTileFill(tiles[i]);
 			this.wrap[i] = g;
 		}
 	}
-
-	public function setColor(v: Vector): Void {
-		for (s in solo) s.color = v;
-		for (w in wrap) w.color = v;
-		for (g in groups) g.color = v;
-	}
-
-	public static function unsupported(): Void throw 'Unsupported';
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -73,12 +64,6 @@ import pony.magic.HasLink;
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function th(n: Int): Float return tiles[n].height;
 
-	public function clear(): Void {
-		for (s in solo) s.visible = false;
-		for (w in wrap) w.clear();
-		for (g in groups) g.clear();
-	}
-
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function drawTile(
@@ -87,8 +72,20 @@ import pony.magic.HasLink;
 		if ((w == null || w > 0) && (h == null || h > 0)) _drawTile(n, x, y, w, h, flipx, flipy);
 	}
 
+	public function setColor(v: Vector): Void {
+		for (s in solo) s.color = v;
+		for (w in wrap) w.color = v;
+		for (g in groups) g.color = v;
+	}
+
+	public function clear(): Void {
+		for (s in solo) s.visible = false;
+		for (w in wrap) w.clear();
+		for (g in groups) g.clear();
+	}
+
 	private function _drawTile(n: Int, x: Float = 0, y: Float = 0, ?w: Float, ?h: Float, flipx: Bool = false, flipy: Bool = false): Void {
-		var tile: Tile = tiles[n];
+		final tile: Tile = tiles[n];
 		if (w == null) w = tile.width;
 		if (h == null) h = tile.height;
 		final wr: Null<Graphics> = wrap[n];
@@ -113,5 +110,7 @@ import pony.magic.HasLink;
 			}
 		}
 	}
+
+	public static function unsupported(): Void throw 'Unsupported';
 
 }

@@ -15,16 +15,18 @@ import pony.ui.touch.Touchable;
 	@:nullSafety(Off) @:bindable public var finalPercent: Float = 0;
 	@:nullSafety(Off) @:bindable public var finalPos: Float = 0;
 	@:nullSafety(Off) @:bindable public var finalValue: Float = 0;
-
 	public var useTouchPos: Bool = false;
+
 	public var onStartDrag(default, null): Signal1<Touch>;
 	public var onStopDrag(default, null): Signal1<Touch>;
 
 	private final draggable: Bool;
-	private var startPoint: Float = 0;
-	public var wheelSpeed: Float = 2;
 
+	private var startPoint: Float = 0;
+
+	public var wheelSpeed: Float = 2;
 	public var trackStartPoint: Null<Float> = null;
+
 	public var track(default, set): Null<Touchable>;
 
 	@:arg private final button: Null<ButtonCore> = null;
@@ -72,7 +74,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	public inline function startDrag(t: Touch): Void untyped (onStartDrag: Event1<Touch>).dispatch(t);
-
 	public inline function stopDrag(t: Touch): Void untyped (onStopDrag: Event1<Touch>).dispatch(t);
 
 	private function startXDragHandler(t: Touch): Void {
@@ -99,19 +100,11 @@ import pony.ui.touch.Touchable;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function limit(p: Float): Float return if (p < 0)
-		0
-	else if (p > size)
-		size
-	else
-		p;
+	private inline function limit(p: Float): Float return if (p < 0) 0 else if (p > size) size else p;
 
 	public inline function wheel(v: Float): Void scroll(wheelSpeed * v);
-
 	public inline function scroll(v: Float): Void if (size >= 1) pos = limit(pos - v);
-
 	public inline function wheelValue(v: Float): Void scrollValue(-wheelSpeed * v);
-
 	public inline function scrollValue(v: Float): Void setPosValue(value - v);
 
 	public inline function update(): Void {

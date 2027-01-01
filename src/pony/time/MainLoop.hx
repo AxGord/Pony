@@ -23,9 +23,8 @@ class MainLoop {
 	public static inline function stop(): Void _stop = true;
 
 	public static function start(): Void {
-		var nt: Float;
 		while (!_stop) {
-			nt = getTime();
+			var nt: Float = getTime();
 			final sleepTime: Float = SLEEP_TIME - (nt - lastTick);
 			if (sleepTime > 0) Sys.sleep(sleepTime);
 			nt = getTime();

@@ -1,5 +1,7 @@
 package pony.magic.builder;
 
+using StringTools;
+
 #if macro
 import haxe.macro.Context;
 import haxe.macro.Expr;
@@ -20,7 +22,7 @@ using pony.text.TextTools;
  */
 class CommanderBuilder {
 
-	private static inline final DEFAULT_FILE: String = 'commands.xml';
+	private static final DEFAULT_FILE: String = 'commands.xml';
 
 	macro public static function build(): Array<Field> {
 		var file: String = DEFAULT_FILE;
@@ -65,9 +67,8 @@ class CommanderBuilder {
 			}
 
 			if (h != null) {
-				var shelp: String = '';
-				if (x.nodes.syn.length > 0) shelp = '(' + [ for (s in x.nodes.syn) StringTools.trim(s.innerData) ].join(', ') + ') ';
-				help.push(cmd + ' ' + shelp + '\n\t' + h);
+				final shelp: String = x.nodes.syn.length > 0 ? '(' + [ for (s in x.nodes.syn) s.innerData.trim() ].join(', ') + ') ' : '';
+				help.push('$cmd $shelp\n\t$h');
 				helpAnsi.push(
 					cmd.ansiForeground(AnsiForeground.LightCyan) + ' ' + shelp.ansiForeground(AnsiForeground.DarkGray) + '\n\t' + hAnsi
 				);
@@ -99,7 +100,7 @@ class CommanderBuilder {
 			}
 
 			fields.push({
-				name: 'on' + bcmd,
+				name: 'on$bcmd',
 				access: [APublic],
 				pos: Context.currentPos(),
 				kind: FVar(signalType),
@@ -167,8 +168,9 @@ class CommanderBuilder {
 	}
 
 	#if macro
+
 	private static function getHelp(x: Fast): String {
-		return try StringTools.trim(x.hasNode.help ? x.node.help.innerData : x.innerData) catch (_: Any) null;
+		return try (x.hasNode.help ? x.node.help.innerData : x.innerData).trim() catch (_: Any) null;
 	}
 	#end
 

@@ -1,7 +1,6 @@
 package pony.db;
 
 import pony.events.WaitReady;
-import pony.Logable;
 
 /**
  * SQLBase

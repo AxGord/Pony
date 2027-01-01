@@ -35,6 +35,40 @@ abstract Source(String) from String to String {
 
 }
 
+@:nullSafety(Strict) private class HaxelibReader extends BAReader<HaxelibConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.list = [];
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'lib':
+				final a: Array<String> = normalize(xml.innerData).split(' ');
+				@:nullSafety(Off) var name: String = a[0];
+				cfg.list.push({
+					name: name,
+					version: a[1],
+					git: xml.has.git ? normalize(xml.att.git) : null,
+					mute: xml.isTrue('mute'),
+					warning: !xml.isFalse('warning'),
+					pony: xml.has.pony ? normalize(xml.att.pony) : null,
+					haxe: xml.has.haxe ? normalize(xml.att.haxe) : null,
+					haxelib: xml.has.haxelib ? normalize(xml.att.haxelib) : null,
+					path: xml.has.path ? normalize(xml.att.path) : null,
+					parent: xml.has.parent ? normalize(xml.att.parent) : null,
+					y: xml.isTrue('y'),
+					commit: xml.has.commit ? normalize(xml.att.commit) : null,
+					keepDev: xml.isTrue('keepDev')
+				});
+			case _:
+				super.readNode(xml);
+		}
+	}
+
+}
+
 /**
  * Haxelib
  * @author AxGord <axgord@gmail.com>
@@ -63,9 +97,12 @@ abstract Source(String) from String to String {
 			if (!lib.keepDev) Utils.command('haxelib', ['dev', lib.name]);
 			final args: Array<String> = if (lib.version == GIT)
 				@:nullSafety(Off) [GIT, lib.name, lib.git]
-			else if (
-				lib.version == DEV && lib.path != null
-			) [DEV, lib.name, getLibPath(lib)] else if (lib.version != null) ['install', lib.name, lib.version] else ['install', lib.name];
+			else if (lib.version == DEV && lib.path != null)
+				[DEV, lib.name, getLibPath(lib)]
+			else if (lib.version != null)
+				['install', lib.name, lib.version]
+			else
+				['install', lib.name];
 			if (lib.version == GIT && lib.commit != null) args.push(lib.commit);
 			Sys.println('haxelib ${args.join(' ')}');
 			final process: Process = new Process('haxelib', args);
@@ -134,40 +171,6 @@ abstract Source(String) from String to String {
 
 	private static inline function getLibPath(lib: { path: String, parent: Null<String> }): String {
 		return lib.parent != null ? Tools.libPath(lib.parent) + lib.path : lib.path;
-	}
-
-}
-
-@:nullSafety(Strict) private class HaxelibReader extends BAReader<HaxelibConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.list = [];
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'lib':
-				final a: Array<String> = normalize(xml.innerData).split(' ');
-				@:nullSafety(Off) var name: String = a[0];
-				cfg.list.push({
-					name: name,
-					version: a[1],
-					git: xml.has.git ? normalize(xml.att.git) : null,
-					mute: xml.isTrue('mute'),
-					warning: !xml.isFalse('warning'),
-					pony: xml.has.pony ? normalize(xml.att.pony) : null,
-					haxe: xml.has.haxe ? normalize(xml.att.haxe) : null,
-					haxelib: xml.has.haxelib ? normalize(xml.att.haxelib) : null,
-					path: xml.has.path ? normalize(xml.att.path) : null,
-					parent: xml.has.parent ? normalize(xml.att.parent) : null,
-					y: xml.isTrue('y'),
-					commit: xml.has.commit ? normalize(xml.att.commit) : null,
-					keepDev: xml.isTrue('keepDev')
-				});
-			case _:
-				super.readNode(xml);
-		}
 	}
 
 }

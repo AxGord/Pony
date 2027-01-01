@@ -13,7 +13,7 @@ import pony.events.Signal2;
  */
 #if (!js || nodejs || openfl)
 @:nullSafety(Strict)
-class SocketClient #if nodejs extends pony.net.nodejs.SocketClient #elseif cs extends pony.net.cs.SocketClient  #elseif flash extends pony.net.flash.SocketClient  #elseif openfl extends pony.net.openfl.SocketClient  #elseif neko extends pony.net.neko.SocketClient #end
+class SocketClient #if nodejs extends pony.net.nodejs.SocketClient #elseif cs extends pony.net.cs.SocketClient  #elseif flash extends pony.net.flash.SocketClient  #elseif openfl extends pony.net.openfl.SocketClient  #elseif (neko || hl) extends pony.net.neko.SocketClient #end
 		implements ISocketClient {
 
 	private static inline var DEFAULT_LEN_BLOCK_SIZE: Int = 4;
@@ -97,23 +97,20 @@ class SocketClient #if nodejs extends pony.net.nodejs.SocketClient #elseif cs ex
 	}
 
 	public function sendStack(): Void if (stack.length > 0) @:nullSafety(Off) send(stack.shift());
-
 	public function sendAllStack(): Void while (stack.length > 0) @:nullSafety(Off) send(stack.shift());
 
 	public function sendSetTask(out: Bytes, ?prefix: Bytes, len: UInt = 0): Signal2<BytesInput, ISocketClient> {
 		final ob: BytesOutput = new BytesOutput();
 		ob.write(out);
 		send(ob);
-		if (prefix != null) {
-			final pb: BytesOutput = new BytesOutput();
-			pb.write(prefix);
-			return setTask(pb, len);
-		} else {
-			return setTask(len);
-		}
+		if (prefix == null) return setTask(len);
+		final pb: BytesOutput = new BytesOutput();
+		pb.write(prefix);
+		return setTask(pb, len);
 	}
 
 	#if !cs
+
 	// Not working for CS
 	public dynamic function writeLength(bo: BytesOutput, length: UInt): Void bo.writeInt32(length);
 	#end

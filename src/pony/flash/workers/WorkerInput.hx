@@ -16,10 +16,7 @@ class WorkerInput<T1, T2> implements Declarator {
 		result = gate._registerInput(name, _request);
 	}
 
-	private function _request(r: T1): Void request(r);
-
 	public dynamic function request(r: T1): Void {}
-
 	public dynamic function result(r: T2): Void {}
 
 	public function destroy(): Void {
@@ -27,5 +24,7 @@ class WorkerInput<T1, T2> implements Declarator {
 		request = Tools.nullFunction1;
 		result = null;
 	}
+
+	private function _request(r: T1): Void request(r);
 
 }

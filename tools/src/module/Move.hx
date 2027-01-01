@@ -7,6 +7,41 @@ import pony.fs.File;
 import pony.fs.Unit;
 import types.BASection;
 
+private typedef MoveConfig = {
+	> types.BAConfig,
+	dirs: Array<String>,
+	units: Array<Pair<String, String>>,
+	?filter: String,
+	to: String
+}
+
+private class MoveReader extends BAReader<MoveConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'dir': cfg.dirs.push(StringTools.trim(xml.innerData));
+			case 'unit': cfg.units.push(new Pair(StringTools.trim(xml.innerData), xml.has.name ? xml.att.name : null));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.dirs = [];
+		cfg.units = [];
+		cfg.filter = null;
+		cfg.to = '';
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'filter': cfg.filter = val;
+			case 'to': cfg.to = val;
+		}
+	}
+
+}
+
 /**
  * Move module
  * @author AxGord <axgord@gmail.com>
@@ -50,41 +85,6 @@ class Move extends CfgModule<MoveConfig> {
 				(unit: File).moveToDir(to, Utils.replaceBuildDateIfNotNull(p.b));
 			else
 				error('Is not file!');
-		}
-	}
-
-}
-
-private typedef MoveConfig = {
-	> types.BAConfig,
-	dirs: Array<String>,
-	units: Array<Pair<String, String>>,
-	?filter: String,
-	to: String
-}
-
-private class MoveReader extends BAReader<MoveConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'dir': cfg.dirs.push(StringTools.trim(xml.innerData));
-			case 'unit': cfg.units.push(new Pair(StringTools.trim(xml.innerData), xml.has.name ? xml.att.name : null));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.dirs = [];
-		cfg.units = [];
-		cfg.filter = null;
-		cfg.to = '';
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'filter': cfg.filter = val;
-			case 'to': cfg.to = val;
 		}
 	}
 

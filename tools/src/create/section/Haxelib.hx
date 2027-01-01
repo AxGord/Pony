@@ -22,7 +22,6 @@ typedef Lib = {
 	public var mute: Bool = false;
 
 	public function new() super('haxelib');
-
 	public inline function addLib(lib: Lib): Void libs.push(lib);
 
 	#if (haxe_ver < 4.2) override #end

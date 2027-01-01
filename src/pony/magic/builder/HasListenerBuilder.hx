@@ -200,6 +200,7 @@ class HasListenerBuilder {
 	}
 
 	#if macro
+
 	/**
 	 * Collects every bindable the condition reads. Identifiers starting with an upper case
 	 * letter are types and enum constructors, never fields, so `Phase.Air` and `Assets.HORSE`

@@ -1,8 +1,5 @@
 package pony.text.tpl;
 
-import pony.text.tpl.TplPut;
-import pony.text.tpl.ValuePut;
-
 using StringTools;
 
 /**
@@ -18,37 +15,23 @@ class Valuator<C1, C2> extends TplPut<C1, C2> {
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
 		final b: Null<Bool> = @await valuBool(name);
-		if (b != null) {
-			if (args.exists('!'))
-				return b ? '' : @await tplData(content);
-			else
-				return b ? @await tplData(content) : '';
-		} else {
-			var v: String = @await valu(name, arg);
-			if (v != null) {
-				if (args.exists('htmlEscape')) v = v.htmlEscape();
-				if (v == '') {
-					if (args.exists('!'))
-						return @await tplData(content);
-					else
-						return '';
-				} else if (!args.exists('!')) {
-					return @await sub(v, null, ValuePut, content);
-				} else {
-					return '';
-				}
-			} else {
-				return @await super.tag(name, content, arg, args, kid);
-			}
-		}
+		if (b != null) return if (args.exists('!'))
+			b ? '' : @await tplData(content)
+		else if (b)
+			@await tplData(content)
+		else
+			'';
+		var v: String = @await valu(name, arg);
+		if (v == null) return @await super.tag(name, content, arg, args, kid);
+		if (args.exists('htmlEscape')) v = v.htmlEscape();
+		if (v == '') return args.exists('!') ? @await tplData(content) : '';
+		if (args.exists('!')) return '';
+		return @await sub(v, null, ValuePut, content);
 	}
 
 	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
 		final v: String = @await valu(name, arg);
-		if (v != null)
-			return v;
-		else
-			return @await super.shortTag(name, arg, kid);
+		return v != null ? v : @await super.shortTag(name, arg, kid);
 	}
 
 	@:async public function valu(name: String, arg: String): String {

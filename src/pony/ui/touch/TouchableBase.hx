@@ -63,8 +63,6 @@ import pony.TypedPool;
 		eSwipe.onLost << removeSwipe;
 	}
 
-	private static inline function get_touchScreen(): Bool return #if ios true; #else false; #end
-
 	public inline function retTouch(id: UInt = 0): Void {
 		removeTouch(id);
 	}
@@ -88,14 +86,9 @@ import pony.TypedPool;
 		return t;
 	}
 
-	private inline function dispatchOutUpListener(id: UInt): Void dispatchOutUp(id);
-
 	private function downHandlerWaitClick(): Void onUp < eClick;
-
 	private function outUpHandlerStopWaitClick(): Void onUp >> eClick;
-
 	private function downRightHandlerWaitClick(): Void onRightUp < eRightClick;
-
 	private function outUpRightHandlerStopWaitClick(): Void onRightUp >> eRightClick;
 
 	private function addSwipe(): Void {
@@ -175,7 +168,6 @@ import pony.TypedPool;
 	}
 
 	private function listenWheel(): Void Mouse.onWheel << eWheel;
-
 	private function unlistenWheel(): Void Mouse.onWheel >> eWheel;
 
 	private function eTapTake(): Void {
@@ -295,6 +287,8 @@ import pony.TypedPool;
 			eOutUp.dispatchWithFlag(t, safe);
 		removeTouch(id);
 	}
+
+	private static inline function get_touchScreen(): Bool return #if ios true; #else false; #end
 
 	private static function dispatchMove(id: UInt = 0, x: Float, y: Float): Void {
 		final t: Null<Touch> = touches[id];

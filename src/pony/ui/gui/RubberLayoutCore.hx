@@ -17,88 +17,17 @@ using pony.Tools;
 	public var width(default, set): Float = 0;
 	public var height(default, set): Float = 0;
 
-	@:arg private var _vert: Bool = false;
-	@:arg private var _border: Border<Int> = 0;
-	@:arg private var _padding: Bool = true;
-	@:arg private var _align: Align = new Pair(VAlign.Middle, HAlign.Center);
-	@:arg private var _limit: Bool = false;
-
 	public var vert(get, set): Bool;
 	public var border(get, set): Border<Int>;
 	public var padding(get, set): Bool;
 	public var align(get, set): Align;
 	public var limit(get, set): Bool;
 
-	override public function update(): Void {
-		if (objects == null) return;
-		if (!ready) return;
-		if (limit) {
-			var line: Float = 0;
-			final groupSize: Array<Float> = [];
-			var currentSize: Float = 0;
-			final objGroups: Array<Pair<Array<T>, Array<Point<Float>>>> = [];
-			var objGroup: Array<T> = [];
-			var objSizes: Array<Point<Float>> = [];
-			for (obj in objects) {
-				final v: Point<Float> = getObjSize(obj);
-				line += vert ? v.y : v.x;
-				if (line > (vert ? height : width)) {
-					line = vert ? v.y : v.x;
-					objGroups.push(new Pair(objGroup, objSizes));
-					objGroup = [];
-					objSizes = [];
-					groupSize.push(currentSize);
-					currentSize = 0;
-				}
-				if ((vert ? v.x : v.y) > currentSize) currentSize = vert ? v.x : v.y;
-				objGroup.push(obj);
-				objSizes.push(v);
-			}
-			objGroups.push(new Pair(objGroup, objSizes));
-			groupSize.push(currentSize);
-			var xd: Float = 0;
-			var yd: Float = 0;
-			var lastPositions: Null<Array<Point<Float>>> = null;
-			for (i => group in objGroups) {
-				final s: Float = groupSize[i];
-				final positions: Array<IntPoint> = GeomTools.pointsCeil(GeomTools.center(
-					new Point(vert ? s : width, !vert ? s : height), group.b, vert, border, padding,
-					new Pair(!vert ? align.vertical : VAlign.Middle, vert ? align.horizontal : HAlign.Center)
-				));
-				var xSetted: Bool = false;
-				final ySetted: Bool = false;
-				if (lastPositions != null && group.a.length != lastPositions.length) {
-					if (!vert) switch align.horizontal {
-						case HAlign.Left:
-							for (i in 0...group.a.length) setXpos(group.a[i], lastPositions[i].x);
-							xSetted = true;
-						case HAlign.Right:
-							for (i in 0...group.a.length) setXpos(group.a[i], @:nullSafety(Off) lastPositions.pop().x);
-							xSetted = true;
-						case _:
-					}
-				}
-				final savePos: Bool = !xSetted && !ySetted && i == objGroups.length - 2;
-				if (savePos) lastPositions = [];
-				for (p in group.a.pair(positions)) {
-					if (!xSetted) setXpos(p.a, xd + p.b.x);
-					if (!ySetted) setYpos(p.a, yd + p.b.y);
-					if (savePos) @:nullSafety(Off) lastPositions.push(new Point(xd + p.b.x, yd + p.b.y));
-				}
-				xd += vert ? s : 0;
-				yd += !vert ? s : 0;
-			}
-		} else {
-			final positions: Array<IntPoint> = GeomTools.pointsCeil(
-				GeomTools.center(size, [ for (obj in objects) getObjSize(obj) ], vert, border, padding, align)
-			);
-			for (p in objects.pair(positions)) {
-				setXpos(p.a, p.b.x);
-				setYpos(p.a, p.b.y);
-			}
-		}
-		super.update();
-	}
+	@:arg private var _vert: Bool = false;
+	@:arg private var _border: Border<Int> = 0;
+	@:arg private var _padding: Bool = true;
+	@:arg private var _align: Align = new Pair(VAlign.Middle, HAlign.Center);
+	@:arg private var _limit: Bool = false;
 
 	override private function get_size(): Point<Float> return new Point(width, height);
 
@@ -171,6 +100,75 @@ using pony.Tools;
 		_limit = v;
 		update();
 		return v;
+	}
+
+	override public function update(): Void {
+		if (objects == null) return;
+		if (!ready) return;
+		if (limit) {
+			var line: Float = 0;
+			final groupSize: Array<Float> = [];
+			var currentSize: Float = 0;
+			final objGroups: Array<Pair<Array<T>, Array<Point<Float>>>> = [];
+			var objGroup: Array<T> = [];
+			var objSizes: Array<Point<Float>> = [];
+			for (obj in objects) {
+				final v: Point<Float> = getObjSize(obj);
+				line += vert ? v.y : v.x;
+				if (line > (vert ? height : width)) {
+					line = vert ? v.y : v.x;
+					objGroups.push(new Pair(objGroup, objSizes));
+					objGroup = [];
+					objSizes = [];
+					groupSize.push(currentSize);
+					currentSize = 0;
+				}
+				if ((vert ? v.x : v.y) > currentSize) currentSize = vert ? v.x : v.y;
+				objGroup.push(obj);
+				objSizes.push(v);
+			}
+			objGroups.push(new Pair(objGroup, objSizes));
+			groupSize.push(currentSize);
+			var xd: Float = 0;
+			var yd: Float = 0;
+			var lastPositions: Null<Array<Point<Float>>> = null;
+			for (i => group in objGroups) {
+				final s: Float = groupSize[i];
+				final positions: Array<IntPoint> = GeomTools.pointsCeil(GeomTools.center(
+					new Point(vert ? s : width, vert ? height : s), group.b, vert, border, padding,
+					new Pair(vert ? VAlign.Middle : align.vertical, vert ? align.horizontal : HAlign.Center)
+				));
+				var xSetted: Bool = false;
+				final ySetted: Bool = false;
+				if (lastPositions != null && group.a.length != lastPositions.length && !vert) switch align.horizontal {
+					case HAlign.Left:
+						for (i in 0...group.a.length) setXpos(group.a[i], lastPositions[i].x);
+						xSetted = true;
+					case HAlign.Right:
+						for (i in 0...group.a.length) setXpos(group.a[i], @:nullSafety(Off) lastPositions.pop().x);
+						xSetted = true;
+					case _:
+				}
+				final savePos: Bool = !xSetted && !ySetted && i == objGroups.length - 2;
+				if (savePos) lastPositions = [];
+				for (p in group.a.pair(positions)) {
+					if (!xSetted) setXpos(p.a, xd + p.b.x);
+					if (!ySetted) setYpos(p.a, yd + p.b.y);
+					if (savePos) @:nullSafety(Off) lastPositions.push(new Point(xd + p.b.x, yd + p.b.y));
+				}
+				xd += vert ? s : 0;
+				yd += vert ? 0 : s;
+			}
+		} else {
+			final positions: Array<IntPoint> = GeomTools.pointsCeil(
+				GeomTools.center(size, objects.map(obj -> getObjSize(obj)), vert, border, padding, align)
+			);
+			for (p in objects.pair(positions)) {
+				setXpos(p.a, p.b.x);
+				setYpos(p.a, p.b.y);
+			}
+		}
+		super.update();
 	}
 
 }

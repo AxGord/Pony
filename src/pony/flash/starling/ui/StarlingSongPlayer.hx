@@ -2,11 +2,8 @@ package pony.flash.starling.ui;
 
 import pony.flash.SongPlayerCore;
 import pony.time.DeltaTime;
-import starling.display.DisplayObject;
-import starling.display.Image;
 import starling.display.Sprite;
 import starling.text.TextField;
-import starling.textures.TextureSmoothing;
 
 /**
  * StarlingSongPlayer

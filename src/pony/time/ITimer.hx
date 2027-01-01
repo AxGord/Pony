@@ -9,10 +9,12 @@ import pony.events.Signal1;
 interface ITimer<T: ITimer<Dynamic>> {
 
 	#if !flash
+
 	var update(get, never): Signal1<Time>;
 	var progress(get, never): Signal1<Float>;
 	var complete(get, never): Signal1<DT>;
 	#end
+
 	var time: TimeInterval;
 	var currentTime: Time;
 	var repeatCount(default, set): Int;

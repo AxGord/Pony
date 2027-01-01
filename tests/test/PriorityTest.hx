@@ -33,7 +33,7 @@ class PriorityTest {
 	}
 
 	@Test public function empty(): Void {
-		for (e in p1) Assert.fail('empty?');
+		for (_ in p1) Assert.fail('empty?');
 		Assert.isTrue(p1.empty);
 		Assert.isFalse(p2.empty);
 		Assert.isFalse(p3.empty);
@@ -57,7 +57,7 @@ class PriorityTest {
 
 	@Test public function random(): Void {
 		final p: Priority<Int> = new Priority<Int>();
-		for (i in 0...100) {
+		for (_ in 0...100) {
 			final r: Int = Math.round(Math.random() * 10) - 5;
 			p.add(r, r);
 		}
@@ -87,7 +87,7 @@ class PriorityTest {
 	@Test public function clear(): Void {
 		p2.clear();
 		Assert.areEqual(0, p2.length);
-		for (e in p2) Assert.fail('empty?');
+		for (_ in p2) Assert.fail('empty?');
 	}
 
 	@Test public function search(): Void {
@@ -231,7 +231,7 @@ class PriorityTest {
 	@Test public function brkKeepsLoopCursor(): Void {
 		Assert.areEqual(1, p2.loop());
 		Assert.areEqual(2, p2.loop());
-		for (e in p2) {
+		for (_ in p2) {
 			p2.brk();
 			break;
 		}

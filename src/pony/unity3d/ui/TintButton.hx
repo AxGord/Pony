@@ -37,11 +37,8 @@ import unityengine.Texture;
 	}
 
 	private function tfocus(): Void guiTexture.color = new Color(sclr.r + tint, sclr.g + tint, sclr.b + tint);
-
 	private function tpress(): Void guiTexture.color = new Color(sclr.r - tint, sclr.g - tint, sclr.b - tint);
-
 	private function tleave(): Void guiTexture.color = new Color(sclr.r - tint / 2, sclr.g - tint / 2, sclr.b - tint / 2);
-
 	private function restoreColor(): Void guiTexture.color = new Color(sclr.r, sclr.g, sclr.b);
 
 	private function cancle(e: Event): Void {

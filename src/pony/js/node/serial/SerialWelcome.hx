@@ -15,9 +15,9 @@ class SerialWelcome implements Declarator implements HasSignal {
 
 	@:auto public var onWelcome: Signal2<String, SerialPort>;
 
+	private var buf: String = '';
 	@:arg private var serial: SerialPort;
 	@:arg private var welcome: Array<String>;
-	private var buf: String = '';
 	private var maxLength: Int;
 	private var delay: Timer;
 	private var welcomeMessage: String;
@@ -29,6 +29,14 @@ class SerialWelcome implements Declarator implements HasSignal {
 		}
 		serial.onString << dataHandler;
 		maxLength = TextTools.arrayMaxLength(welcome);
+	}
+
+	public function destroy(): Void {
+		buf = null;
+		welcome = null;
+		serial.onString >> dataHandler;
+		serial = null;
+		destroySignals();
 	}
 
 	private function connect(): Void {
@@ -51,14 +59,6 @@ class SerialWelcome implements Declarator implements HasSignal {
 			if (buf.length > maxLength) needDestroy = true;
 		}
 		if (needDestroy) destroy();
-	}
-
-	public function destroy(): Void {
-		buf = null;
-		welcome = null;
-		serial.onString >> dataHandler;
-		serial = null;
-		destroySignals();
 	}
 
 }

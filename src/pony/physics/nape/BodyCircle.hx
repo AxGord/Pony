@@ -32,8 +32,9 @@ class BodyCircle extends BodyBase {
 		return b.getBytes();
 	}
 
-	override private function init(): Void {
-		final sh = new Circle(radius, material);
+	#if (haxe_ver < 4.2) override #end
+	private function init(): Void {
+		final sh: Circle = new Circle(radius, material);
 		sh.sensorEnabled = body.isBullet;
 		body.shapes.add(sh);
 	}

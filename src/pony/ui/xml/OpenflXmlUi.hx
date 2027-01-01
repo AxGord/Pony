@@ -5,7 +5,6 @@ import openfl.display.DisplayObject;
 import openfl.display.Sprite;
 import openfl.filters.BitmapFilter;
 import openfl.filters.DropShadowFilter;
-import openfl.geom.Point;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 import pony.geom.Align;
@@ -37,15 +36,15 @@ using StringTools;
 #if (haxe_ver >= 4.2) abstract #end
 class OpenflXmlUi extends Sprite implements HasAbstract {
 
-	private final FILTERS: Map<String, BitmapFilter> = [];
+	private final _filters: Map<String, BitmapFilter> = [];
 	private final tweens: TweenMap<Dynamic> = [];
 
-	private var SCALE: Float = 1;
+	private var _scale: Float = 1;
 
 	public function createUIElement(name: String, attrs: Dynamic<String>, content: Array<Dynamic>, textContent: String): Dynamic {
 		final obj: DisplayObject = switch name {
 			case 'free':
-				final s = new Sprite();
+				final s: Sprite = new Sprite();
 				if (attrs.w != null && attrs.h != null) {
 					s.graphics.clear();
 					s.graphics.beginFill(0xFF0000, 0.2);
@@ -106,7 +105,7 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 			obj.scaleX = s;
 			obj.scaleY = s;
 		}
-		if (attrs.filters != null) obj.filters = [ for (f in splitAttr(attrs.filters)) FILTERS[f] ];
+		if (attrs.filters != null) obj.filters = splitAttr(attrs.filters).map(f -> _filters[f]);
 		if (attrs.x != null) obj.x = Std.parseInt(attrs.x);
 		if (attrs.y != null) obj.y = Std.parseInt(attrs.y);
 		return obj;
@@ -115,7 +114,7 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function parseAndScaleWithNull(s: String): Float {
-		return Std.parseFloat(s) * SCALE;
+		return Std.parseFloat(s) * _scale;
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -127,12 +126,12 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function parseAndScaleInt(s: String): Int {
-		return s == null ? 0 : Std.int(Std.parseInt(s) * SCALE);
+		return s == null ? 0 : Std.int(Std.parseInt(s) * _scale);
 	}
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function scaleBorderInt(s: String): Border<Int> return cast(Border.fromString(s) * SCALE);
+	private inline function scaleBorderInt(s: String): Border<Int> return cast(Border.fromString(s) * _scale);
 
 	private function putData(c: String): String return c; // noqa: prefer-inline
 
@@ -142,7 +141,7 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 	@:abstract private function _createUI(): DisplayObject;
 
 	private function createUI(): Void {
-		SCALE = 1;
+		_scale = 1;
 		addChild(_createUI());
 	}
 
@@ -154,7 +153,7 @@ class OpenflXmlUi extends Sprite implements HasAbstract {
 				case _: throw 'Unknown filter';
 			}
 			for (n in Reflect.fields(d)) if (n != 'extends') Reflect.setProperty(f, n, Std.parseFloat(Reflect.field(d, n)));
-			FILTERS[name] = f;
+			_filters[name] = f;
 		}
 	}
 

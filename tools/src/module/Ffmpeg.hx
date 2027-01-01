@@ -6,6 +6,78 @@ import pony.fs.File;
 import pony.fs.Unit;
 import types.BASection;
 
+private typedef FfmpegUnit = {
+	input: String,
+	output: String,
+	filter: Null<String>,
+	af: Null<String>,
+	recursive: Bool
+}
+
+private typedef FfmpegConfig = {
+	> types.BAConfig,
+	from: String,
+	to: String,
+	ext: String,
+	quality: Int,
+	af: Null<String>,
+	units: Array<FfmpegUnit>
+}
+
+@:nullSafety(Strict) private class FfmpegReader extends BAReader<FfmpegConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path': selfCreate(xml);
+			case 'unit': addUnit(xml, false);
+			case 'dir': addUnit(xml, true);
+			case _: super.readNode(xml);
+		}
+	}
+
+	private function addUnit(xml: Fast, recursive: Bool): Void {
+		final input: String = normalize(xml.innerData);
+		cfg.units.push({
+			input: input,
+			output: xml.has.to ? normalize(xml.att.to) : input,
+			filter: xml.has.filter ? normalize(xml.att.filter) : null,
+			af: xml.has.af ? normalize(xml.att.af) : cfg.af,
+			recursive: recursive
+		});
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.from = '';
+		cfg.to = '';
+		cfg.ext = Ffmpeg.DEFAULT_EXT;
+		cfg.quality = Ffmpeg.NO_QUALITY;
+		cfg.af = null;
+		cfg.units = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'from': cfg.from += val;
+			case 'to': cfg.to += val;
+			case 'ext': cfg.ext = val;
+			case 'q': cfg.quality = parseQuality(val);
+			case 'af': cfg.af = val;
+		}
+	}
+
+	/**
+	 * The throw surfaces with no XML around it, so naming the attribute is what tells the reader
+	 * which knob in pony.xml to look at — the same shape `BAReader` uses for a bad size.
+	 */
+	private static function parseQuality(val: String): Int {
+		final v: Null<Int> = Std.parseInt(val);
+		if (v == null) throw 'Bad q: "$val"';
+		return v;
+	}
+
+}
+
 /**
  * Ffmpeg module
  * Converts media by handing it to ffmpeg, which is the whole reason it exists beside `<lame>` and
@@ -127,77 +199,5 @@ import types.BASection;
 	}
 
 	private static inline function join(dir: String, path: String): String return dir == '' ? path : '$dir/$path';
-
-}
-
-private typedef FfmpegUnit = {
-	input: String,
-	output: String,
-	filter: Null<String>,
-	af: Null<String>,
-	recursive: Bool
-}
-
-private typedef FfmpegConfig = {
-	> types.BAConfig,
-	from: String,
-	to: String,
-	ext: String,
-	quality: Int,
-	af: Null<String>,
-	units: Array<FfmpegUnit>
-}
-
-@:nullSafety(Strict) private class FfmpegReader extends BAReader<FfmpegConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'unit': addUnit(xml, false);
-			case 'dir': addUnit(xml, true);
-			case _: super.readNode(xml);
-		}
-	}
-
-	private function addUnit(xml: Fast, recursive: Bool): Void {
-		final input: String = normalize(xml.innerData);
-		cfg.units.push({
-			input: input,
-			output: xml.has.to ? normalize(xml.att.to) : input,
-			filter: xml.has.filter ? normalize(xml.att.filter) : null,
-			af: xml.has.af ? normalize(xml.att.af) : cfg.af,
-			recursive: recursive
-		});
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.from = '';
-		cfg.to = '';
-		cfg.ext = Ffmpeg.DEFAULT_EXT;
-		cfg.quality = Ffmpeg.NO_QUALITY;
-		cfg.af = null;
-		cfg.units = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'from': cfg.from += val;
-			case 'to': cfg.to += val;
-			case 'ext': cfg.ext = val;
-			case 'q': cfg.quality = parseQuality(val);
-			case 'af': cfg.af = val;
-		}
-	}
-
-	/**
-	 * The throw surfaces with no XML around it, so naming the attribute is what tells the reader
-	 * which knob in pony.xml to look at — the same shape `BAReader` uses for a bad size.
-	 */
-	private static function parseQuality(val: String): Int {
-		final v: Null<Int> = Std.parseInt(val);
-		if (v == null) throw 'Bad q: "$val"';
-		return v;
-	}
 
 }

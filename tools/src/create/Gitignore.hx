@@ -72,7 +72,7 @@ class Gitignore {
 			case _:
 		}
 		final finalResult: Array<String> = [];
-		for (r in result) if (finalResult.indexOf(r) == -1) finalResult.push(r);
+		for (r in result) if (!finalResult.contains(r)) finalResult.push(r);
 		Sys.println('Save gitignore file');
 		File.saveContent(GITIGNORE, finalResult.join(NEWLINE));
 	}

@@ -9,6 +9,8 @@ import hxd.Math;
 import pony.Pair;
 import pony.geom.Point;
 
+using StringTools;
+
 /**
  * TextWithSplitter
  * @author AxGord <axgord@gmail.com>
@@ -21,7 +23,7 @@ import pony.geom.Point;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_glyphsPos(): Array<Point<Float>> return [ for (gp in glyphsPoints) gp.a ];
+	private inline function get_glyphsPos(): Array<Point<Float>> return glyphsPoints.map(gp -> gp.a);
 
 	public inline function getFirstGlyphPos(?pos: Point<Float>): Point<Float> return @:nullSafety(Off) glyphsPoints[0].a;
 
@@ -33,7 +35,7 @@ import pony.geom.Point;
 	 */
 	public function split(?parent: Object, ?pos: Point<Float>): Array<Bitmap> {
 		return [ for (gp in glyphsPoints) {
-			var b: Bitmap = new Bitmap(gp.b, parent);
+			final b: Bitmap = new Bitmap(gp.b, parent);
 			b.color = color;
 			if (sdfShader != null) b.addShader(sdfShader);
 			(pos == null ? gp.a : gp.a + pos).setPosition(b);
@@ -42,75 +44,52 @@ import pony.geom.Point;
 	}
 
 	/**
-	 * Copy from heaps
+	 * Lets heaps lay the glyphs out, then records the position of every glyph the same way heaps places it
 	 */
-	override private function initGlyphs(text: String, rebuild: Bool = true, handleAlign: Bool = true, ?lines: Array<Int>): Void {
-		if (rebuild) {
-			glyphsPoints = [];
-			glyphs.clear();
+	override private function initGlyphs(text: String, rebuild: Bool = true): Void {
+		super.initGlyphs(text, rebuild);
+		if (!rebuild) return;
+		glyphsPoints = [];
+		final lines: Array<String> = splitText(text).split('\n');
+		final widths: Array<Float> = lines.map(lineWidth);
+		final max: Float = switch textAlign {
+			case MultilineCenter, MultilineRight: Math.ceil(calcWidth);
+			case _: realMaxWidth < 0 ? 0 : Math.ceil(realMaxWidth);
 		}
-		var x: Float = 0.;
-		var y: Float = 0.;
-		var xMax: Float = 0.;
-		var xMin: Float = 0.;
-		var prevChar: Int = -1;
-		final align: Align = handleAlign ? textAlign : Left;
-		switch align {
-			case Center, Right, MultilineCenter, MultilineRight:
-				lines = [];
-				initGlyphs(text, false, false, lines);
-				final max: Int = if (align == MultilineCenter || align == MultilineRight)
-					Math.ceil(calcWidth)
-				else
-					realMaxWidth < 0 ? 0 : Math.ceil(realMaxWidth);
-				final k: Int = align == Center || align == MultilineCenter ? 1 : 0;
-				for (i in 0...lines.length) lines[i] = (max - lines[i]) >> k;
-				@:nullSafety(Off) x = lines.shift();
-				xMin = x;
-			case _:
+		final k: Float = switch textAlign {
+			case Center, MultilineCenter: 0.5;
+			case _: 1;
 		}
 		final dl: Float = font.lineHeight + lineSpacing;
-		final calcLines: Bool = !handleAlign && !rebuild && lines != null;
-		var yMin: Float = 0.;
-		final t: String = splitText(text);
-		for (i in 0...t.length) {
-			@:nullSafety(Off) var cc: Int = t.charCodeAt(i);
-			final e: Null<FontChar> = font.getChar(cc);
-			final offs: Float = e.getKerningOffset(prevChar);
-			final esize: Float = e.width + offs;
-			// if the next word goes past the max width, change it into a newline
-			if (cc == '\n'.code) {
-				if (x > xMax) xMax = x;
-				if (calcLines) lines.push(Math.ceil(x));
-				switch align {
-					case Left:
-						x = 0;
-					case Right, Center, MultilineCenter, MultilineRight:
-						@:nullSafety(Off) x = lines.shift();
-						if (x < xMin) xMin = x;
-				}
-				y += dl;
-				prevChar = -1;
-			} else {
-				if (e != null) {
-					if (rebuild) {
-						glyphsPoints.push(new Pair(new Point(x + offs, y), e.t));
-						glyphs.add(x + offs, y, e.t);
-					}
-					if (y == 0 && e.t.dy < yMin) yMin = e.t.dy;
-					x += esize + letterSpacing;
-				}
+		for (i in 0...lines.length) {
+			var x: Float = switch textAlign {
+				case Left: 0;
+				case _: Math.ffloor((max - widths[i]) * k);
+			}
+			var prevChar: Int = -1;
+			final line: String = lines[i];
+			for (j in 0...line.length) {
+				final cc: Int = line.fastCodeAt(j);
+				final e: FontChar = font.getChar(cc);
+				final offs: Float = e.getKerningOffset(prevChar);
+				glyphsPoints.push(new Pair(new Point(x + offs, i * dl), e.t));
+				x += e.width + offs + letterSpacing;
 				prevChar = cc;
 			}
 		}
-		if (calcLines) lines.push(Math.ceil(x));
-		if (x > xMax) xMax = x;
-		calcXMin = xMin;
-		calcYMin = yMin;
-		calcWidth = xMax - xMin;
-		calcHeight = y + font.lineHeight;
-		calcSizeHeight = y + (font.baseLine > 0 ? font.baseLine : font.lineHeight);
-		calcDone = true;
+	}
+
+	private function lineWidth(line: String): Float {
+		var w: Float = 0;
+		var prevChar: Int = -1;
+		for (j in 0...line.length) {
+			final cc: Int = line.fastCodeAt(j);
+			final e: FontChar = font.getChar(cc);
+			final offs: Float = e.getKerningOffset(prevChar);
+			w += e.width + offs + letterSpacing;
+			prevChar = cc;
+		}
+		return w;
 	}
 
 }

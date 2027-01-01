@@ -2,7 +2,6 @@ package pony.pixi.ui;
 
 import pixi.core.display.DisplayObject.DestroyOptions;
 import pixi.core.sprites.Sprite;
-import pixi.core.textures.Texture;
 import pony.ds.ROArray;
 import pony.events.WaitReady;
 import pony.geom.IWH;
@@ -71,15 +70,10 @@ class Button extends Sprite implements IWH {
 	}
 
 	private inline function get_size(): Point<Float> return new Point(zone.sliceWidth, zone.sliceHeight);
-
 	private inline function get_cursor(): Bool return zone.buttonMode;
-
 	private inline function set_cursor(v: Bool): Bool return zone.buttonMode = v;
-
 	private inline function get_touchActive(): Bool return zone.interactive;
-
 	private inline function set_touchActive(v: Bool): Bool return zone.interactive = v;
-
 	public inline function wait(cb: Void -> Void): Void wr.wait(cb);
 
 	public function setWidth(v: Float): Void {
@@ -108,9 +102,7 @@ class Button extends Sprite implements IWH {
 	}
 
 	public function destroyIWH(): Void destroy();
-
 	private function disableHandler(): Void cursor = false;
-
 	private function enableHandler(): Void cursor = true;
 
 	private function imgHandler(n: Int): Void {

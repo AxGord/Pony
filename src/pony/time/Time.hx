@@ -34,7 +34,6 @@ using pony.Tools;
 	public static inline function fromFloat(ms: Null<Float>): Time return new Time(@:nullSafety(Off) ms.int());
 
 	@:from public static function fromString(time: String): Time {
-		if (time == null) return 0;
 		var ms: Int = 0;
 		time = time.trim();
 		final neg: Bool = time.charAt(0) == '-';
@@ -43,9 +42,8 @@ using pony.Tools;
 		var chbuf: String = '';
 		for (i in 0...time.length) {
 			final ch: String = time.charAt(i);
-			if (ch == ' ') {
-				continue;
-			} else if (ch.parseInt() == null) {
+			if (ch == ' ') continue;
+			if (ch.parseInt() == null) {
 				chbuf += ch;
 			} else {
 				if (chbuf != '') {
@@ -146,11 +144,8 @@ using pony.Tools;
 	private inline function get_neg(): Bool return this < 0;
 
 	public static inline function fromDays(day: Int): Time return fromHours(day * 24);
-
 	public static inline function fromHours(hours: Int): Time return fromMinutes(hours * 60);
-
 	public static inline function fromMinutes(minutes: Int): Time return fromSeconds(minutes * 60);
-
 	public static inline function fromSeconds(seconds: Int): Time return seconds * 1000;
 
 	@:to #if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -160,6 +155,7 @@ using pony.Tools;
 	public inline function toArray(): Array<Int> return [days, hours, minutes, seconds, ms];
 
 	#if !macro
+
 	@:to public function toString(): String {
 		var s: String = '';
 		if (this < 0) s += '-';

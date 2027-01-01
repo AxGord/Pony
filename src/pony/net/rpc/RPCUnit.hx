@@ -14,7 +14,6 @@ class RPCUnit<T: IRPC> extends RPCBase<T> implements HasSignal {
 	@:auto public var onData: Signal1<Bytes>;
 
 	public function data(b: Bytes): Void dataHandler(new BytesInput(b));
-
 	private function send(): Void eData.dispatch(pack());
 
 }

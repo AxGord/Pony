@@ -17,23 +17,6 @@ import types.FtpConfig;
 
 using pony.text.TextTools;
 
-/**
- * Ftp Pony Tools Node Module
- * @author AxGord <axgord@gmail.com>
- */
-@:nullSafety(Strict) final class Ftp extends NModule<FtpConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function run(cfg: FtpConfig): Void {
-		tasks.add();
-		final ftp: FtpInstance = new FtpInstance(cfg);
-		ftp.onLog << eLog;
-		ftp.onError << eError;
-		ftp.onComplete < tasks.end;
-	}
-
-}
-
 @:nullSafety(Strict) @:final private class FtpInstance extends Logable {
 
 	public static var ignore(default, null): ROArray<String> = ['.DS_Store', '.Spotlight-V100', '.Trashes', 'ehthumbs.db', 'Thumbs.db'];
@@ -112,14 +95,12 @@ using pony.text.TextTools;
 			if (FileSystem.isDirectory(path + unit)) {
 				fileIterator = new Dir(path + unit).contentRecursiveFiles().iterator();
 				uploadNextFile();
+			} else if (checkIgnore(unit)) {
+				log('Ignore file: $unit');
+				uploadNext();
 			} else {
-				if (!checkIgnore(unit)) {
-					log('Upload file: $unit');
-					ftp.put(path + unit, unit, false, uploadNext);
-				} else {
-					log('Ignore file: $unit');
-					uploadNext();
-				}
+				log('Upload file: $unit');
+				ftp.put(path + unit, unit, false, uploadNext);
 			}
 		} else {
 			log('Finish upload');
@@ -141,17 +122,34 @@ using pony.text.TextTools;
 			final file: String = na.join('/');
 			log('Makedir: $dir');
 			ftp.mkdir(dir, true, function(): Void {
-				if (!checkIgnore(file)) {
-					log('Upload file: $file');
-					_ftp.put(path + file, file, false, uploadNextFile);
-				} else {
+				if (checkIgnore(file)) {
 					log('Ignore file: $unit');
 					uploadNextFile();
+				} else {
+					log('Upload file: $file');
+					_ftp.put(path + file, file, false, uploadNextFile);
 				}
 			});
 		} else {
 			uploadNext();
 		}
+	}
+
+}
+
+/**
+ * Ftp Pony Tools Node Module
+ * @author AxGord <axgord@gmail.com>
+ */
+@:nullSafety(Strict) final class Ftp extends NModule<FtpConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function run(cfg: FtpConfig): Void {
+		tasks.add();
+		final ftp: FtpInstance = new FtpInstance(cfg);
+		ftp.onLog << eLog;
+		ftp.onError << eError;
+		ftp.onComplete < tasks.end;
 	}
 
 }

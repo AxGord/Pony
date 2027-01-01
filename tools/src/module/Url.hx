@@ -3,6 +3,24 @@ package module;
 import pony.Fast;
 import types.BASection;
 
+private typedef UrlConfig = { > types.BAConfig, url: Array<String> }
+
+private class UrlReader extends BAReader<UrlConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'url': cfg.url.push(StringTools.trim(xml.innerData));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.url = [];
+	}
+
+}
+
 /**
  * Url module
  * @author AxGord <axgord@gmail.com>
@@ -29,24 +47,6 @@ class Url extends CfgModule<UrlConfig> {
 	private function url(u: String): Void {
 		log('Http request: $u');
 		log(haxe.Http.requestUrl(u));
-	}
-
-}
-
-private typedef UrlConfig = { > types.BAConfig, url: Array<String> }
-
-private class UrlReader extends BAReader<UrlConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'url': cfg.url.push(StringTools.trim(xml.innerData));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.url = [];
 	}
 
 }

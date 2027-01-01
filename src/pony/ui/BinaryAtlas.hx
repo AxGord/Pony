@@ -15,7 +15,6 @@ import hxbitmini.Serializer;
 	@:s public var contents: Map<String, Array<BinaryAtlasParams>>;
 
 	public function new() contents = [];
-
 	public inline function toBytes(): Bytes return new Serializer().serialize(this);
 
 	public static inline function fromBytes(bytes: Bytes): BinaryAtlas return new Serializer().unserialize(bytes, BinaryAtlas);

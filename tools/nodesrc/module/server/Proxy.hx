@@ -16,14 +16,16 @@ import types.ProxyConfig;
 import pony.Logable;
 import pony.NPM;
 
+using StringTools;
+
 /**
  * Proxy Server submodule
  * @author AxGord <axgord@gmail.com>
  */
-@:nullSafety(Strict) @:final class Proxy extends Logable {
+@:nullSafety(Strict) final class Proxy extends Logable {
 
-	private var cachePath: Null<String>;
 	private var requested: Array<String> = [];
+	private var cachePath: Null<String>;
 	private var target: Null<String>;
 	private var port: Null<UInt>;
 	private var slow: Null<UInt>;
@@ -43,7 +45,7 @@ import pony.NPM;
 
 	public function init(): Void {
 		if (@:nullSafety(Off) (port == null)) throw 'port not set';
-		logf(function() return 'Start proxy server on ${port} to ${target} target');
+		logf(() -> 'Start proxy server on ${port} to ${target} target');
 		if (@:nullSafety(Off) (slow == null) && cachePath == null) {
 			NPM.http_proxy.createProxyServer({ target: target, headers: { 'Host': @:nullSafety(Off) '127.0.0.1:${port}' } })
 				.on('error', errorHandler)
@@ -67,26 +69,25 @@ import pony.NPM;
 
 	private function proxyResHandler(proxyRes: IncomingMessage, req: IncomingMessage, res: ServerResponse): Void {
 		var rpath: String = cachePath + req.url;
-		rpath = StringTools.replace(rpath, '//', '/').split('?')[0];
-		if (!FileSystem.exists(rpath) && requested.indexOf(rpath) == -1) {
-			Utils.createPath(rpath);
-			requested.push(rpath);
-			var file: WriteStream = Fs.createWriteStream(rpath);
-			proxyRes.pipe(file);
-		}
+		rpath = rpath.replace('//', '/').split('?')[0];
+		if (FileSystem.exists(rpath) || requested.contains(rpath)) return;
+		Utils.createPath(rpath);
+		requested.push(rpath);
+		final file: WriteStream = Fs.createWriteStream(rpath);
+		proxyRes.pipe(file);
 	}
 
 	private function httpSlowServerHandler(req: IncomingMessage, res: ServerResponse): Void {
-		log('Slow proxy request: ' + target);
+		log('Slow proxy request: $target');
 		Node.setTimeout(function() {
 			proxy.web(req, res, { target: target, changeOrigin: true });
 		}, cast slow);
 	}
 
 	private function httpCacheServerHandler(req: IncomingMessage, res: ServerResponse): Void {
-		log('Proxy request: ' + req.url);
+		log('Proxy request: ${req.url}');
 		var rpath: String = cachePath + req.url;
-		rpath = StringTools.replace(rpath, '//', '/').split('?')[0];
+		rpath = rpath.replace('//', '/').split('?')[0];
 		if (FileSystem.exists(rpath)) {
 			if (httpPath != null && cachePath == httpPath)
 				proxy.web(req, res, cast { target: @:nullSafety(Off) 'http://127.0.0.1:$httpPort', changeOrigin: true });

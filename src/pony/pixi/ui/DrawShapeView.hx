@@ -13,6 +13,31 @@ import pony.ui.touch.Touchable;
 // typedef DrawShapeStyle = {
 // 	snapWidth: Float
 // }
+class DrawShapePivot implements pony.magic.HasSignal {
+
+	@:auto public var onPivot: Signal1<Point<Int>>;
+
+	private var pointer: DrawShapePointer;
+
+	public function new(pointer: DrawShapePointer) {
+		this.pointer = pointer;
+	}
+
+	public function start(): Void {
+		DeltaTime.fixedUpdate < pointer.enable;
+		pointer.onDownPoint < downPointHandler;
+	}
+
+	public function reset(): Void {
+		pointer.onDownPoint >> downPointHandler;
+	}
+
+	private function downPointHandler(p: DrawShapePointerData): Void {
+		ePivot.dispatch(new Point<Int>(p.col, p.row));
+	}
+
+}
+
 /**
  * DrawShapeView
  * @author AxGord <axgord@gmail.com>
@@ -25,10 +50,6 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 	public static inline final LINE_PROCESS_COLOR: Int = 0xFFFFFF;
 	public static inline final LINE_SHAPE_COLOR: Int = 0x82AAF7;
 
-	public var size(get, never): Point<Float>;
-
-	private var _size: Point<Int>;
-
 	public var touchArea(default, null): Sprite = new Sprite();
 	public var bgLayer(default, null): Sprite = new Sprite();
 	public var snapLayer(default, null): Sprite = new Sprite();
@@ -36,12 +57,11 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 	public var tmpDrawLayer(default, null): Sprite = new Sprite();
 	public var pointerLayer(default, null): Sprite = new Sprite();
 	public var mainLayer(default, null): Sprite = new Sprite();
-
-	private var touchable: Touchable;
-
 	public var ds(default, null): DrawShape;
 	public var dsp(default, null): DrawShapePointer;
 	public var dpivot(default, null): DrawShapePivot;
+
+	public var size(get, never): Point<Float>;
 
 	private var snap: Graphics = new Graphics();
 
@@ -54,6 +74,9 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 	private var endPoint: Graphics = new Graphics();
 
 	public var finalShapes: Array<Graphics> = [];
+
+	private var _size: Point<Int>;
+	private var touchable: Touchable;
 
 	public function new(size: Point<Int>) {
 		super();
@@ -111,8 +134,47 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 		endPoint.visible = false;
 	}
 
+	public function get_size(): Point<Float> {
+		return _size.toFloat();
+	}
+
+	public function enable(): Void {
+		ds.enable();
+		visible = true;
+	}
+
+	public function disable(): Void {
+		ds.disable();
+		visible = false;
+		pathCancelHandler();
+		hidePointHandler();
+	}
+
+	public function pivotMode(): Void {
+		ds.disable();
+		dpivot.start();
+	}
+
+	public function reset(): Void {
+		dpivot.reset();
+		unfreeze();
+		ds.reset();
+		resultLines.clear();
+		polyLines.clear();
+		shapes.clear();
+		freeze();
+	}
+
+	public function destroyIWH(): Void {
+		destroy();
+	}
+
+	public function wait(fn: Void -> Void): Void {
+		fn();
+	}
+
 	private function createBackground(): Void {
-		final bg = new Graphics();
+		final bg: Graphics = new Graphics();
 		bg.beginFill(0x212121);
 		if (size.x > size.y)
 			bg.drawRect(dsp.xbegin, 0, size.y, size.y);
@@ -120,7 +182,7 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 			bg.drawRect(0, dsp.ybegin, size.x, size.x);
 		bgLayer.addChild(bg);
 
-		final tg = new Graphics();
+		final tg: Graphics = new Graphics();
 		tg.beginFill(0, 0);
 		if (size.x > size.y)
 			tg.drawRect(
@@ -152,18 +214,6 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 		snapLayer.addChild(snap);
 	}
 
-	public function enable(): Void {
-		ds.enable();
-		visible = true;
-	}
-
-	public function disable(): Void {
-		ds.disable();
-		visible = false;
-		pathCancelHandler();
-		hidePointHandler();
-	}
-
 	private function drawPointHandler(p: DrawShapePointerData): Void {
 		endPoint.position.set(p.x, p.y);
 		endPoint.visible = true;
@@ -179,7 +229,6 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 	}
 
 	private function pathCancelHandler(): Void startPoint.visible = false;
-
 	private function clearPathLine(): Void pathLine.clear();
 
 	private function clearStore(): Void {
@@ -218,58 +267,6 @@ class DrawShapeView extends LogableSprite implements pony.geom.IWH {
 	private function drawPolygonLines(polygon: Array<Float>): Void {
 		polyLines.lineStyle(LINE_WIDTH, LINE_SHAPE_COLOR);
 		polyLines.drawPolygon(polygon);
-	}
-
-	public function pivotMode(): Void {
-		ds.disable();
-		dpivot.start();
-	}
-
-	public function reset(): Void {
-		dpivot.reset();
-		unfreeze();
-		ds.reset();
-		resultLines.clear();
-		polyLines.clear();
-		shapes.clear();
-		freeze();
-	}
-
-	public function destroyIWH(): Void {
-		destroy();
-	}
-
-	public function get_size(): Point<Float> {
-		return _size.toFloat();
-	}
-
-	public function wait(fn: Void -> Void): Void {
-		fn();
-	}
-
-}
-
-class DrawShapePivot implements pony.magic.HasSignal {
-
-	@:auto public var onPivot: Signal1<Point<Int>>;
-
-	private var pointer: DrawShapePointer;
-
-	public function new(pointer: DrawShapePointer) {
-		this.pointer = pointer;
-	}
-
-	public function start(): Void {
-		DeltaTime.fixedUpdate < pointer.enable;
-		pointer.onDownPoint < downPointHandler;
-	}
-
-	public function reset(): Void {
-		pointer.onDownPoint >> downPointHandler;
-	}
-
-	private function downPointHandler(p: DrawShapePointerData): Void {
-		ePivot.dispatch(new Point<Int>(p.col, p.row));
 	}
 
 }

@@ -6,7 +6,8 @@ package pony.tests;
  */
 class Errors {
 
-	public var result: Map<String, String> = [];
+	public final result: Map<String, String> = [];
+
 	public var arg: String;
 
 	public function new() {}

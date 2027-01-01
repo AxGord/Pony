@@ -15,7 +15,6 @@ abstract Tasks(Pair<Int, Void -> Void>) {
 	private inline function get_ready(): Bool return this.a == 0;
 
 	public function add(): Void this.a += 1;
-
 	public function end(): Void if (--this.a == 0) this.b();
 
 }

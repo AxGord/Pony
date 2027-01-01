@@ -77,19 +77,12 @@ class GridCore {
 		return { x: rect.x * slotWidth, y: rect.y * slotHeight, width: slotWidth * rect.width, height: slotHeight * rect.height };
 
 	public inline function floatPoint(rect: Point<Int>): Point<Float> return { x: rect.x * slotWidth, y: rect.y * slotHeight };
-
 	public inline function isOut(r: Rect<Int>): Bool return r.x < 0 || r.x + r.width >= cx || r.y < 0 || r.y + r.height >= cy;
-
 	public inline function isOutPoint(r: Point<Int>): Bool return r.x < 0 || r.x >= cx || r.y < 0 || r.y >= cy;
-
 	public inline function isOutFloat(r: Rect<Float>): Bool return isOut(intRect(r));
-
 	public inline function gx(r: Rect<Int>): Float return r.x * slotWidth;
-
 	public inline function gy(r: Rect<Int>): Float return r.y * slotHeight;
-
 	public inline function takePos(rect: Rect<Float>, mark: Bool = true): Rect<Int> return takePosInt(intRect(rect), mark);
-
 	public dynamic function makeMark(y: Int, x: Int, state: Bool): Void {}
 
 	public function mark(rect: Rect<Float>): Void {

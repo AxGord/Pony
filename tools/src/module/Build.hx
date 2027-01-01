@@ -25,6 +25,15 @@ private typedef LastCompilationOptions = {
 	winfix: Bool
 }
 
+private typedef BuildConfig = {
+	> types.BAConfig,
+	command: Array<SPair<String>>,
+	haxeCompiler: String,
+	hxml: String,
+	winfix: Bool,
+	runHxml: Array<String>
+}
+
 /**
  * Build module
  * @author AxGord <axgord@gmail.com>
@@ -51,10 +60,8 @@ final class Build extends CfgModule<BuildConfig> {
 	private var tryCounter: Int;
 
 	public function new() super('build');
-
-	public inline function addHaxelib(lib: String): Void if (postHaxelibs.indexOf(lib) == -1) postHaxelibs.push(lib);
-
-	public inline function addFlag(flag: String): Void if (flags.indexOf(flag) == -1) flags.push(flag);
+	public inline function addHaxelib(lib: String): Void if (!postHaxelibs.contains(lib)) postHaxelibs.push(lib);
+	public inline function addFlag(flag: String): Void if (!flags.contains(flag)) flags.push(flag);
 
 	#if (haxe_ver < 4.2) override #end
 	public function init(): Void {
@@ -133,7 +140,7 @@ final class Build extends CfgModule<BuildConfig> {
 		}
 		if (debug && server && compiler == HAXE && !winfix) {
 			try { // Fix compilation server error
-				final tpf: String = Utils.libPath + 'src/pony/heaps/HeapsAssets.hx';
+				final tpf: String = '${Utils.libPath}src/pony/heaps/HeapsAssets.hx';
 				log('Update $tpf');
 				File.saveContent(tpf, File.getContent(tpf));
 			} catch (e: Dynamic) {
@@ -247,7 +254,6 @@ final class Build extends CfgModule<BuildConfig> {
 	}
 
 	private static inline function cmdPairToStr(p: SPair<String>): String return p.a + (p.b.length > 0 ? ' ' + p.b : '');
-
 	private static inline function cmdArrPairToArrStr(a: Array<SPair<String>>): Array<String> return [ for (c in a) cmdPairToStr(c) ];
 
 	private static inline function rmDev(s: String): String {
@@ -259,18 +265,9 @@ final class Build extends CfgModule<BuildConfig> {
 
 }
 
-private typedef BuildConfig = {
-	> types.BAConfig,
-	command: Array<SPair<String>>,
-	haxeCompiler: String,
-	hxml: String,
-	winfix: Bool,
-	runHxml: Array<String>
-}
-
 private class BuildConfigReader extends BAReader<BuildConfig> {
 
-	private static inline final UT: String = 'Unknown tag';
+	private static final UT: String = 'Unknown tag';
 
 	override private function readNode(xml: Fast): Void {
 		try {

@@ -45,7 +45,6 @@ class BTextLow extends BitmapText implements IWH {
 	}
 
 	public function wait(cb: Void -> Void): Void cb();
-
 	public function destroyIWH(): Void destroy();
 
 }

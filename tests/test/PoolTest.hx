@@ -4,6 +4,18 @@ import massive.munit.Assert;
 import pony.Pool;
 import pony.TypedPool;
 
+class Obj {
+
+	public static var counter: Int = 0;
+
+	public var id: Int;
+
+	public function new() {
+		id = counter++;
+	}
+
+}
+
 class PoolTest {
 
 	@Test public function testTypedPool(): Void {
@@ -28,18 +40,6 @@ class PoolTest {
 		p.ret(a);
 		final c: Obj = p.get();
 		Assert.areEqual(c.id, 0);
-	}
-
-}
-
-class Obj {
-
-	public static var counter: Int = 0;
-
-	public var id: Int;
-
-	public function new() {
-		id = counter++;
 	}
 
 }

@@ -90,21 +90,19 @@ abstract Transform(Int) {
 	}
 
 	public inline function blur(): Void {
-		if (!lockFocus || !enabled) {
-			needFocus = false;
-			interactive.blur();
-			cursorIndex = -1;
-			selectionRange = { start: 0, length: 0 };
-		}
+		if (lockFocus && enabled) return;
+		needFocus = false;
+		interactive.blur();
+		cursorIndex = -1;
+		selectionRange = { start: 0, length: 0 };
 	}
 
 	override public function focus(): Void {
-		if (enabled) {
-			super.focus();
-			needFocus = true;
-			DeltaTime.skipUpdate(focusNow);
-			DeltaTime.skipFrames(4, focusNow); // focus bugfix
-		}
+		if (!enabled) return;
+		super.focus();
+		needFocus = true;
+		DeltaTime.skipUpdate(focusNow);
+		DeltaTime.skipFrames(4, focusNow); // focus bugfix
 	}
 
 	public function clear(): Void {
@@ -171,112 +169,113 @@ abstract Transform(Int) {
 	}
 
 	private function writeText(t: String): Void {
-		if (t != null && t.length > 0) {
-			beforeChange();
-			if (selectionRange != null) cutSelection();
-			final before: String = text;
-			text = text.substr(0, cursorIndex) + t + text.substr(cursorIndex);
-			cursorIndex += t.length;
-			checkChangedText(before, true);
-		}
+		if (t.length <= 0) return;
+		beforeChange();
+		if (selectionRange != null) cutSelection();
+		final before: String = text;
+		text = text.substr(0, cursorIndex) + t + text.substr(cursorIndex);
+		cursorIndex += t.length;
+		checkChangedText(before, true);
 	}
 
 	override private function handleKey(e: Event): Void {
-		if (!canEdit) {
+		if (canEdit) {
+			switch [e.keyCode, isMod()] {
+				case [#if sys 0 #else null #end, _]:
+					nextChar = String.fromCharCode(e.charCode);
+				case [Key.UP, _]:
+					final oldIndex: Int = cursorIndex;
+					final index: Int = text.lastIndexOf('\n', cursorIndex - 1);
+					cursorIndex = index != -1 ? MathTools.cmin(text.lastIndexOf('\n', index - 1) + (cursorIndex - index), index) : 0;
+					updateSelection(oldIndex);
+				case [Key.DOWN, _]:
+					final oldIndex: Int = cursorIndex;
+					final index: Int = text.indexOf('\n', cursorIndex);
+					if (index != -1) {
+						final prevIndex: Int = text.lastIndexOf('\n', cursorIndex - 1);
+						var lastIndex: Int = text.indexOf('\n', index + 1);
+						if (lastIndex == -1) lastIndex = text.length;
+						cursorIndex = MathTools.cmin(index + (cursorIndex - prevIndex), lastIndex);
+					} else {
+						cursorIndex = text.length;
+					}
+					updateSelection(oldIndex);
+				case [Key.Z, true]:
+					if (Key.isDown(Key.SHIFT))
+						doRedo();
+					else
+						doUndo();
+				case [Key.Y, true]:
+					doRedo();
+				case [Key.A, true]:
+					nextChar = null;
+					if (text != '') {
+						cursorIndex = text.length;
+						selectionRange = { start: 0, length: text.length };
+						selectionSize = 0;
+					}
+				case [Key.C, true]:
+					nextChar = null;
+					if (text != '' && selectionRange != null) writeSelectedToClipboard();
+				case [Key.X, true]:
+					nextChar = null;
+					if (canEdit && text != '' && selectionRange != null) {
+						writeSelectedToClipboard();
+						beforeChange();
+						cutSelection();
+						onChange();
+					}
+				case [Key.V, true]:
+					nextChar = null;
+					if (canEdit) readFromClipboard(writeText);
+				case [_, true]:
+					nextChar = null;
+				case _ if (Key.isDown(Key.CTRL)):
+					nextChar = null;
+				case _:
+					final textBeforeChange: String = text;
+					var changed: Bool = false;
+					if (nextChar != null) {
+						var char: String = nextChar;
+						if (onlyEn) {
+							final ch: String = String.fromCharCode(e.keyCode).toUpperCase();
+							if (@:nullSafety(Off) TextTools.letters['en'].indexOf(ch) != -1)
+								char = char == char.toLowerCase() ? ch.toLowerCase() : ch;
+						}
+						switch transform {
+							case uppercase: char = char.toUpperCase();
+							case lowercase: char = char.toLowerCase();
+							case none:
+						}
+						@:nullSafety(Off) var code: UInt = char.charCodeAt(0);
+						if (font.hasChar(code)) {
+							beforeChange();
+							if (selectionRange != null) cutSelection();
+							text = text.substr(0, cursorIndex) + char + text.substr(cursorIndex);
+							cursorIndex++;
+							changed = true;
+						}
+					}
+					nextChar = null;
+					super.handleKey(e);
+					checkChangedText(textBeforeChange, changed);
+			}
+		} else {
 			nextChar = null;
 			super.handleKey(e);
-		} else switch [e.keyCode, isMod()] {
-			case [#if sys 0 #else null #end, _]:
-				nextChar = String.fromCharCode(e.charCode);
-			case [Key.UP, _]:
-				final oldIndex: Int = cursorIndex;
-				final index: Int = text.lastIndexOf('\n', cursorIndex - 1);
-				cursorIndex = index != -1 ? MathTools.cmin(text.lastIndexOf('\n', index - 1) + (cursorIndex - index), index) : 0;
-				updateSelection(oldIndex);
-			case [Key.DOWN, _]:
-				final oldIndex: Int = cursorIndex;
-				final index: Int = text.indexOf('\n', cursorIndex);
-				if (index != -1) {
-					final prevIndex: Int = text.lastIndexOf('\n', cursorIndex - 1);
-					var lastIndex: Int = text.indexOf('\n', index + 1);
-					if (lastIndex == -1) lastIndex = text.length;
-					cursorIndex = MathTools.cmin(index + (cursorIndex - prevIndex), lastIndex);
-				} else {
-					cursorIndex = text.length;
-				}
-				updateSelection(oldIndex);
-			case [Key.Z, true]:
-				if (Key.isDown(Key.SHIFT))
-					doRedo();
-				else
-					doUndo();
-			case [Key.Y, true]:
-				doRedo();
-			case [Key.A, true]:
-				nextChar = null;
-				if (text != '') {
-					cursorIndex = text.length;
-					selectionRange = { start: 0, length: text.length };
-					selectionSize = 0;
-				}
-			case [Key.C, true]:
-				nextChar = null;
-				if (text != '' && selectionRange != null) writeSelectedToClipboard();
-			case [Key.X, true]:
-				nextChar = null;
-				if (canEdit && text != '' && selectionRange != null) {
-					writeSelectedToClipboard();
-					beforeChange();
-					cutSelection();
-					onChange();
-				}
-			case [Key.V, true]:
-				nextChar = null;
-				if (canEdit) readFromClipboard(writeText);
-			case [_, true]:
-				nextChar = null;
-			case _ if (Key.isDown(Key.CTRL)):
-				nextChar = null;
-			case _:
-				final textBeforeChange: String = text;
-				var changed: Bool = false;
-				if (nextChar != null) {
-					var char: String = nextChar;
-					if (onlyEn) {
-						final ch: String = String.fromCharCode(e.keyCode).toUpperCase();
-						if (@:nullSafety(Off) TextTools.letters['en'].indexOf(ch) != -1)
-							char = char == char.toLowerCase() ? ch.toLowerCase() : ch;
-					}
-					switch transform {
-						case uppercase: char = char.toUpperCase();
-						case lowercase: char = char.toLowerCase();
-						case none:
-					}
-					@:nullSafety(Off) var code: UInt = char.charCodeAt(0);
-					if (font.hasChar(code)) {
-						beforeChange();
-						if (selectionRange != null) cutSelection();
-						text = text.substr(0, cursorIndex) + char + text.substr(cursorIndex);
-						cursorIndex++;
-						changed = true;
-					}
-				}
-				nextChar = null;
-				super.handleKey(e);
-				checkChangedText(textBeforeChange, changed);
 		}
 	}
 
 	private function checkChangedText(textBeforeChange: String, changed: Bool): Void {
-		if (text.length > textBeforeChange.length) {
-			if (
+		if (
+			text.length > textBeforeChange.length && (
 				(maxChars > 0 && text.length > maxChars) || (maxLines > 0 && getLinesCount() > maxLines)
 				|| (maxWidth != null && textWidth > maxWidth)
-			) {
-				cursorIndex--;
-				text = textBeforeChange;
-				changed = false;
-			}
+			)
+		) {
+			cursorIndex--;
+			text = textBeforeChange;
+			changed = false;
 		}
 		if (changed) onChange();
 	}
@@ -318,10 +317,9 @@ abstract Transform(Int) {
 		var lineNum: UInt = 0;
 		for (i in 0...lines.length) {
 			currIndex += lines[i].length;
-			if (cursorIndex < currIndex) {
-				lineNum = i;
-				break;
-			}
+			if (cursorIndex >= currIndex) continue;
+			lineNum = i;
+			break;
 		}
 		return lineNum * (font.lineHeight + lineSpacing);
 	}
@@ -380,7 +378,6 @@ abstract Transform(Int) {
 	}
 
 	private static inline function isMacMod(): Bool return Key.isDown(Key.LEFT_WINDOW_KEY) || Key.isDown(Key.RIGHT_WINDOW_KEY);
-
 	private static inline function isOtherMod(): Bool return Key.isDown(Key.CTRL);
 
 	#if js

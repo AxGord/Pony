@@ -14,11 +14,33 @@ using pony.Tools;
 @SuppressWarnings('checkstyle:MagicNumber')
 @:nullSafety(Strict) class AlignLayoutCore<T> extends BaseLayoutCore<T> {
 
+	public var align(get, set): Align;
+	public var border(get, set): Border<Int>;
+
 	@:arg private var _align: Align = new Pair(VAlign.Middle, HAlign.Center);
 	@:arg private var _border: Border<Int> = 0;
 
-	public var align(get, set): Align;
-	public var border(get, set): Border<Int>;
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_align(): Align return _align;
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function set_align(v: Align): Align {
+		if (align == v) return v;
+		_align = v;
+		update();
+		return v;
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function get_border(): Border<Int> return _border;
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private inline function set_border(v: Border<Int>): Border<Int> {
+		if (border == v) return v;
+		_border = v;
+		update();
+		return v;
+	}
 
 	override public function update(): Void {
 		if (objects == null) return;
@@ -49,10 +71,8 @@ using pony.Tools;
 				_w = 0;
 				for (obj in objects) {
 					final os: Point<Float> = getObjSize(obj);
-					if (os != null) {
-						final s: Float = os.x;
-						if (s > _w) _w = s;
-					}
+					final s: Float = os.x;
+					if (s > _w) _w = s;
 				}
 			}
 			if (align.vertical != null) {
@@ -82,28 +102,6 @@ using pony.Tools;
 			}
 		}
 		super.update();
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_align(): Align return _align;
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function set_align(v: Align): Align {
-		if (align == v) return v;
-		_align = v;
-		update();
-		return v;
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function get_border(): Border<Int> return _border;
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function set_border(v: Border<Int>): Border<Int> {
-		if (border == v) return v;
-		_border = v;
-		update();
-		return v;
 	}
 
 }

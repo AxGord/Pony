@@ -23,13 +23,11 @@ class TablePrepare {
 	@:async public function prepare(fields: Array<Field>): Bool {
 		mysql.log('prepare table $table');
 		mysql.hack = table;
-		var err;
-		var _;
-		var remote = @await mysql.query('SELECT * FROM $table LIMIT 0');
+		var err, _, remote = @await mysql.query('SELECT * FROM $table LIMIT 0');
 		if (err != null) { // Create table
-			final cr: Array<String> = [ for (f in fields)
-				'${mysql.escapeId(f.name)} ${f.type.toString()}${decorateLength(f.length)} ${Flags.array2string(f.flags)}'
-			];
+			final cr: Array<String> = fields.map(
+				f -> '${mysql.escapeId(f.name)} ${f.type.toString()}${decorateLength(f.length)} ${Flags.array2string(f.flags)}'
+			);
 			if (!@await mysql.action('CREATE TABLE $table (${cr.join(', ')})', 'create table')) return false;
 		} else { // Update table
 			final map: Map<String, Int> = makeFieldsMap(fields);
@@ -56,7 +54,7 @@ class TablePrepare {
 			while (again) {
 				again = false;
 				for (f in remote.kv()) if (!map.exists(f.value.name)) {
-					final name: () -> Void = mysql.escapeId(f.value.name);
+					final name: String = mysql.escapeId(f.value.name);
 					if (!@await mysql.action('ALTER TABLE $table DROP $name', 'drop table field')) return false;
 					remote = remote.delete(f.key);
 					again = true;
@@ -80,7 +78,7 @@ class TablePrepare {
 				again = false;
 				for (f in remote.kv()) if (map[f.value.name] != f.key) {
 					final i: Null<Int> = map[f.value.name];
-					final postfix: () -> Void = i == 0 ? ' FIRST' : ' AFTER ${mysql.escapeId(fields[i - 1].name)}';
+					final postfix: String = i == 0 ? ' FIRST' : ' AFTER ${mysql.escapeId(fields[i - 1].name)}';
 					if (!@await mysql.action(alter(fields[i], f.value) + postfix, 'move table field')) return false;
 					remote = remote.swap(i, f.key);
 					remote[i] = fields[i];
@@ -91,8 +89,8 @@ class TablePrepare {
 			// Update
 			mysql.log('Search fields for update');
 			for (_ in 0...fields.length) {
-				final f: () -> Void = fields.shift();
-				final r: () -> Void = remote.shift();
+				final f: Field = fields.shift();
+				final r: Null<Field> = remote.shift();
 				if (r == null) return false;
 				var ef: Bool = false;
 				for (fl in f.flags) if (!r.flags.exists(fl)) ef = true;
@@ -133,17 +131,11 @@ class TablePrepare {
 	}
 
 	private static inline function decorateLength(len: Null<Int>): String return len != null ? '($len)' : '';
-
 	private static function chk1(f: Field, r: Field): Bool return f.type == r.type && f.flags.equal(r.flags) && f.length == r.length;
-
 	private static function chk2(f: Field, r: Field): Bool return f.type == r.type && f.flags.equal(r.flags);
-
 	private static function chk3(f: Field, r: Field): Bool return f.type == r.type && f.length == r.length;
-
 	private static function chk4(f: Field, r: Field): Bool return f.type == r.type || f.flags.equal(r.flags);
-
 	private static function chk5(f: Field, r: Field): Bool return f.length == r.length;
-
 	private static function makeFieldsMap(fields: Array<Field>): Map<String, Int> return [ for (f in fields.kv()) f.value.name => f.key ];
 
 }

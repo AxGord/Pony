@@ -43,11 +43,13 @@ abstract AnsiForeground(UInt) to UInt {
 @:nullSafety(Strict) class TextTools {
 
 	public static inline final MODULE: String = 'pony.text.TextTools';
-	public static var letters: Map<String, String> = [
+
+	public static final letters: Map<String, String> = [
 		'en' => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
 		'ru' => 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',
 		'num' => '0123456789'
 	];
+
 	private static inline final FIRST_ANSI_ID: Int = 192;
 
 	/**
@@ -185,9 +187,8 @@ abstract AnsiForeground(UInt) to UInt {
 		return r;
 	}
 
-	public static inline function isTrue(s: String): Bool return return s != null && s.toLowerCase().trim() == 'true';
-
-	public static inline function isFalse(s: String): Bool return return s != null && s.toLowerCase().trim() == 'false';
+	public static inline function isTrue(s: String): Bool return return s.toLowerCase().trim() == 'true';
+	public static inline function isFalse(s: String): Bool return return s.toLowerCase().trim() == 'false';
 
 	public static function explode(s: String, delimiters: Array<String>): Array<String> {
 		var r: Array<String> = [s];
@@ -248,11 +249,8 @@ abstract AnsiForeground(UInt) to UInt {
 	}
 
 	public static inline function last(s: String): String return s.charAt(s.length - 1);
-
 	public static inline function setLast(s: String, ch: String): String return last(s) != ch ? s + ch : s;
-
 	public static function bigFirst(s: String): String return s.charAt(0).toUpperCase() + s.substr(1);
-
 	public static function smallFirst(s: String): String return s.charAt(0).toLowerCase() + s.substr(1);
 
 	public static function lines(s: String): Array<String> {
@@ -305,7 +303,7 @@ abstract AnsiForeground(UInt) to UInt {
 	}
 
 	private static function detectTab(s: String): Null<String> {
-		return (['    ', '		', '	', '  ', ' ']).find(t -> s.substr(0, t.length) == t);
+		return ['    ', '		', '	', '  ', ' '].find(t -> s.substr(0, t.length) == t);
 	}
 
 	public static function removeQuotes(s: String): String {
@@ -324,25 +322,22 @@ abstract AnsiForeground(UInt) to UInt {
 	}
 
 	#if (neko || nodejs || php)
+
 	public static function betweenReplaceFile(file: String, begin: String, end: String, value: String): Void {
-		if (sys.FileSystem.exists(file)) {
-			final text: Null<String> = betweenReplace(sys.io.File.getContent(file), begin, end, value);
-			if (text != null) sys.io.File.saveContent(file, text);
-		}
+		if (!sys.FileSystem.exists(file)) return;
+		final text: Null<String> = betweenReplace(sys.io.File.getContent(file), begin, end, value);
+		if (text != null) sys.io.File.saveContent(file, text);
 	}
 	#end
 
 	public static function textLineLimit(text: String, len: Int): String {
-		if (text.length <= len) {
-			return text;
-		} else {
-			var l: Int = len;
-			while (len > 0) {
-				if (text.charAt(l) == ' ') return '${text.substr(0, l)}\n${text.substr(l + 1)}';
-				l--;
-			}
-			return '${text.substr(0, len)}\n${text.substr(len)}';
+		if (text.length <= len) return text;
+		var l: Int = len;
+		while (len > 0) {
+			if (text.charAt(l) == ' ') return '${text.substr(0, l)}\n${text.substr(l + 1)}';
+			l--;
 		}
+		return '${text.substr(0, len)}\n${text.substr(len)}';
 	}
 
 	public static function ext(s: String): SPair<String> {
@@ -350,12 +345,9 @@ abstract AnsiForeground(UInt) to UInt {
 		return i == -1 ? new SPair(s, null) : new SPair(s.substr(0, i), s.substr(i + 1));
 	}
 
-	public static function addToStringsEnd(s: Array<String>, v: String): Array<String> return [ for (e in s) e + v ];
-
-	public static function addToStringsBegin(s: Array<String>, v: String): Array<String> return [ for (e in s) v + e ];
-
+	public static function addToStringsEnd(s: Array<String>, v: String): Array<String> return s.map(e -> e + v);
+	public static function addToStringsBegin(s: Array<String>, v: String): Array<String> return s.map(e -> v + e);
 	public static inline function quote(s: String, q: String = '"'): String return q + s + q;
-
 	public static inline function singleQuote(s: String): String return quote(s, "'");
 
 	public static inline function replaceInQuote(s: String, sub: String, by: String, q: String = '"'): String {
@@ -377,7 +369,6 @@ abstract AnsiForeground(UInt) to UInt {
 	}
 
 	public static inline function ansiForeground(s: String, c: AnsiForeground): String return '\x1b[${c}m$s\x1b[${AnsiForeground.Default}m';
-
 	public static inline function ansiUnderlined(s: String): String return '\x1b[4m$s\x1b[24m';
 
 	public static function replaceXmlAttr(src: String, attr: String, newval: String): String {
@@ -401,11 +392,8 @@ abstract AnsiForeground(UInt) to UInt {
 	}
 
 	public static inline function maxLength(a: String, b: String): Int return MathTools.cmax(a.length, b.length);
-
 	public static inline function minLength(a: String, b: String): Int return MathTools.cmin(a.length, b.length);
-
 	public static function getMaxLength(a: String, b: Int): Int return MathTools.cmax(a.length, b);
-
 	public static function getMinLength(a: String, b: Int): Int return MathTools.cmin(a.length, b);
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -450,7 +438,7 @@ abstract AnsiForeground(UInt) to UInt {
 
 	/** Three-way exact order, to hand to `Array.sort` bare: a typed static, so hxcpp does not compare through `Dynamic`. */
 	public static function compare(a: String, b: String): Int {
-		return a < b ? -1 : a > b ? 1 : 0;
+		return if (a < b) -1 else if (a > b) 1 else 0;
 	}
 
 }

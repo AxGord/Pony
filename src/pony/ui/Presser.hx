@@ -11,9 +11,9 @@ import pony.time.Time;
  */
 @:nullSafety class Presser {
 
-	public static var useDeltaTime: Bool = true;
-	public static var pressFirstDelay: Time = 500;
-	public static var pressDelay: Time = 200;
+	public static inline final useDeltaTime: Bool = true;
+	public static inline final pressFirstDelay: Time = 500;
+	public static inline final pressDelay: Time = 200;
 
 	private var firstTimer: Null<ITimer<Dynamic>>;
 	private var secondTimer: Null<ITimer<Dynamic>>;
@@ -49,6 +49,7 @@ import pony.time.Time;
 	}
 
 	#if (!neko || munit)
+
 	private function firstTickClassic(): Void {
 		firstTimer = null;
 		secondTimer = pony.time.Timer.repeat(pressDelay, callBack);

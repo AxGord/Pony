@@ -3,7 +3,6 @@ package pony.pixi.ui;
 import pixi.core.display.Container;
 import pixi.core.display.DisplayObject;
 import pixi.core.sprites.Sprite;
-import pixi.core.text.Text;
 import pixi.extras.BitmapText;
 import pony.geom.IWH;
 import pony.geom.Point;
@@ -76,7 +75,6 @@ class BaseLayout<T: BaseLayoutCore<Container>> extends Sprite implements IWH {
 	}
 
 	private function setXpos(obj: Container, v: Float): Void obj.x = v;
-
 	private function setYpos(obj: Container, v: Float): Void obj.y = v;
 
 	private function getSize(o: Container): Point<Float> {

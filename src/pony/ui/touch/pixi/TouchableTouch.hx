@@ -47,7 +47,7 @@ import pony.ui.touch.pixi.Touch;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private inline function unlock(t: UInt): Void touchId = null;
+	private inline function unlock(): Void touchId = null;
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -89,15 +89,15 @@ import pony.ui.touch.pixi.Touch;
 		}
 		over = false;
 		down = false;
-		unlock(t.id);
+		unlock();
 	}
 
 	private function touchMoveHandler(e: InteractionEvent): Void {
 		if (!down) return;
-		final id = untyped e.data.identifier;
+		final id: UInt = untyped e.data.identifier;
 		if (isLock(id)) return;
-		final p = e.data.global;
-		final c = obj.getBounds().contains(p.x, p.y);
+		final p: pixi.core.math.Point = e.data.global;
+		final c: Bool = obj.getBounds().contains(p.x, p.y);
 		if (over) {
 			if (!c) {
 				over = false;
@@ -127,7 +127,7 @@ import pony.ui.touch.pixi.Touch;
 		over = false;
 		base.dispatchOutDown(id);
 		base.dispatchOutUp(id);
-		unlock(id);
+		unlock();
 	}
 
 	public static function init(): Void {

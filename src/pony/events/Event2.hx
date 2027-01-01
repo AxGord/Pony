@@ -24,7 +24,6 @@ abstract Event2<T1, T2>(Priority<Listener2<T1, T2>>) from Priority<Listener2<T1,
 	private inline function get_self(): Event2<T1, T2> return this;
 
 	@:op(a()) public inline function dispatch(a1: T1, a2: T2): Void dispatchWithFlag(a1, a2, false);
-
 	public inline function saveDispatch(a1: T1, a2: T2): Void dispatchWithFlag(a1, a2, true);
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end

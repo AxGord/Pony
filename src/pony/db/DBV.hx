@@ -26,15 +26,6 @@ abstract DBV({ type: DBVT, ?val: Dynamic }) {
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private inline function new(v) this = v;
 
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function get_NOW(): DBV return new DBV({ type: TFun(FNow) });
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function get_TIMESTAMP(): DBV return new DBV({ type: TFun(FUnixTimeStamp) });
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function get_NULL(): DBV return new DBV({ type: TNull });
-
 	public function get(f: String -> String): String {
 		return switch this.type {
 			case TString: f(this.val);
@@ -44,6 +35,15 @@ abstract DBV({ type: DBVT, ?val: Dynamic }) {
 			case TNull: 'NULL';
 		}
 	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function get_NOW(): DBV return new DBV({ type: TFun(FNow) });
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function get_TIMESTAMP(): DBV return new DBV({ type: TFun(FUnixTimeStamp) });
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function get_NULL(): DBV return new DBV({ type: TNull });
 
 	@:from #if (haxe_ver >= 4.2) extern #else @:extern #end
 	public static inline function fromInt(v: Int): DBV return new DBV({ type: TInt, val: v });

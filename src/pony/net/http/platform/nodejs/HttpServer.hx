@@ -2,13 +2,12 @@ package pony.net.http.platform.nodejs;
 
 import haxe.extern.EitherType;
 import js.Node;
+import js.node.Buffer;
 import js.node.Fs;
 import js.node.Http;
 import js.node.http.IncomingMessage;
 import js.node.http.Server;
 import js.node.http.ServerResponse;
-import pony.net.http.IHttpConnection;
-import pony.net.http.ServersideStorage;
 
 using Reflect;
 
@@ -52,7 +51,7 @@ class HttpServer {
 
 		if (spdyConf == null) return;
 		trace(spdyConf);
-		final options = {
+		final options: { ca: Buffer, cert: Buffer, key: Buffer } = {
 			key: Fs.readFileSync('${Node.__dirname}/keys/spdy-key.pem'),
 			cert: Fs.readFileSync('${Node.__dirname}/keys/spdy-cert.pem'),
 			ca: Fs.readFileSync('${Node.__dirname}/keys/spdy-csr.pem')
@@ -61,10 +60,7 @@ class HttpServer {
 		spdyServer = spdy.createServer(options, listen).listen(spdyConf.hasField('port') ? spdyConf.port : 443, createSpdyHandler);
 	}
 
-	private static inline function get_spdy(): Dynamic return Node.require('spdy');
-
 	public dynamic function onOpen(): Void {}
-
 	public dynamic function onError(): Void {}
 
 	public dynamic function request(connection: IHttpConnection): Void {
@@ -110,7 +106,7 @@ class HttpServer {
 							final f: Dynamic = files.field(k)[0];
 							if (f.size > 0) map[k] = f.headers.field('content-type') + ':' + f.path;
 						}
-						me.request(new HttpConnection('http://' + host + req.url, me.storage, req, res, map));
+						me.request(new HttpConnection('http://$host${req.url}', me.storage, req, res, map));
 					}
 				});
 
@@ -122,7 +118,7 @@ class HttpServer {
 				untyped req.addListener('data', function(d: String): Void {
 					s += d;
 				});
-				untyped req.addListener('end', function(Void): Void {
+				untyped req.addListener('end', function(void): Void {
 					final h: Map<String, String> = [];
 					final o: Dynamic = querystring.parse(s);
 					for (f in o.fields()) h[f] = o.field(f);
@@ -133,7 +129,7 @@ class HttpServer {
 						final a: Dynamic = untyped me.server.address();
 						a.address + ':' + a.port;
 					}
-					me.request(new HttpConnection('http://' + host + req.url, me.storage, req, res, h));
+					me.request(new HttpConnection('http://$host${req.url}', me.storage, req, res, h));
 				});
 				return;
 
@@ -144,7 +140,7 @@ class HttpServer {
 					final a: Dynamic = untyped server.address();
 					a.address + ':' + a.port;
 				}
-				request(new HttpConnection('http://' + host + req.url, storage, req, res, new Map<String, String>()));
+				request(new HttpConnection('http://$host${req.url}', storage, req, res, new Map<String, String>()));
 			case 'OPTIONS':
 				res.setHeader('Allow', 'POST, GET');
 				res.end();
@@ -172,6 +168,8 @@ class HttpServer {
 	}
 
 	private function errorHandler(): Void onError();
+
+	private static inline function get_spdy(): Dynamic return Node.require('spdy');
 
 	private static function multipartyForm(): Class<Dynamic> {
 		if (multipartyClass == null) multipartyClass = Node.require('multiparty').Form;

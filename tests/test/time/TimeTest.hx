@@ -35,17 +35,17 @@ class TimeTest {
 	@Test public function timeInterval(): Void {
 		final t: TimeInterval = 500...3000;
 		areEqual(t.toString(), '00:00:00.500 ... 00:00:03');
-		final t: TimeInterval = '27min ... 30min';
-		areEqual(t.toString(), '00:27:00 ... 00:30:00');
+		final timeInterval: TimeInterval = '27min ... 30min';
+		areEqual(timeInterval.toString(), '00:27:00 ... 00:30:00');
 	}
 
 	@Test public function timeInInterval(): Void {
 		final t: TimeInterval = '27min ... 30min';
 		isTrue(t.check('27:30'));
 		isFalse(t.check('01:30'));
-		final t: TimeInterval = '3min';
-		isTrue(t.check('01:30'));
-		isFalse(t.check('10:35'));
+		final timeInterval: TimeInterval = '3min';
+		isTrue(timeInterval.check('01:30'));
+		isFalse(timeInterval.check('10:35'));
 	}
 
 }

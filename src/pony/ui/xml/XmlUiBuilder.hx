@@ -25,8 +25,6 @@ typedef Style = Map<String, Map<String, String>>;
  */
 class XmlUiBuilder {
 
-	private static var toConsructor: Array<Expr>;
-
 	macro public static function build(assetManager: Expr, typesExpr: Expr): Array<Field> {
 		final cl: ClassType = Context.getLocalClass().get();
 		final meta: Metadata = cl.meta.get();
@@ -35,7 +33,7 @@ class XmlUiBuilder {
 			return Context.getBuildFields();
 		}
 
-		final types: haxe.ds.Map<String, haxe.macro.Expr.ComplexType> = switch typesExpr.expr {
+		final types: Map<String, haxe.macro.Expr.ComplexType> = switch typesExpr.expr {
 			case EObjectDecl(ts): [ for (t in ts) t.field => exprToComplex(t.expr) ];
 			case _: Context.error('Types list wrong type', typesExpr.pos);
 		}
@@ -119,7 +117,7 @@ class XmlUiBuilder {
 				final pathes: Array<String> = [];
 				getPathes(pathes, xml, style);
 				final pts: Array<String> = [];
-				for (p in pathes) if (pts.indexOf(p) == -1) pts.push(p);
+				for (p in pathes) if (!pts.contains(p)) pts.push(p);
 				final ps: Array<Expr> = [ for (p in pts) macro $v{p} ];
 				fields.push({
 					name: 'loadUI',
@@ -139,6 +137,8 @@ class XmlUiBuilder {
 	}
 
 	#if macro
+
+	private static var toConsructor: Array<Expr>;
 	private static var gpath: String;
 
 	private static function exprToComplex(expr: Expr): ComplexType {
@@ -174,15 +174,7 @@ class XmlUiBuilder {
 	}
 
 	private static function parseAttr(attr: String): Array<String> {
-		return [ for (s in attr.split(',')) StringTools.trim(s) ];
-	}
-
-	private static function exprToTypeString(expr: Expr): String {
-		return switch expr.expr {
-			case EConst(CIdent(s)): s;
-			case EField(e, field): exprToTypeString(e) + '.' + field;
-			case _: Context.error('Wrong expr type', expr.pos);
-		}
+		return attr.split(',').map(StringTools.trim);
 	}
 
 	private static function getPathes(pathes: Array<String>, xml: Fast, style: Style, path: String = ''): Void {
@@ -229,7 +221,7 @@ class XmlUiBuilder {
 		if (attrs.exists('src')) attrs['src'] = joinPathA(path, attrs['src']);
 
 		final content: Array<Expr> = [ for (x in xml.elements) {
-			final e: Null<Expr> = genExpr(x, style, prefix + (xml.has.id ? xml.att.id + '_' : ''), path, repeat);
+			final e: Null<Expr> = genExpr(x, style, prefix + (xml.has.id ? '${xml.att.id}_' : ''), path, repeat);
 			if (e != null) e;
 		} ];
 		final textContent: String = content.length == 0 && xml.x.firstChild() != null ? xml.innerData : '';
@@ -255,9 +247,9 @@ class XmlUiBuilder {
 			return null;
 		}
 
-		final expr: Expr = !inRepeat
-			? macro createUIElement($v{name}, $obj, $a{content}, $v{textContent})
-			: macro { name: $v{name}, attrs: $obj, content: ($a{content}: Array<Dynamic>), textContent: textContent };
+		final expr: Expr = inRepeat
+			? macro { name: $v{name}, attrs: $obj, content: ($a{content}: Array<Dynamic>), textContent: textContent }
+			: macro createUIElement($v{name}, $obj, $a{content}, $v{textContent});
 		return xml.has.id ? macro cast($i{prefix + xml.att.id} = cast ${expr}) : macro ${expr};
 	}
 
@@ -307,7 +299,7 @@ class XmlUiBuilder {
 	}
 
 	private static function joinPathA(a: String, b: String): String {
-		return [ for (b in b.split(',')) joinPath(a, StringTools.trim(b)) ].join(', ');
+		return b.split(',').map(b -> joinPath(a, StringTools.trim(b))).join(', ');
 	}
 
 	private static function joinPath(a: String, b: String): String {

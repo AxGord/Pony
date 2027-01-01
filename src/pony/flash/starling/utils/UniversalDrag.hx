@@ -47,7 +47,7 @@ class UniversalDrag {
 		_xSpeed = 0;
 		_ySpeed = 0;
 
-		final lastEvent = TouchManager.getLastDownEvent();
+		final lastEvent: TouchManagerEvent = TouchManager.getLastDownEvent();
 		_dragTouchId = lastEvent.touchID;
 
 		if (lockCenter) {
@@ -69,19 +69,14 @@ class UniversalDrag {
 
 	public static function stopUniversalDrag(dragged: IDisplayObject): Void {
 		if (_dragged != dragged) return;
-
 		TouchManager.removeListener(TouchManager.GLOBAL, onDrag);
-
 		_dragged = null;
 	}
 
 	public static function stopUniversalDragKinetic(dragged: IDisplayObject): Void {
 		if (_dragged != dragged) return;
-
 		TouchManager.removeListener(TouchManager.GLOBAL, onDrag);
-
 		if (_dragged == null) return;
-
 		#if tweenmax
 		final prevX: Float = _dragged.x;
 		final prevY: Float = _dragged.y;
@@ -99,8 +94,11 @@ class UniversalDrag {
 
 		_activeTween = TweenMax.to(_dragged, KINETIC_DRAG_DURATION, { x: toX, y: toY });
 		#end
-
 		_dragged = null;
+	}
+
+	private static inline function sign(value: Float): Int {
+		return value >= 0 ? 1 : -1;
 	}
 
 	private static function onDrag(e: TouchManagerEvent): Void {
@@ -124,10 +122,6 @@ class UniversalDrag {
 		if (_dragged.y > _dragBounds.bottom) _dragged.y = _dragBounds.bottom;
 		if (_dragged.x < _dragBounds.x) _dragged.x = _dragBounds.x;
 		if (_dragged.y < _dragBounds.y) _dragged.y = _dragBounds.y;
-	}
-
-	private static inline function sign(value: Float): Int {
-		return value >= 0 ? 1 : -1;
 	}
 
 }

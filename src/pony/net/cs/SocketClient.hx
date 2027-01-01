@@ -115,13 +115,19 @@ class SocketClient extends SocketClientBase {
 					{
 						client.Shutdown(cs.system.net.sockets.SocketShutdown.Both);
 						client.Disconnect(false);//These two strings may cause a crash. Use them at your own risk - or just comment so as "trace(ex);" above too. The problem is: when Close
-												 //having been executed, receive callback tries to execute one more time (although it hasn't to) and crashes the program because client becomes
-												 //null. To prevent this trying to receive I added the Shutdown and Disconnect but they don't work the way it should - or I misunderstood their
+												 //having been executed, receive callback tries to execute one more
+		time (although it hasn't to) and crashes the program because client becomes
+												 //null. To prevent this trying to receive I added the Shutdown and
+		Disconnect but they don't work the way it should - or I misunderstood their
 												 //working.
-												 //There were a few time when Disconnect raised an exception as if it waits for client to be alive but one is not. It's really strange behaviour
-												 //because client must be alive - Close isn't called at the time Disconnect is. It looks like Disconnect is called twice for one client. The temporary
-												 //solve of this problem is just not to use Disconnect and swallow the exception raising because of it.
-												 //By now there's no need in commenting something because execption raised by Disconnect is caught by using try-catch block and Close executes anyhow.
+												 //There were a few time when Disconnect raised an exception as if it
+		waits for client to be alive but one is not. It's really strange behaviour
+												 //because client must be alive - Close isn't called at the time Disconnect
+		is. It looks like Disconnect is called twice for one client. The temporary
+												 //solve of this problem is just not to use
+		Disconnect and swallow the exception raising because of it.
+												 //By now there's no need in commenting something because execption raised
+		by Disconnect is caught by using try-catch block and Close executes anyhow.
 												 //But it isn't the best way to solve the problem, though.
 												 //By now client is locked so there is no race condition anymore, fixed.
 					}

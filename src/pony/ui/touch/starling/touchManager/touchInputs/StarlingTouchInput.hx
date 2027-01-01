@@ -3,12 +3,12 @@ package pony.ui.touch.starling.touchManager.touchInputs;
 import flash.events.MouseEvent;
 import flash.Lib;
 import flash.Vector;
+import pony.ui.touch.starling.touchManager.InputMode;
 import pony.ui.touch.starling.touchManager.TouchManager;
 import starling.display.DisplayObject;
 import starling.events.Touch;
 import starling.events.TouchEvent;
 import starling.events.TouchPhase;
-import pony.ui.touch.starling.touchManager.InputMode;
 
 /**
  * StarlingTouchInput

@@ -10,9 +10,12 @@
 		"afterBlocks": "remove",
 		"afterLeftCurly": "remove",
 		"beforeRightCurly": "remove",
+		"uniformStatementBlanks": "collapse",
+		"aroundMultilineFields": 1,
 		"classEmptyLines": {
 			"beginType": 1,
-			"endType": 1
+			"endType": 1,
+			"betweenSingleLineFunctions": 0
 		},
 		"interfaceEmptyLines": {
 			"beginType": 1,
@@ -20,7 +23,8 @@
 		},
 		"abstractEmptyLines": {
 			"beginType": 1,
-			"endType": 1
+			"endType": 1,
+			"betweenSingleLineFunctions": 0
 		},
 		"externClassEmptyLines": {
 			"beginType": 1,
@@ -57,7 +61,14 @@
 			"metadataCountsAsDocComment": true
 		},
 		"beforeDocCommentEmptyLines": "one",
-		"metadataCountsAsDocComment": true
+		"metadataCountsAsDocComment": true,
+		"conditionalsEmptyLines": {
+			"afterIf": 1,
+			"beforeElse": 1,
+			"afterElse": 1,
+			"multilineOnly": true,
+			"membersOnly": true
+		}
 	},
 	"wrapping": {
 		"maxLineLength": 140,
@@ -66,6 +77,9 @@
 		"methodChainCuddledLinks": true,
 		"soleItemCuddledBrackets": true,
 		"ternaryMultilineBranch": "break",
+		"ternarySimpleBranches": "oneLine",
+		"ternarySimpleHead": "oneLine",
+		"ternarySimpleBranchesMaxWeight": 5,
 		"arrayWrap": {
 			"defaultWrap": "ignore",
 			"rules": [
@@ -760,6 +774,7 @@
 	},
 	"lineEnds": {
 		"emptyCurly": "noBreak",
+		"leftCurlyBeforeHeadComment": true,
 		"metadataType": "fit",
 		"metadataFunction": "fit",
 		"metadataVar": "fit",
@@ -774,11 +789,15 @@
 		"whileBody": "fitLine",
 		"functionBody": "fitLine",
 		"expressionIf": "next",
+		"expressionIfFit": true,
+		"expressionIfFitMaxBranches": 3,
+		"expressionIfFitMaxValueWidth": 8,
 		"caseBody": "fitLine",
 		"caseSiblings": "anyBreak",
 		"expressionCase": "fitLine",
 		"comprehensionFor": "fitLine",
 		"elseSwitch": "same",
-		"expressionIfWithBrackets": true
+		"expressionIfWithBrackets": true,
+		"ternaryTailBlockMaxThenLength": 20
 	}
 }

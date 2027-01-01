@@ -20,21 +20,13 @@ abstract TimeInterval(TimeIntervalImpl) {
 	public var minimalPoint(get, never): Time;
 
 	public inline function new(o: TimeIntervalImpl) this = o;
-
 	private inline function get_min(): Time return this.min;
-
 	private inline function get_max(): Time return this.max;
-
 	private inline function get_back(): Bool return min > max;
-
 	private inline function get_length(): Time return max - min;
-
 	private inline function get_minimalPoint(): Time return MathTools.cmin(min.minimalPoint, max.minimalPoint);
-
 	private inline function get_mid(): Time return Math.abs(length) / 2;
-
 	@:to public inline function toString(): String return (min: String) + ' ... ' + (max: String);
-
 	public inline function check(t: Time): Bool return t >= min && t <= max;
 
 	public inline function percent(time: Time): Float {
@@ -49,7 +41,6 @@ abstract TimeInterval(TimeIntervalImpl) {
 	}
 
 	public static inline function create(min: Time, max: Time): TimeInterval return new TimeInterval({ min: min, max: max });
-
 	@:from private static inline function fromInterator(it: IntIterator): TimeInterval return create(it.field('min'), it.field('max'));
 
 	@:from private static inline function fromNullString(time: Null<String>): Null<TimeInterval> {
@@ -57,7 +48,6 @@ abstract TimeInterval(TimeIntervalImpl) {
 	}
 
 	@:from private static inline function fromTime(time: Time): TimeInterval return new TimeInterval({ min: 0, max: time });
-
 	@:from private static inline function fromUInt(time: UInt): TimeInterval return new TimeInterval({ min: 0, max: time });
 
 	@:from private static function fromString(time: String): TimeInterval {

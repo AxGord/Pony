@@ -38,10 +38,9 @@ import pony.events.Listener1;
 
 	private inline function unlistenSubChange(l: Listener1<T1>): Void {
 		final e: Null<Priority<Any>> = l.event;
-		if (e != null) {
-			@:privateAccess e.onLost.directRemove(this.changeReals);
-			@:privateAccess e.onTake.directRemove(this.changeReals);
-		}
+		if (e == null) return;
+		@:privateAccess e.onLost.directRemove(this.changeReals);
+		@:privateAccess e.onTake.directRemove(this.changeReals);
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
@@ -191,6 +190,7 @@ import pony.events.Listener1;
 	}
 
 	#if pony_experimental
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert1<ST1>(f: Event1<ST1> -> T1 -> Void): Pair<Signal1<ST1>, () -> Void> {
 		final event: Event1<ST1> = new Event1<ST1>();
@@ -212,7 +212,9 @@ import pony.events.Listener1;
 	public inline function mod1<ST1>(f: T1 -> ST1): Pair<Signal1<ST1>, () -> Void> {
 		return convert1((event: Event1<ST1>, v1: T1) -> event.dispatch(f(v1)));
 	}
+
 	#else
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert1<ST1>(f: Event1<ST1> -> T1 -> Void): Signal1<ST1> {
 		final ns = new Event1();

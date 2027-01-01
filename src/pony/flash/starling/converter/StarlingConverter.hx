@@ -39,7 +39,6 @@ import pony.flash.ui.TurningFree;
 import pony.flash.starling.ui.StarlingButton;
 import pony.flash.ui.Button;
 import starling.core.Starling;
-import starling.display.DisplayObject;
 import starling.utils.HAlign;
 import starling.utils.VAlign;
 
@@ -63,22 +62,20 @@ class StarlingConverter {
 		return getSpriteInternal(source, coordinateSpace, disposeable, true);
 	}
 
-	public static function getObjectWithNoParent(
-		source: flash.display.DisplayObject, disposeable: Bool = false
-	): starling.display.DisplayObject {
-		var sprite: flash.display.Sprite = new flash.display.Sprite();
-
-		sprite.addChild(source);
-
-		return getObject(source, sprite, disposeable);
-	}
-
 	public static inline function getBorder(): Int {
 		return AtlasCreator.getBorder();
 	}
 
 	public static inline function showAtlases(): Void {
 		_atlasCreator.showAtlases();
+	}
+
+	public static function getObjectWithNoParent(
+		source: flash.display.DisplayObject, disposeable: Bool = false
+	): starling.display.DisplayObject {
+		final sprite: flash.display.Sprite = new flash.display.Sprite();
+		sprite.addChild(source);
+		return getObject(source, sprite, disposeable);
 	}
 
 	public static function childrenWithNames(clip: flash.display.Sprite): Bool {
@@ -108,9 +105,8 @@ class StarlingConverter {
 		// trace("Converting " + source + " with a name " + source.name);
 
 		var starlingChild: starling.display.DisplayObject;
-		if (Std.is(source, flash.text.TextField) && hasName(source)) // Dynamic TextField
-		{
-			starlingChild = getStarlingTextField(cast(source, TextField), coordinateSpace);
+		if (Std.is(source, flash.text.TextField) && hasName(source)) { // Dynamic TextField
+			starlingChild = getStarlingTextField(cast source, coordinateSpace);
 		}
 		/*
 			else if (Std.is(source, pony.flash.ui.ScrollBar)) // ScrollBar
@@ -119,22 +115,18 @@ class StarlingConverter {
 				starlingChild = new StarlingScrollBar(untyped starlingChild);
 				untyped source.starlingScrollBar = starlingChild;
 		}*/
-		else if (Std.is(source, pony.flash.ui.Bar)) // ScrollBar
-		{
+		else if (Std.is(source, pony.flash.ui.Bar)) { // ScrollBar
 			starlingChild = getSpriteInternal(untyped source, coordinateSpace, disposeable);
 			starlingChild = new StarlingBar(untyped starlingChild);
 			untyped source.starlingBar = starlingChild;
-		} else if (Std.is(source, pony.flash.ui.ProgressBar)) // ScrollBar
-		{
+		} else if (Std.is(source, pony.flash.ui.ProgressBar)) { // ScrollBar
 			starlingChild = getSpriteInternal(untyped source, coordinateSpace, disposeable);
 			starlingChild = new StarlingProgressBar(untyped starlingChild);
 			untyped source.starlingBar = starlingChild;
-		} else if (Std.is(source, TurningFree)) // TurningFree
-		{
+		} else if (Std.is(source, TurningFree)) { // TurningFree
 			starlingChild = getSpriteInternal(untyped source, coordinateSpace, disposeable);
 			starlingChild = new StarlingTurningFree(cast starlingChild, cast(source, TurningFree).core, cast(source, TurningFree));
-		} else if (Std.is(source, Tree)) // Tree
-		{
+		} else if (Std.is(source, Tree)) { // Tree
 			starlingChild = new StarlingTree(untyped source);
 			setPivotPointAndPosition(starlingChild, source, coordinateSpace);
 		}
@@ -143,33 +135,27 @@ class StarlingConverter {
 			{
 				starlingChild = cast(source, IStarlingConvertible).convert(coordinateSpace);
 		}*/
-		else if (Std.is(source, pony.flash.ui.MusicPlayer)) // ScrollBar
-		{
+		else if (Std.is(source, pony.flash.ui.MusicPlayer)) { // ScrollBar
 			starlingChild = getSpriteInternal(untyped source, coordinateSpace, disposeable);
 			starlingChild = new StarlingMusicPlayer(untyped starlingChild);
 			untyped source.starlingBar = starlingChild;
-		} else if (Std.is(source, pony.flash.ui.SongPlayer)) // ScrollBar
-		{
+		} else if (Std.is(source, pony.flash.ui.SongPlayer)) { // ScrollBar
 			starlingChild = getSpriteInternal(untyped source, coordinateSpace, disposeable);
 			starlingChild = new StarlingSongPlayer(untyped starlingChild);
 			untyped source.starlingBar = starlingChild;
-		} else if (Std.is(source, Button)) // Button
-		{
+		} else if (Std.is(source, Button)) { // Button
 			starlingChild = StarlingButton.builder(_atlasCreator, cast source, coordinateSpace, disposeable);
-		} else if (Std.is(source, flash.display.Sprite) && childrenWithNames(cast(source, flash.display.Sprite))) // Container
-		{
-			starlingChild = getSpriteInternal(cast(source, flash.display.Sprite), coordinateSpace, disposeable);
+		} else if (Std.is(source, flash.display.Sprite) && childrenWithNames(cast source)) { // Container
+			starlingChild = getSpriteInternal(cast source, coordinateSpace, disposeable);
 		} else if (Std.is(source, SpritePack)) {
 			starlingChild = StarlingSpritePack.builder(_atlasCreator, source, coordinateSpace, disposeable);
-		} else if (Std.is(source, flash.display.MovieClip) && cast(source, flash.display.MovieClip).totalFrames > 1) // MovieClip
-		{
+		} else if (Std.is(source, flash.display.MovieClip) && cast(source, flash.display.MovieClip).totalFrames > 1) { // MovieClip
 			starlingChild = _atlasCreator.addClip(cast(source, flash.display.MovieClip), coordinateSpace, disposeable);
 			Starling.juggler.add(untyped starlingChild);
 
 			untyped starlingChild.currentFrame = 0;
 			untyped starlingChild.pause();
-		} else // Image
-		{
+		} else { // Image
 			starlingChild = _atlasCreator.addImage(source, coordinateSpace, disposeable);
 			starlingChild.touchable = hasName(source);
 		}
@@ -185,7 +171,7 @@ class StarlingConverter {
 	private static function getSpriteInternal(
 		source: flash.display.Sprite, coordinateSpace: flash.display.DisplayObject, disposeable: Bool, atlasGeneration: Bool = false
 	): starling.display.Sprite {
-		var result: starling.display.Sprite = new starling.display.Sprite();
+		final result: starling.display.Sprite = new starling.display.Sprite();
 
 		// Pivot points for containers
 		setPivotPointAndPosition(result, source, coordinateSpace);
@@ -223,7 +209,7 @@ class StarlingConverter {
 
 		final selfRect: Rectangle = source.getBounds(source);
 
-		var result: starling.text.TextField = new starling.text.TextField(
+		final result: starling.text.TextField = new starling.text.TextField(
 			cast(selfRect.width, Int), cast(selfRect.height, Int), source.text, format.font, format.size, format.color, format.bold
 		);
 

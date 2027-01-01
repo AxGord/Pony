@@ -41,7 +41,9 @@ class StarlingSpritePack extends Sprite {
 
 		for (f in 1...(m.totalFrames + 1)) {
 			m.gotoAndStop(f);
-			var bitmap: BitmapData = new BitmapData(Std.int(Math.min(FLTools.width, m.width)), Std.int(Math.min(FLTools.height, m.height)));
+			final bitmap: BitmapData = new BitmapData(
+				Std.int(Math.min(FLTools.width, m.width)), Std.int(Math.min(FLTools.height, m.height))
+			);
 			bitmap.draw(m);
 			a.push(new Image(Texture.fromBitmapData(bitmap)));
 			bitmap.dispose();

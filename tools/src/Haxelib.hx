@@ -10,12 +10,12 @@ using StringTools;
  */
 class Haxelib {
 
-	private static inline final listFile: String = 'haxelibfiles.txt';
 	private static inline final outputFile: String = 'haxelib.zip';
-	private static inline final haxelibFile: String = 'haxelib.json';
-	private static inline final readmeFile: String = 'README.md';
-	private static inline final badgeVersionBegin: String = '[![Haxelib](https://img.shields.io/badge/haxelib-';
-	private static inline final badgeVersionEnd: String = '-';
+	private static final listFile: String = 'haxelibfiles.txt';
+	private static final haxelibFile: String = 'haxelib.json';
+	private static final readmeFile: String = 'README.md';
+	private static final badgeVersionBegin: String = '[![Haxelib](https://img.shields.io/badge/haxelib-';
+	private static final badgeVersionEnd: String = '-';
 
 	public static function run(command: String, args: Array<String>): Void {
 		switch command {
@@ -97,7 +97,6 @@ class Haxelib {
 	}
 
 	private static inline function libexists(): Bool return FileSystem.exists(haxelibFile);
-
 	private static inline function saveJson(jdata: Dynamic): Void Utils.saveJson(haxelibFile, jdata);
 
 	private static function upver(index: Int, desc: String): Void {
@@ -131,7 +130,7 @@ class Haxelib {
 
 	private static function upload(): Void {
 		final data: Array<String> = File.getContent(listFile).split('\n');
-		if (data.indexOf(haxelibFile) == -1) data.push(haxelibFile);
+		if (!data.contains(haxelibFile)) data.push(haxelibFile);
 		final zip: ZipTool = new ZipTool(outputFile, 0);
 		zip.onLog << Sys.println;
 		zip.onError << function(err: String) throw err;

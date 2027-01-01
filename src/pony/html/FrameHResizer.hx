@@ -13,7 +13,6 @@ class FrameHResizer extends FrameBaseResizer {
 	}
 
 	override private function get_sizeA(): Int return frameA.clientHeight;
-
 	override private function get_sizeB(): Int return frameB.clientHeight;
 
 	override private function set_posA(v: Int): Int {

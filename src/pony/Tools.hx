@@ -22,6 +22,276 @@ using StringTools;
 using Reflect;
 using Lambda;
 
+class IterableTools {
+
+	public static inline function calcCount<T>(it: Iterable<T>, fn: T -> UInt): UInt {
+		var r: UInt = 0;
+		for (e in it) r += fn(e);
+		return r;
+	}
+
+	public static inline function array<T>(it: Iterator<T>): Array<T> return [ for (e in it) e ];
+
+}
+
+class ArrayTools {
+
+	public static inline function exists<T>(a: Array<T>, e: T): Bool return a.contains(e);
+
+	public static inline function existsOrPush<T>(a: Array<T>, e: T): Bool {
+		final r: Bool = exists(a, e);
+		if (!r) a.push(e);
+		return r;
+	}
+
+	public static inline function toBytes(a: Array<Int>): BytesOutput {
+		final b: BytesOutput = new BytesOutput();
+		for (e in a) b.writeByte(e);
+		return b;
+	}
+
+	/**
+	 * Randomize
+	 * Warning: This function modifies original array
+	 */
+	public static inline function randomize<T>(a: Array<T>): Array<T> {
+		a.sort(randomizeSort);
+		return a;
+	}
+
+	public static inline function last<T: Dynamic>(a: Array<T>): T return a[a.length - 1];
+
+	public static function thereIs<T>(a: Iterable<Array<T>>, b: Array<T>): Bool {
+		return a.exists(e -> Tools.equal(e, b));
+	}
+
+	public static function kv<T>(a: Array<T>): Iterator<KeyValue<Int, T>> {
+		var i: Int = 0;
+		final it: Iterator<T> = a.iterator();
+		return {
+			hasNext: it.hasNext,
+			next: function() {
+				final p: Pair<Int, T> = new Pair(i, it.next());
+				i++;
+				return p;
+			}
+		};
+	}
+
+	public static function pair<A, B>(a: Iterable<A>, b: Iterable<B>): Iterator<Pair<A, B>> {
+		final itA: Iterator<A> = a.iterator();
+		final itB: Iterator<B> = b.iterator();
+		return { hasNext: function() return itA.hasNext() && itB.hasNext(), next: function() return new Pair(itA.next(), itB.next()) };
+	}
+
+	public static function swap<T>(array: Array<T>, a: Int, b: Int): Array<T> {
+		if (a > b) return swap(array, b, a);
+		if (a == b) return array;
+		final v1: T = array[a];
+		final v2: T = array[b];
+		final p1: Array<T> = a == 0 ? [] : array.slice(0, a);
+		final p2: Array<T> = array.slice(a + 1, b);
+		final p3: Array<T> = array.slice(b + 1);
+		p1.push(v2);
+		p2.push(v1);
+		return p1.concat(p2).concat(p3);
+	}
+
+	public static function delete<T>(array: Array<T>, index: Int): Array<T> {
+		final na: Array<T> = array.copy();
+		na.splice(index, 1);
+		return na;
+	}
+
+	public static function fIndexOf<T>(a: Array<T>, f: T -> Bool): Int {
+		var i: Int = 0;
+		for (e in a) {
+			if (f(e)) return i;
+			i++;
+		}
+		return -1;
+	}
+
+	public static function sum<T: Float>(a: Array<T>): T {
+		var sum: T = cast 0;
+		for (v in a) sum += v;
+		return sum;
+	}
+
+	public static function strlen(a: Array<String>): UInt {
+		var sum: UInt = 0;
+		for (_ in a) sum += a.length;
+		return sum;
+	}
+
+	@SuppressWarnings('checkstyle:MagicNumber')
+	private static function randomizeSort(_: Dynamic, _: Dynamic): Int return Math.random() > 0.5 ? 1 : -1;
+
+}
+
+@SuppressWarnings('checkstyle:MagicNumber')
+class MapTools {
+
+	public static inline function pushToMap<K, T>(map: Map<K, Array<T>>, key: K, value: T): Bool {
+		final element: Null<Array<T>> = map[key];
+		if (element == null) {
+			map[key] = [value];
+			return true;
+		}
+		@:nullSafety(Off) map[key].push(value);
+		return false;
+	}
+
+	public static inline function pushToMapIfExists<K, T>(map: Map<K, Array<T>>, key: K, value: T): Bool {
+		final element: Null<Array<T>> = map[key];
+		if (element == null) return false;
+		map[key].push(value);
+		return true;
+	}
+
+	public static inline function addToMap<A, B: Int, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
+		final element: Null<Map<B, T>> = map[a];
+		if (element == null) {
+			map[a] = [b => value];
+			return true;
+		}
+		map[a][b] = value;
+		return false;
+	}
+
+	public static inline function addToMapStr<A, T>(map: Map<A, Map<String, T>>, a: A, b: String, value: T): Bool {
+		final element: Null<Map<String, T>> = map[a];
+		if (element == null) {
+			map[a] = [b => value];
+			return true;
+		}
+		@:nullSafety(Off) map[a][b] = value;
+		return false;
+	}
+
+	public static inline function addToMapIfExists<A, B, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
+		final element: Null<Map<B, T>> = map[a];
+		if (element == null) return false;
+		map[a][b] = value;
+		return true;
+	}
+
+	public static inline function mapCalcCount<K, T>(map: Map<K, T>, fn: K -> T -> UInt): UInt {
+		var r: UInt = 0;
+		#if (haxe_ver >= 4.000)
+		for (k => v in map) r += fn(k, v);
+		#else
+		for (k => value in map) r += fn(k, value);
+		#end
+		return r;
+	}
+
+	public static inline function changeKey<K, T>(map: Map<K, T>, from: K, to: K): Void {
+		final v: T = map[from];
+		map.remove(from);
+		map[to] = v;
+	}
+
+	public static inline function merge<K, T>(a: Map<K, T>, b: Map<K, T>): Void {
+		#if (haxe_ver >= 4.000)
+		for (k => v in b) a[k] = v;
+		#else
+		for (k => value in b) a[k] = value;
+		#end
+	}
+
+	public static inline function getOrEmptyMap<K: Int, A: Int, B>(map: Map<K, Map<A, B>>, k: K): Map<A, B> {
+		final r: Null<Map<A, B>> = map[k];
+		return r != null ? r : new Map<A, B>();
+	}
+
+	public static inline function getOrEmptyArray<K: Int, B>(map: Map<K, ROArray<B>>, k: K): ROArray<B> {
+		final r: Null<ROArray<B>> = map[k];
+		return r != null ? r : [];
+	}
+
+	public static inline function keysArray<T>(m: Map<T, Any>): Array<T> return [ for (k in m.keys()) k ];
+
+	public static function kv<K, T>(a: Map<K, T>): Iterator<KeyValue<K, T>> {
+		final it: Iterator<K> = a.keys();
+		return {
+			hasNext: it.hasNext,
+			next: function() {
+				final k: K = it.next();
+				return new Pair(k, a[k]);
+			}
+		};
+	}
+
+	public static function toDynamic<T>(map: Map<String, T>): Dynamic<T> {
+		final r: Dynamic<T> = {};
+		for (e in kv(map)) r.setField(e.key, e.value);
+		return r;
+	}
+
+	public static function toMap<T>(d: Dynamic<T>): Map<String, T> {
+		final fields: Array<String> = d.fields();
+		return [ for (field in fields) field => d.field(field) ];
+	}
+
+	public static function minMaxKey<T>(map: Map<Int, T>): SPair<Int> {
+		var max: Int = 0;
+		var min: Int = MathTools.MAX_INT;
+		for (len in map.keys()) {
+			max = MathTools.cmax(max, len);
+			min = MathTools.cmin(min, len);
+		}
+		return new SPair<Int>(min, max);
+	}
+
+	public static function minKey<T>(map: Map<Int, T>): Int {
+		var min: Int = MathTools.MAX_INT;
+		for (len in map.keys()) min = MathTools.cmin(min, len);
+		return min;
+	}
+
+	public static function maxKey<T>(map: Map<Int, T>): Int {
+		var max: Int = 0;
+		for (len in map.keys()) max = MathTools.cmax(max, len);
+		return max;
+	}
+
+}
+
+class FloatTools {
+
+	/**
+	 * todo: negative numbers
+	 */
+	macro public static function toFixed(ex: Expr, mask: String): Expr {
+		var s: String = if (mask.indexOf('.') != -1) '.'; else if (mask.indexOf(',') != -1) ','; else '!';
+		final a: Array<String> = s == '!' ? [mask, ''] : mask.split(s);
+		if (s == '!') s = '.';
+		final beginS: String = a[0].length > 0 ? a[0].charAt(0) : '0';
+		final endS: String = a[1].length > 0 ? a[1].charAt(0) : '0';
+		return macro FloatTools._toFixed($a{[$ex, $v{a[1].length}, $v{a[0].length}, $v{s}, $v{beginS}, $v{endS}]});
+	}
+
+	public static function _toFixed(v: Float, n: Int, begin: Int = 0, d: String = '.', beginS: String = '0', endS: String = '0'): String {
+		if (begin > 0) {
+			final s: String = _toFixed(v, n, 0, d, beginS, endS);
+			final a: Array<String> = s.split(d);
+			final d: Int = begin - a[0].length;
+			return TextTools.repeat(beginS, d) + s;
+		}
+		if (n == 0) return '${Std.int(v)}';
+		@SuppressWarnings('checkstyle:MagicNumber')
+		var p: Float = Math.pow(10, n);
+		v = Math.floor(v * p) / p;
+		final s: String = '$v';
+		final a: Array<String> = s.split('.');
+		return a.length <= 1
+			? (begin == -1 ? '' : s) + d + TextTools.repeat(endS, n)
+			: (begin == -1 ? '' : a[0]) + d + a[1] + TextTools.repeat(endS, n - a[1].length);
+	}
+
+}
+
 /**
  * Tools
  * @author AxGord
@@ -52,9 +322,12 @@ class Tools {
 	}
 
 	#if (js && !nodejs)
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private static inline function get_isWindows(): Bool return pony.JsTools.os == pony.JsTools.OS.Windows;
+
 	#elseif (sys || nodejs)
+
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private static inline function get_isWindows(): Bool return Sys.systemName() == 'Windows';
 	#end
@@ -155,7 +428,7 @@ class Tools {
 	public static function clone<T: Dynamic>(obj: T): T {
 		return switch Type.typeof(obj) {
 			case TEnum(t):
-				Type.createEnumIndex(t, Type.enumIndex(obj), [ for (e in Type.enumParameters(obj)) clone(e) ]);
+				Type.createEnumIndex(t, Type.enumIndex(obj), Type.enumParameters(obj).map(clone));
 			#if (haxe_ver >= 4.100)
 			case TObject if (!Std.isOfType(obj, Class)):
 			#else
@@ -185,17 +458,16 @@ class Tools {
 
 	public static function superIndexOf<T>(it: Iterable<T>, v: T, maxDepth: Int = 1): Int {
 		var i: Int = 0;
-		if (maxDepth == 0) {
+		if (maxDepth == 0)
 			for (e in it) {
 				if (e == v) return i;
 				i++;
 			} // Avoiding extra function calls on maxDepth == 0
-		} else {
+		else
 			for (e in it) {
 				if (equal(e, v, maxDepth)) return i;
 				i++;
 			}
-		}
 		return -1;
 	}
 
@@ -260,6 +532,7 @@ class Tools {
 	}
 
 	#if macro
+
 	private static function getUsedLibs(): Map<String, String> {
 		final d: Map<String, String> = Context.getDefines();
 		final r: Map<String, String> = [];
@@ -293,6 +566,7 @@ class Tools {
 	}
 
 	#if macro
+
 	private static function getHashPath(): Null<SPair<String>> {
 		final pony: String = 'pony.xml';
 		if (!sys.FileSystem.exists(pony)) return null;
@@ -321,6 +595,7 @@ class Tools {
 	}
 
 	#if (!macro && (nodejs || sys))
+
 	public static inline function ponyPath(): String {
 		return libPath('pony');
 	}
@@ -467,23 +742,14 @@ class Tools {
 	#end
 
 	public static inline function min(it: IntIterator): Int return it.field('min');
-
 	public static inline function max(it: IntIterator): Int return it.field('max');
-
 	public static inline function copy(it: IntIterator): IntIterator return it.field('min') ... it.field('max');
-
 	public static function nullFunction0(): Void return;
-
 	public static function nullFunction1(_: Dynamic): Void return;
-
 	public static function nullFunction2(_: Dynamic, _: Dynamic): Void return;
-
 	public static function nullFunction3(_: Dynamic, _: Dynamic, _: Dynamic): Void return;
-
 	public static function nullFunction4(_: Dynamic, _: Dynamic, _: Dynamic, _: Dynamic): Void return;
-
 	public static function nullFunction5(_: Dynamic, _: Dynamic, _: Dynamic, _: Dynamic, _: Dynamic): Void return;
-
 	public static function errorFunction(e: Dynamic): Void throw e;
 
 	public static function own(c1: Class<Dynamic>, c2: Class<Dynamic>): Bool {
@@ -505,288 +771,17 @@ class Tools {
 		return rf.getNumberOfParameters();
 		#elseif (js || flash)
 		return untyped f.length;
+
+
 		#elseif cpp
 		return Std.parseInt('$f'.substr(10));
+
+
 		#elseif neko
 		return Std.parseInt('$f'.split(':')[1]);
 		#else
 		return throw 'Function not work for current platform';
 		#end
-	}
-
-}
-
-class IterableTools {
-
-	public static inline function calcCount<T>(it: Iterable<T>, fn: T -> UInt): UInt {
-		var r: UInt = 0;
-		for (e in it) r += fn(e);
-		return r;
-	}
-
-	public static inline function array<T>(it: Iterator<T>): Array<T> return [ for (e in it) e ];
-
-}
-
-class ArrayTools {
-
-	public static inline function exists<T>(a: Array<T>, e: T): Bool return a.indexOf(e) != -1;
-
-	public static inline function existsOrPush<T>(a: Array<T>, e: T): Bool {
-		final r: Bool = exists(a, e);
-		if (!r) a.push(e);
-		return r;
-	}
-
-	public static inline function toBytes(a: Array<Int>): BytesOutput {
-		final b: BytesOutput = new BytesOutput();
-		for (e in a) b.writeByte(e);
-		return b;
-	}
-
-	/**
-	 * Randomize
-	 * Warning: This function modifies original array
-	 */
-	public static inline function randomize<T>(a: Array<T>): Array<T> {
-		a.sort(randomizeSort);
-		return a;
-	}
-
-	public static inline function last<T: Dynamic>(a: Array<T>): T return a[a.length - 1];
-
-	public static function thereIs<T>(a: Iterable<Array<T>>, b: Array<T>): Bool {
-		return a.exists(e -> Tools.equal(e, b));
-	}
-
-	public static function kv<T>(a: Array<T>): Iterator<KeyValue<Int, T>> {
-		var i: Int = 0;
-		final it: Iterator<T> = a.iterator();
-		return {
-			hasNext: it.hasNext,
-			next: function() {
-				final p: Pair<Int, T> = new Pair(i, it.next());
-				i++;
-				return p;
-			}
-		};
-	}
-
-	public static function pair<A, B>(a: Iterable<A>, b: Iterable<B>): Iterator<Pair<A, B>> {
-		final itA: Iterator<A> = a.iterator();
-		final itB: Iterator<B> = b.iterator();
-		return { hasNext: function() return itA.hasNext() && itB.hasNext(), next: function() return new Pair(itA.next(), itB.next()) };
-	}
-
-	public static function swap<T>(array: Array<T>, a: Int, b: Int): Array<T> {
-		if (a > b) return swap(array, b, a);
-		if (a == b) return array;
-		final v1: T = array[a];
-		final v2: T = array[b];
-		final p1: Array<T> = a == 0 ? [] : array.slice(0, a);
-		final p2: Array<T> = array.slice(a + 1, b);
-		final p3: Array<T> = array.slice(b + 1);
-		p1.push(v2);
-		p2.push(v1);
-		return p1.concat(p2).concat(p3);
-	}
-
-	public static function delete<T>(array: Array<T>, index: Int): Array<T> {
-		final na: Array<T> = array.copy();
-		na.splice(index, 1);
-		return na;
-	}
-
-	public static function fIndexOf<T>(a: Array<T>, f: T -> Bool): Int {
-		var i: Int = 0;
-		for (e in a) {
-			if (f(e)) return i;
-			i++;
-		}
-		return -1;
-	}
-
-	public static function sum<T: Float>(a: Array<T>): T {
-		var sum: T = cast 0;
-		for (v in a) sum += v;
-		return sum;
-	}
-
-	public static function strlen(a: Array<String>): UInt {
-		var sum: UInt = 0;
-		for (v in a) sum += a.length;
-		return sum;
-	}
-
-	@SuppressWarnings('checkstyle:MagicNumber')
-	private static function randomizeSort(_: Dynamic, _: Dynamic): Int return Math.random() > 0.5 ? 1 : -1;
-
-}
-
-@SuppressWarnings('checkstyle:MagicNumber')
-class MapTools {
-
-	public static inline function pushToMap<K, T>(map: Map<K, Array<T>>, key: K, value: T): Bool {
-		final element: Null<Array<T>> = map[key];
-		if (element == null) {
-			map[key] = [value];
-			return true;
-		}
-		@:nullSafety(Off) map[key].push(value);
-		return false;
-	}
-
-	public static inline function pushToMapIfExists<K, T>(map: Map<K, Array<T>>, key: K, value: T): Bool {
-		final element: Null<Array<T>> = map[key];
-		if (element == null) return false;
-		map[key].push(value);
-		return true;
-	}
-
-	public static inline function addToMap<A, B: Int, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
-		final element: Null<Map<B, T>> = map[a];
-		if (element == null) {
-			map[a] = [b => value];
-			return true;
-		}
-		map[a][b] = value;
-		return false;
-	}
-
-	public static inline function addToMapStr<A, T>(map: Map<A, Map<String, T>>, a: A, b: String, value: T): Bool {
-		final element: Null<Map<String, T>> = map[a];
-		if (element == null) {
-			map[a] = [b => value];
-			return true;
-		}
-		@:nullSafety(Off) map[a][b] = value;
-		return false;
-	}
-
-	public static inline function addToMapIfExists<A, B, T>(map: Map<A, Map<B, T>>, a: A, b: B, value: T): Bool {
-		final element: Null<Map<B, T>> = map[a];
-		if (element == null) return false;
-		map[a][b] = value;
-		return true;
-	}
-
-	public static inline function mapCalcCount<K, T>(map: Map<K, T>, fn: K -> T -> UInt): UInt {
-		var r: UInt = 0;
-		#if (haxe_ver >= 4.000)
-		for (k => v in map) r += fn(k, v);
-		#else
-		for (k => value in map) r += fn(k, value);
-		#end
-		return r;
-	}
-
-	public static inline function changeKey<K, T>(map: Map<K, T>, from: K, to: K): Void {
-		final v: T = map[from];
-		map.remove(from);
-		map[to] = v;
-	}
-
-	public static inline function merge<K, T>(a: Map<K, T>, b: Map<K, T>): Void {
-		#if (haxe_ver >= 4.000)
-		for (k => v in b) a[k] = v;
-		#else
-		for (k => value in b) a[k] = value;
-		#end
-	}
-
-	public static inline function getOrEmptyMap<K: Int, A: Int, B>(map: Map<K, Map<A, B>>, k: K): Map<A, B> {
-		final r: Null<Map<A, B>> = map[k];
-		return r != null ? r : new Map<A, B>();
-	}
-
-	public static inline function getOrEmptyArray<K: Int, B>(map: Map<K, ROArray<B>>, k: K): ROArray<B> {
-		final r: Null<ROArray<B>> = map[k];
-		return r != null ? r : [];
-	}
-
-	public static inline function keysArray<T>(m: Map<T, Any>): Array<T> return [ for (k in m.keys()) k ];
-
-	public static function kv<K, T>(a: Map<K, T>): Iterator<KeyValue<K, T>> {
-		final it: Iterator<K> = a.keys();
-		return {
-			hasNext: it.hasNext,
-			next: function() {
-				final k: K = it.next();
-				return new Pair(k, a[k]);
-			}
-		};
-	}
-
-	public static function toDynamic<T>(map: Map<String, T>): Dynamic<T> {
-		final r: Dynamic<T> = {};
-		for (e in kv(map)) r.setField(e.key, e.value);
-		return r;
-	}
-
-	public static function toMap<T>(d: Dynamic<T>): Map<String, T> {
-		final fields: Array<String> = d.fields();
-		return [ for (field in fields) field => d.field(field) ];
-	}
-
-	public static function minMaxKey<T>(map: Map<Int, T>): SPair<Int> {
-		var max: Int = 0;
-		var min: Int = MathTools.MAX_INT;
-		for (len in map.keys()) {
-			max = MathTools.cmax(max, len);
-			min = MathTools.cmin(min, len);
-		}
-		return new SPair<Int>(min, max);
-	}
-
-	public static function minKey<T>(map: Map<Int, T>): Int {
-		var min: Int = MathTools.MAX_INT;
-		for (len in map.keys()) min = MathTools.cmin(min, len);
-		return min;
-	}
-
-	public static function maxKey<T>(map: Map<Int, T>): Int {
-		var max: Int = 0;
-		for (len in map.keys()) max = MathTools.cmax(max, len);
-		return max;
-	}
-
-}
-
-class FloatTools {
-
-	/**
-	 * todo: negative numbers
-	 */
-	macro public static function toFixed(ex: Expr, mask: String): Expr {
-		var s: String = if (mask.indexOf('.') != -1)
-			'.';
-		else if (mask.indexOf(',') != -1)
-			',';
-		else
-			'!';
-		final a: Array<String> = s == '!' ? [mask, ''] : mask.split(s);
-		if (s == '!') s = '.';
-		final beginS: String = a[0].length > 0 ? a[0].charAt(0) : '0';
-		final endS: String = a[1].length > 0 ? a[1].charAt(0) : '0';
-		return macro FloatTools._toFixed($a{[$ex, $v{a[1].length}, $v{a[0].length}, $v{s}, $v{beginS}, $v{endS}]});
-	}
-
-	public static function _toFixed(v: Float, n: Int, begin: Int = 0, d: String = '.', beginS: String = '0', endS: String = '0'): String {
-		if (begin > 0) {
-			final s: String = _toFixed(v, n, 0, d, beginS, endS);
-			final a: Array<String> = s.split(d);
-			final d: Int = begin - a[0].length;
-			return TextTools.repeat(beginS, d) + s;
-		}
-		if (n == 0) return '${Std.int(v)}';
-		@SuppressWarnings('checkstyle:MagicNumber')
-		var p: Float = Math.pow(10, n);
-		v = Math.floor(v * p) / p;
-		final s: String = '$v';
-		final a: Array<String> = s.split('.');
-		return a.length <= 1
-			? (begin == -1 ? '' : s) + d + TextTools.repeat(endS, n)
-			: (begin == -1 ? '' : a[0]) + d + a[1] + TextTools.repeat(endS, n - a[1].length);
 	}
 
 }

@@ -2,7 +2,6 @@ package pony.geom.drawshape;
 
 import haxe.io.Bytes;
 import haxe.io.BytesOutput;
-import pony.Byte;
 import pony.events.Event1;
 import pony.events.Signal0;
 import pony.events.Signal1;
@@ -14,7 +13,7 @@ import pony.ui.touch.Touch;
  * DrawShape
  * @author AxGord <axgord@gmail.com>
  */
-class DrawShape extends pony.Logable #if pony_experimental implements pony.magic.HasListener #end {
+class DrawShape extends Logable #if pony_experimental implements pony.magic.HasListener #end {
 
 	private static inline var PRIORITY: Int = -8;
 
@@ -34,10 +33,13 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 	private var targetPointTouch: Touch;
 
 	#if pony_experimental
+
 	@:auto public var onDrawFinishShape: Signal1<Array<Point<Float>>>;
 	@:auto public var onDrawFinishPolygon: Signal1<Array<Float>>;
 	@:auto public var onFinishBinary: Signal1<Bytes>;
+
 	#else
+
 	public var onDrawFinishShape(default, null): Signal1<Array<Point<Float>>>;
 	public var onDrawFinishPolygon(default, null): Signal1<Array<Float>>;
 
@@ -72,6 +74,7 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 	}
 
 	#if pony_experimental
+
 	override public function destroy(): Void {
 		unlisten();
 		super.destroy();
@@ -243,6 +246,7 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 	}
 
 	#if pony_experimental
+
 	@:listen(onFinishShape, eDrawFinishShape.empty == false)
 	private function drawFinishShape(points: Array<IntPoint>): Void {
 		eDrawFinishShape.dispatch(points.map(pointer.convertPoint));
@@ -267,7 +271,9 @@ class DrawShape extends pony.Logable #if pony_experimental implements pony.magic
 		log('Bytes size: ${b.length}');
 		eFinishBinary.dispatch(b.getBytes());
 	}
+
 	#else
+
 	private function convertPoints(e: Event1<Array<Point<Float>>>, p: Array<IntPoint>): Void {
 		e.dispatch(p.map(pointer.convertPoint));
 	}

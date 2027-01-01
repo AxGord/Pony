@@ -5,6 +5,33 @@ import types.BASection;
 
 using pony.text.XmlTools;
 
+private typedef ZipConfig = { path: String, file: String, rm: Bool, log: Bool }
+
+private typedef UnpackConfig = { > types.BAConfig, zips: Array<ZipConfig> }
+
+private class UnpackReader extends BAReader<UnpackConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'zip':
+				cfg.zips.push({
+					path: try StringTools.trim(xml.innerData) catch (_: Any) '',
+					file: xml.att.file,
+					rm: xml.isTrue('rm'),
+					log: !xml.isFalse('log')
+				});
+			case _:
+				super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.zips = [];
+	}
+
+}
+
 /**
  * Unpack module
  * @author AxGord <axgord@gmail.com>
@@ -69,33 +96,6 @@ class Unpack extends Module {
 		if (!c.rm) return;
 		log('Delete: ${c.file}');
 		sys.FileSystem.deleteFile(c.file);
-	}
-
-}
-
-private typedef ZipConfig = { path: String, file: String, rm: Bool, log: Bool }
-
-private typedef UnpackConfig = { > types.BAConfig, zips: Array<ZipConfig> }
-
-private class UnpackReader extends BAReader<UnpackConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'zip':
-				cfg.zips.push({
-					path: try StringTools.trim(xml.innerData) catch (_: Any) '',
-					file: xml.att.file,
-					rm: xml.isTrue('rm'),
-					log: !xml.isFalse('log')
-				});
-			case _:
-				super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.zips = [];
 	}
 
 }

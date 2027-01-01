@@ -5,8 +5,6 @@ import pixi.core.display.DisplayObject.DestroyOptions;
 import pony.geom.Align;
 import pony.geom.Border;
 import pony.pixi.ETextStyle;
-import pony.pixi.ui.BaseLayout;
-import pony.pixi.UniversalText;
 import pony.time.DeltaTime;
 import pony.ui.gui.RubberLayoutCore;
 
@@ -28,7 +26,7 @@ class TextSizedBox extends BaseLayout<RubberLayoutCore<Container>> {
 		w: Float, h: Float, text: String, style: ETextStyle, ?border: Border<Int>, ?align: Align, nocache: Bool = false,
 		shadow: Bool = false
 	) {
-		final f = align != null && align.horizontal != HAlign.Center;
+		final f: Bool = align != null && align.horizontal != HAlign.Center;
 		this.nocache = nocache;
 		layout = new RubberLayoutCore(f, border, align);
 		layout.tasks.add();

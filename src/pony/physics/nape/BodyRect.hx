@@ -33,8 +33,9 @@ class BodyRect extends BodyBase {
 		return b.getBytes();
 	}
 
-	override private function init(): Void {
-		final sh = new Polygon(Polygon.rect(size.x, size.y, size.width, size.height), material);
+	#if (haxe_ver < 4.2) override #end
+	private function init(): Void {
+		final sh: Polygon = new Polygon(Polygon.rect(size.x, size.y, size.width, size.height), material);
 		sh.sensorEnabled = body.isBullet;
 		body.shapes.add(sh);
 	}

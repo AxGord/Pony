@@ -3,9 +3,7 @@ package pony.flash.starling.ui;
 import flash.events.Event;
 import pony.time.DeltaTime;
 import starling.display.DisplayObject;
-import starling.display.Image;
 import starling.display.Sprite;
-import starling.textures.TextureSmoothing;
 
 /**
  * StarlingProgressBar

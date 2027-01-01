@@ -1,7 +1,5 @@
 package pony.pixi.ui.slices;
 
-import pixi.core.math.Point;
-
 using pony.pixi.PixiExtends;
 
 /**

@@ -3,7 +3,6 @@ package pony.pixi.ui;
 import pixi.core.display.DisplayObject.DestroyOptions;
 import pony.geom.Border;
 import pony.geom.Point;
-import pony.pixi.ui.TextSizedBox;
 
 /**
  * LabelBar

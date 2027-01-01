@@ -17,9 +17,7 @@ abstract AnimSmoothMode(Int) to Int from Int {
 	final Super = 3;
 
 	@:from public static function fromString(s: String): AnimSmoothMode {
-		return if (s == null)
-			None;
-		else switch s.trim().toLowerCase() {
+		return if (s == null) None; else switch s.trim().toLowerCase() {
 			case 'simple': Simple;
 			case 'super': Super;
 			case _: None;

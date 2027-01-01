@@ -59,7 +59,6 @@ class RemoteClient extends Logable {
 	}
 
 	private function actionsEndHandler(): Void end(0);
-
 	private function errorHandler(): Void end(3);
 
 	private function end(code: Int = 0): Void {

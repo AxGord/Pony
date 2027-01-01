@@ -19,8 +19,8 @@ class Timeline implements Declarator implements HasSignal {
 
 	private var lastdt: DT = 0;
 	private var timer: DTimer;
-
 	@:arg private var data: Array<Time>;
+
 	@:arg public var pauseOnStep: Bool = false;
 
 	public function play(dt: DT = 0): Void {

@@ -15,7 +15,6 @@
 -cp src
 --no-output
 -lib hxbitmini
--lib hx3compat
 -lib continuation
 -neko bin/lint-oracle.n
 # pony.ui.keyboard's neko branch is only target-supported when munit is defined
@@ -28,7 +27,6 @@
 -cp src
 --no-output
 -lib hxbitmini
--lib hx3compat
 -lib continuation
 -lib hxnodejs
 -D nodejs

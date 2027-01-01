@@ -8,8 +8,6 @@ import pony.events.Signal0;
  */
 class WriteStream<T> implements pony.magic.HasLink {
 
-	public var readStream: ReadStream<T>;
-
 	public var onGetData(link, never): Signal0 = base.onGetData;
 	public var onCancel(link, never): Signal0 = base.onCancel;
 	public var onComplete(link, never): Signal0 = base.onComplete;
@@ -18,6 +16,8 @@ class WriteStream<T> implements pony.magic.HasLink {
 	public var error(link, never): Void -> Void = base.error;
 
 	public var base(default, null): BaseStream<T> = new BaseStream<T>();
+
+	public var readStream: ReadStream<T>;
 
 	public function new() {
 		readStream = new ReadStream<T>(base);

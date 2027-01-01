@@ -9,8 +9,8 @@ import pony.net.http.WebServer.EConnect;
  */
 final class MKeyAuth implements IModule {
 
-	public static inline final PARAM: String = 'authkey';
-	public static inline final SESSION: String = 'keyAuthed';
+	public static final PARAM: String = 'authkey';
+	public static final SESSION: String = 'keyAuthed';
 
 	public var server: WebServer;
 
@@ -29,7 +29,7 @@ final class MKeyAuth implements IModule {
 			cpq.connection.sessionStorage[SESSION] = false;
 			cpq.connection.params.remove(PARAM);
 			cpq.connection.endAction();
-		} else if (keys.indexOf(key) != -1) {
+		} else if (keys.contains(key)) {
 			cpq.connection.sessionStorage[SESSION] = true;
 			cpq.connection.params.remove(PARAM);
 			cpq.connection.endAction();

@@ -16,6 +16,7 @@ import pony.ui.gui.SwitchableList;
 class MusicPlayer extends SongPlayer {
 
 	#if !starling
+
 	private final songList: List<MovieClip> = new List();
 
 	@:stage(set) private var song: MovieClip;

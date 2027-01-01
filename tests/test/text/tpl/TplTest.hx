@@ -12,6 +12,30 @@ import pony.fs.Dir;
 #end
 import pony.Tools;
 
+typedef TData = { ?id: Int, ?username: String };
+
+@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
+class Ttt extends TplPut<TData, {}> {
+
+	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
+		if (name != 'f') return @await super.tag(name, content, arg, args, kid);
+		final r: Array<String> = [ for (i in 0...3) @await sub({ id: i }, null, Ttt, content) ];
+		return r.join(arg == null ? '' : arg);
+	}
+
+	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
+		return if (name == 'username')
+			'world'
+		else if (name == 'id')
+			'${a.id}'
+		else if (parent == null)
+			arg == null ? name : arg
+		else
+			@await super.shortTag(name, arg, kid);
+	}
+
+}
+
 class TplTest {
 
 	public var tplPut: Class<ITplPut>;
@@ -59,32 +83,5 @@ class TplTest {
 		});
 	}
 	#end
-
-}
-
-typedef TData = { ?id: Int, ?username: String };
-
-@:build(com.dongxiguo.continuation.Continuation.cpsByMeta(':async'))
-class Ttt extends TplPut<TData, {}> {
-
-	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (name == 'f') {
-			final r: Array<String> = [ for (i in 0...3) @await sub({ id: i }, null, Ttt, content) ];
-			return r.join(arg == null ? '' : arg);
-		} else {
-			return @await super.tag(name, content, arg, args, kid);
-		}
-	}
-
-	@:async override public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (name == 'username')
-			return 'world';
-		else if (name == 'id')
-			return '${a.id}';
-		else if (parent == null)
-			return arg == null ? name : arg;
-		else
-			return @await super.shortTag(name, arg, kid);
-	}
 
 }

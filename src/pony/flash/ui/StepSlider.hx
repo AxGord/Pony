@@ -13,6 +13,7 @@ import pony.ui.gui.StepSliderCore;
 class StepSlider extends MovieClip implements FLStage {
 
 	#if !starling
+
 	public var core(default, null): StepSliderCore;
 
 	private var _invert: Bool = false;

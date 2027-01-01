@@ -3,7 +3,6 @@
 	"resolutionLibs": [
 		"hxnodejs",
 		"hxbitmini",
-		"hx3compat",
 		"continuation",
 		"mconsole",
 		"munit"

@@ -63,9 +63,9 @@ class ColorPicker extends Sprite implements HasSignal {
 		graphics.beginGradientFill(GradientType.LINEAR, COLORS, alphas, ratios, m);
 		graphics.drawRect(0, 0, w, h);
 
-		final m: Matrix = new Matrix();
-		m.createGradientBox(w, h, Math.PI / 2);
-		graphics.beginGradientFill(GradientType.LINEAR, BRIGHTESS_COLORS, BRIGHTESS_ALPHAS, BRIGHTESS_PARTS, m);
+		final matrix: Matrix = new Matrix();
+		matrix.createGradientBox(w, h, Math.PI / 2);
+		graphics.beginGradientFill(GradientType.LINEAR, BRIGHTESS_COLORS, BRIGHTESS_ALPHAS, BRIGHTESS_PARTS, matrix);
 		graphics.drawRect(0, 0, w, h);
 		graphics.endFill();
 

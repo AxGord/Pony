@@ -12,7 +12,8 @@ import pony.physics.nape.BodyBody;
  */
 class BodyBodyView extends BodyBaseView<BodyBody> {
 
-	override private function drawDebug(g: Graphics): Void {
+	#if (haxe_ver < 4.2) override #end
+	private function drawDebug(g: Graphics): Void {
 		var shapes: ShapeList = core.body.shapes;
 		for (i in 0...shapes.length) {
 			final sh: Shape = shapes.at(i);

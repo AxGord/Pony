@@ -67,7 +67,7 @@ class ConsoleView extends PrinterBase implements Printer {
 		textField.multiline = true;
 		textField.wordWrap = true;
 
-		final format = new TextFormat();
+		final format: TextFormat = new TextFormat();
 		format.font = '_typewriter';
 		format.size = 13;
 		format.color = 0xFFFFFF;
@@ -88,11 +88,8 @@ class ConsoleView extends PrinterBase implements Printer {
 	}
 
 	public inline function show(): Void slideCore.open();
-
 	public inline function hide(): Void slideCore.close();
-
 	public function attach(): Void flash.Lib.current.addChild(sprite);
-
 	public function remove(): Void flash.Lib.current.removeChild(sprite);
 
 	private function update(v: Float, opened: Bool, closed: Bool): Void {
@@ -134,7 +131,7 @@ class ConsoleView extends PrinterBase implements Printer {
 	 * of the output if atBottom is true.
 	 */
 	override function printLine(color: ConsoleColor, line: String, pos: PosInfos): Void {
-		final format = new TextFormat();
+		final format: TextFormat = new TextFormat();
 		format.color = switch color {
 			case none: 0x839496;
 			case white: 0xffffff;

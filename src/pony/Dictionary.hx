@@ -1,6 +1,5 @@
 package pony;
 
-using Lambda;
 using pony.Tools;
 
 /**
@@ -21,9 +20,7 @@ class Dictionary<K, V> {
 	}
 
 	private inline function get_count(): Int return ks.length;
-
 	public inline function getIndex(k: K): Int return ks.superIndexOf(k, maxDepth);
-
 	public inline function exists(k: K): Bool return getIndex(k) != -1;
 
 	public inline function removeIndex(i: Int): Void {
@@ -37,9 +34,7 @@ class Dictionary<K, V> {
 	}
 
 	public inline function iterator(): Iterator<V> return vs.iterator();
-
 	public inline function keys(): Iterator<K> return ks.iterator();
-
 	public inline function getValueIndex(v: V): Int return vs.indexOf(v);
 
 	public function set(k: K, v: V): Int {

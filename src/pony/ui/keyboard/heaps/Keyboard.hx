@@ -2,7 +2,6 @@ package pony.ui.keyboard.heaps;
 
 import pony.events.Signal1;
 import pony.magic.HasSignal;
-import pony.ui.keyboard.IKeyboard;
 import pony.ui.keyboard.Key;
 
 /**

@@ -1,8 +1,8 @@
 package pony.ui.touch.flash;
 
 import flash.display.DisplayObject;
-import flash.events.MouseEvent;
 import flash.events.Event;
+import flash.events.MouseEvent;
 import pony.time.DeltaTime;
 import pony.ui.touch.Mouse;
 import pony.ui.touch.TouchableBase;
@@ -21,7 +21,6 @@ import pony.ui.touch.TouchableBase;
 	private var _down: Bool = false;
 	private var obj: DisplayObject;
 	private var base: TouchableBase;
-	private var overBeforeCheck: Bool;
 
 	public function new(obj: DisplayObject, base: TouchableBase) {
 		init();

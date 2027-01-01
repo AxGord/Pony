@@ -2,8 +2,6 @@ package pony.tests;
 
 import haxe.Log;
 import haxe.PosInfos;
-import haxe.unit.TestCase;
-import haxe.unit.TestRunner;
 
 using pony.Tools;
 
@@ -12,30 +10,35 @@ using pony.Tools;
  * @author DIS
  * @author AxGord
  */
-class AsyncTests extends TestCase {
+class AsyncTests {
 
-	public static var isRead: Map<Int, Bool>;
+	public static var isRead(default, null): Map<Int, Bool>;
 
+	private static inline final counter: Int = 0;
 	private static final assertList: List<{ a: Dynamic, b: Dynamic, pos: PosInfos }> = new List();
+	private static final dec: String = '----------';
 
 	private static var testCount: Int = 0;
 	private static var complite: Bool = false;
 
-	private static final dec: String = '----------';
 	private static final waitList: List<{ it: IntIterator, cb: Void -> Void }> = new List<{ it: IntIterator, cb: Void -> Void }>();
 
-	private static var counter: Int = 0;
 	private static var lock: Bool;
+
+	private static function check(): Void {
+		for (e in assertList) if (e.a != e.b) throw 'Expected ${e.a} but was ${e.b} (${e.pos.fileName}:${e.pos.lineNumber})';
+		complite = true;
+	}
+
+	public static inline function equals<T>(a: T, b: T, ?infos: PosInfos): Void {
+		assertList.push({ a: a, b: b, pos: infos });
+	}
 
 	public static function init(count: Int): Void {
 		if (testCount != 0) throw 'Second init';
 		Log.trace('$dec Begin tests ($count) $dec');
 		testCount = count;
 		isRead = [ for (i in 0...count) i => false ];
-	}
-
-	public static inline function equals<T>(a: T, b: T, ?infos: PosInfos): Void {
-		assertList.push({ a: a, b: b, pos: infos });
 	}
 
 	public static function setFlag(n: Int, ?infos: PosInfos): Void {
@@ -57,17 +60,10 @@ class AsyncTests extends TestCase {
 			lock = false;
 			return;
 		}
-		final test: TestRunner = new TestRunner();
-		test.add(new AsyncTests());
-		test.run();
+		check();
 		#if cs
 		});
 		#end
-	}
-
-	public function testRun(): Void {
-		for (e in assertList) assertEquals(e.a, e.b, e.pos);
-		complite = true;
 	}
 
 	public static function finish(?infos: PosInfos): Void {

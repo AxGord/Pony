@@ -42,15 +42,14 @@ import pony.magic.HasSignal;
 
 	public static function cancel(applyListener: Listener1<Stage>, ?removeListener: Listener1<Stage>): Void {
 		onAdd >> applyListener;
-		if (removeListener != null) {
-			onRemove >> removeListener;
-			final controller: SignalControllerInner1<Stage> = new SignalControllerInner1<Stage>(onRemove);
-			for (stage in MultyStage) {
-				removeListener.call(stage, controller);
-				if (controller.stop) break;
-			}
-			controller.destroy();
+		if (removeListener == null) return;
+		onRemove >> removeListener;
+		final controller: SignalControllerInner1<Stage> = new SignalControllerInner1<Stage>(onRemove);
+		for (stage in MultyStage) {
+			removeListener.call(stage, controller);
+			if (controller.stop) break;
 		}
+		controller.destroy();
 	}
 
 	private static function __init__(): Void {
@@ -59,17 +58,15 @@ import pony.magic.HasSignal;
 	}
 
 	#if swc
+
 	private static function applyfn(applyListener: Stage -> Void, removeListener: Stage -> Void): Void apply(applyListener, removeListener);
 
 	private static function cancelfn(applyListener: Stage -> Void, removeListener: Stage -> Void): Void
 		cancel(applyListener, removeListener);
 
 	private static function addAddListener(listener: Stage -> Void): Void onAdd << listener;
-
 	private static function removeAddListener(listener: Stage -> Void): Void onAdd >> listener;
-
 	private static function addRemoveListener(listener: Stage -> Void): Void onRemove << listener;
-
 	private static function removeRemoveListener(listener: Stage -> Void): Void onRemove >> listener;
 	#end
 

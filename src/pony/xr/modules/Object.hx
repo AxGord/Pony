@@ -14,12 +14,12 @@ class Object implements IXRModule {
 	public function new() {}
 
 	public function run(xr: XmlRequest, x: Fast, result: Dynamic -> Void): Void {
-		final a: Array<Access> = [ for (e in x.elements) e ];
+		final a: std.Array<Access> = [ for (e in x.elements) e ];
 		var counter: Int = 0;
 		final r: Dynamic = {};
 		for (i in 0...a.length) {
 			if (a[i].name != 'e' || !a[i].has.n) {
-				xr._error('Wrong tag');
+				xr.error('Wrong tag');
 				return;
 			}
 			xr.rf(a[i], (v: Dynamic) -> {

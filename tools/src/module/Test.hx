@@ -3,6 +3,31 @@ package module;
 import pony.Fast;
 import types.BASection;
 
+private typedef TestConfig = { > types.BAConfig, path: String, test: Array<String> }
+
+private class TestReader extends BAReader<TestConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'test': cfg.test.push(StringTools.trim(xml.innerData));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.path = null;
+		cfg.test = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'test': cfg.path = val;
+		}
+	}
+
+}
+
 /**
  * Test module
  * @author AxGord <axgord@gmail.com>
@@ -33,31 +58,6 @@ class Test extends CfgModule<TestConfig> {
 			Utils.command(cmd, args);
 		}
 		cwd.sw();
-	}
-
-}
-
-private typedef TestConfig = { > types.BAConfig, path: String, test: Array<String> }
-
-private class TestReader extends BAReader<TestConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'test': cfg.test.push(StringTools.trim(xml.innerData));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.path = null;
-		cfg.test = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'test': cfg.path = val;
-		}
 	}
 
 }

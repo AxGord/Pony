@@ -17,7 +17,7 @@ class Synchro {
 		if ((Type.typeof(obj) == TInt) || (Type.typeof(obj) == TBool) || (Type.typeof(obj) == TFloat))
 			throw new cs.system.threading.SynchronizationLockException(); // Небольшой костыль для более-менее корректного поведения.
 
-		var isSynchred: Bool = true;
+		final isSynchred: Bool = true;
 		Monitor.Enter(obj);
 		try {
 			func();
@@ -35,7 +35,7 @@ class Synchro {
 	 * It is guaranteed that mutex will not be abandoned, unless whole application crashes.
 	**/
 	public static function mutex(func: Void -> Void): Bool {
-		var isSynchred: Bool = true;
+		final isSynchred: Bool = true;
 		final m: Mutex = new Mutex();
 		try {
 			m.WaitOne();

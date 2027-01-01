@@ -38,7 +38,6 @@ class SuperPuperBuilder {
 				case FFun(fun): convertSuper(fun.expr, field.name, detectMethodLvl(field.name, lvl));
 				case _: throw 'Only functions can be puper!';
 			}
-
 			return fields;
 		}
 
@@ -60,6 +59,7 @@ class SuperPuperBuilder {
 	}
 
 	#if macro
+
 	private static function detectMethodLvl(name: String, currentLvl: Int): Int {
 		var sup = Context.getLocalClass().get().superClass;
 		while (sup != null) {

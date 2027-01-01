@@ -111,7 +111,6 @@ class JsDT implements HasSignal {
 	}
 
 	private static dynamic function raf(cb: Float -> Void): Int return throw 'Not set';
-
 	private static dynamic function caf(id: Int): Void throw 'Not set';
 
 	private static function halfTick1(v: Float): Void {

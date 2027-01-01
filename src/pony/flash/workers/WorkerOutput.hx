@@ -12,15 +12,21 @@ class WorkerOutput<T1, T2> implements Declarator {
 
 	@:arg public var name(default, null): String;
 
-	@:arg private var gate: IWorkerGatePool;
-
 	private var q: Queue<T1 -> (T2 -> Void) -> Void> = new Queue<T1 -> (T2 -> Void) -> Void>(_request, true);
+	@:arg private var gate: IWorkerGatePool;
 
 	public function new() {
 		req = gate._registerOutput(name, response, q.next);
 	}
 
 	public inline function request(r: T1, ?cb: T2 -> Void): Void q.call(r, cb);
+
+	public function destroy(): Void {
+		gate = null;
+		q = null;
+		req = null;
+		_response = null;
+	}
 
 	private function _request(r: T1, cb: T2 -> Void): Void {
 		_response = cb != null ? cb : Tools.nullFunction1;
@@ -35,12 +41,5 @@ class WorkerOutput<T1, T2> implements Declarator {
 	}
 
 	private dynamic function _response(r: T2): Void {}
-
-	public function destroy(): Void {
-		gate = null;
-		q = null;
-		req = null;
-		_response = null;
-	}
 
 }

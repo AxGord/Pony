@@ -79,9 +79,7 @@ class SmartCanvas extends ElementResizeControl {
 	}
 
 	public inline function fullscreen(): Void JsTools.fse(element);
-
 	public inline function updateSize(): Void setSize(width, height);
-
 	public dynamic function ratioMod(value: Float): Float return value;
 
 	public function setSize(w: Int, h: Int): Void {
@@ -128,9 +126,7 @@ class SmartCanvas extends ElementResizeControl {
 	}
 
 	private function takeDynStageHandler(): Void onStageResize << dynStageResize;
-
 	private function lostDynStageHandler(): Void onStageResize >> dynStageResize;
-
 	private function dynStageResize(): Void eDynStageResize.dispatch(dynStage);
 
 	private function changeParentDomHandler(actual: Element, prev: Element): Void {

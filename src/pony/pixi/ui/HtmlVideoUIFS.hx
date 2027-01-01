@@ -3,7 +3,6 @@ package pony.pixi.ui;
 import pony.HtmlVideo;
 import pony.JsTools;
 import pony.Or;
-import pony.Tumbler;
 import pony.geom.Border;
 import pony.geom.Point;
 import pony.geom.Rect;
@@ -19,7 +18,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 	private static inline final showAnimTime: Time = 500;
 	private static inline final hideAnimTime: Time = 200;
 
-	public var fullscreen(default, null) = new Tumbler(false);
+	public var fullscreen(default, null): Tumbler = new Tumbler(false);
 	public var hideTransitionDelay(default, null): DTimer;
 	public var showTransitionDelay(default, null): DTimer;
 
@@ -39,7 +38,7 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 
 	public function new(
 		targetRect: Rect<Float>, fsRect: Or<Border<Float>, Rect<Float>>, ?fsPos: Point<Float>, ?css: String, ?fscss: String,
-		?transition: String, ?app: pony.pixi.App, ?options: HtmlVideoOptions, ?clickTimeout: Time, ceil: Bool = false, fixed: Bool = false
+		?transition: String, ?app: App, ?options: HtmlVideoOptions, ?clickTimeout: Time, ceil: Bool = false, fixed: Bool = false
 	) {
 		if (css != null) {
 			css = JsTools.normalizeCss(css);
@@ -161,8 +160,8 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 	private function generateTransition(tr: String): Void {
 		if (tr == null) return;
 		final a: Array<String> = tr.split(' ');
-		final t = a.shift();
-		final r = [ for (e in a) '$e $t' ].join(', ');
+		final t: Null<String> = a.shift();
+		final r: String = a.map(e -> '$e $t').join(', ');
 		transition = getTransition(r);
 		transitionDelay = DTimer.createFixedTimer((t: Time) + 10);
 		transitionDelay.complete << removeTransition;
@@ -202,9 +201,9 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 	}
 
 	private function rmTransition(tr: String): Void {
-		final css = JsTools.splitCss(video.style.cssText);
-		final t = JsTools.splitCss(tr);
-		final ncss: Array<String> = [ for (e in css) if (t.indexOf(e) == -1) e ];
+		final css: Array<String> = JsTools.splitCss(video.style.cssText);
+		final t: Array<String> = JsTools.splitCss(tr);
+		final ncss: Array<String> = [ for (e in css) if (!t.contains(e)) e ];
 		video.style.cssText = ncss.join('');
 	}
 
@@ -218,12 +217,12 @@ class HtmlVideoUIFS extends HtmlVideoUI {
 	}
 
 	private function switchCss(a: String, b: String): Void {
-		final css = JsTools.splitCss(video.style.cssText);
+		final css: Array<String> = JsTools.splitCss(video.style.cssText);
 		var ncss: Array<String>;
 		if (a != null) {
 			ncss = [];
-			final r = JsTools.splitCss(a);
-			for (e in css) if (r.indexOf(e) == -1) ncss.push(e);
+			final r: Array<String> = JsTools.splitCss(a);
+			for (e in css) if (!r.contains(e)) ncss.push(e);
 		} else {
 			ncss = css;
 		}

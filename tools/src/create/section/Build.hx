@@ -31,11 +31,18 @@ class Build extends Section {
 	public var esVersion: Int = null;
 
 	public function new() super('build');
+	public inline function getHxmlFile(): String return hxml + HXML;
+	public inline function getMainhx(): String return gethx(main);
+
+	public inline function outputPathExists(): Bool {
+		return FileSystem.exists(outputPath);
+	}
+
+	public inline function createOutputPath(): Void {
+		FileSystem.createDirectory(outputPath);
+	}
 
 	public function addLib(name: String, ?version: String): Void libs[name] = version;
-
-	public inline function getHxmlFile(): String return hxml + HXML;
-
 	public function getDep(): Array<String> return hxml != null ? [getHxmlFile()] : [];
 
 	#if (haxe_ver < 4.2) override #end
@@ -82,7 +89,6 @@ class Build extends Section {
 	}
 
 	public function output(): String return outputPath + getOutputFile();
-
 	public function getOutputFile(): String return outputFile + outputExt();
 
 	public function outputExt(): String {
@@ -102,9 +108,6 @@ class Build extends Section {
 	}
 
 	public function getMainhxPath(): String return cps[0];
-
-	public inline function getMainhx(): String return gethx(main);
-
 	public function gethx(name: String): String return '${getMainhxPath()}/$name.hx';
 
 	public function createMainhx(template: String, ?replaces: Map<String, String>): Void {
@@ -118,14 +121,6 @@ class Build extends Section {
 
 	public function createOutputPathIfNeed(): Void {
 		if (!outputPathExists()) FileSystem.createDirectory(outputPath);
-	}
-
-	public inline function outputPathExists(): Bool {
-		return FileSystem.exists(outputPath);
-	}
-
-	public inline function createOutputPath(): Void {
-		FileSystem.createDirectory(outputPath);
 	}
 
 	public function createPathToMainhxIfNeed(): Void {

@@ -11,9 +11,7 @@ import flash.events.Event;
 import flash.events.EventDispatcher;
 import flash.geom.Matrix;
 import flash.geom.Rectangle;
-import pony.flash.ui.Button;
 import pony.geom.Rect;
-import pony.ui.gui.ButtonCore;
 
 typedef Sigid = { d: EventDispatcher, n: String };
 
@@ -35,14 +33,14 @@ class FLExtends {
 			return s;
 		}
 	 */
-	public static inline function v(f: Void -> Void): Dynamic return function(Void) f();
-
+	public static inline function v(f: Void -> Void): Dynamic return function(void) f();
 	public static inline function removeAllChild(d: DisplayObjectContainer): Void while (d.numChildren > 0) d.removeChildAt(0);
 
 	public static inline function getTyped<T: DisplayObject>(o: DisplayObjectContainer, name: String, cl: Class<T>): T
 		return cast get(o, name);
 
 	public static inline function get(o: DisplayObjectContainer, name: String): DisplayObject return untyped o[name];
+	public static inline function toScreenCenter(o: DisplayObject): Void toCenter(o, FLTools.width, FLTools.height);
 
 	public static function childrens(d: DisplayObjectContainer): Iterator<DisplayObject> {
 		final it: IntIterator = 0...d.numChildren;
@@ -52,7 +50,7 @@ class FLExtends {
 	public static function rect(r: Rectangle): Rect<Float> return { x: r.x, y: r.y, width: r.width, height: r.height };
 
 	public static function border(rect: Rectangle, x: Float, ?y: Float): Rectangle {
-		final r = rect.clone();
+		final r: Rectangle = rect.clone();
 		if (y == null) y = x;
 		r.x += x;
 		r.y += y;
@@ -62,12 +60,10 @@ class FLExtends {
 	}
 
 	public static function toCenter(o: DisplayObject, width: Float, height: Float): Void {
-		final b = o.getBounds(Lib.current.stage);
+		final b: Rectangle = o.getBounds(Lib.current.stage);
 		o.x = width / 2 - (o.width / 2 - (o.x - b.x));
 		o.y = height / 2 - (o.height / 2 - (o.y - b.y));
 	}
-
-	public static inline function toScreenCenter(o: DisplayObject): Void toCenter(o, FLTools.width, FLTools.height);
 
 	// inline public static function button(o:DisplayObjectContainer, name:String):ButtonCore return getTyped(o, name, Button).core;
 

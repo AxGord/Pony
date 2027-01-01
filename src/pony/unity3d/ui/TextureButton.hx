@@ -22,9 +22,7 @@ using hugs.HUGSWrapper;
 			core.changeVisual.sub(Focus, i).add(txset.bind(overs[i]));
 			core.changeVisual.sub(Leave, i).add(txset.bind(overs[i]));
 		}
-
 		for (i in 0...press.Length) if (press[i] != null) core.changeVisual.sub(Press, i).add(txset.bind(press[i]));
-
 		if (defs.Length == 0) {
 			core.changeVisual.sub(Default, 0).add(txset.bind(guiTexture.texture));
 			core.changeVisual.sub(Focus, 0).add(_txset.bind(guiTexture.texture));
@@ -39,7 +37,6 @@ using hugs.HUGSWrapper;
 				core.changeVisual.sub(Press, i).add(_txset.bind(defs[i]));
 			}
 		}
-
 		super.Start();
 	}
 

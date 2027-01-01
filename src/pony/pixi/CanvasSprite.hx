@@ -1,10 +1,9 @@
 package pony.pixi;
 
 import js.Browser;
-import pixi.core.Pixi;
+import pixi.core.display.DisplayObject;
 import pixi.core.renderers.canvas.CanvasRenderer;
 import pixi.core.sprites.Sprite;
-import pixi.core.textures.RenderTexture;
 import pixi.core.textures.Texture;
 import pony.JsTools;
 import pony.geom.Point;
@@ -38,18 +37,18 @@ class CanvasSprite extends Sprite {
 
 	private function render(): Void {
 		if (children.length > 0) {
-			final sp = children[0];
+			final sp: DisplayObject = children[0];
 			removeChildAt(0);
 			sp.destroy(true);
 		}
 		addChild(sourse);
 
-		final renderer = new CanvasRenderer(size.x, size.y);
+		final renderer: CanvasRenderer = new CanvasRenderer(size.x, size.y);
 		renderer.transparent = true;
 		renderer.render(this);
 
 		removeChildAt(0);
-		final result = new Sprite(Texture.fromCanvas(renderer.view));
+		final result: Sprite = new Sprite(Texture.fromCanvas(renderer.view));
 		if (offset != null) {
 			result.x = -offset.x;
 			result.y = -offset.y;

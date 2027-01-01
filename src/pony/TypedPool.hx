@@ -12,7 +12,6 @@ haxe.Constraints.Constructible<Void -> Void> #else { function new(): Void; } #en
 	public var list: Array<T> = [];
 
 	public inline function new() {}
-
 	public inline function get_isDestroy(): Bool return list == null;
 
 	#if (!flash && !debug)

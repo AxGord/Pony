@@ -2,7 +2,6 @@ package pony.net.http.modules.mlang;
 
 import pony.fs.Dir;
 import pony.LangTable;
-import pony.net.http.IModule;
 import pony.net.http.WebServer;
 
 /**
@@ -11,8 +10,9 @@ import pony.net.http.WebServer;
  */
 final class MLang implements IModule {
 
+	public var langTable(default, null): LangTable;
+
 	public var server: WebServer;
-	public var langTable: LangTable;
 
 	public function new() {}
 

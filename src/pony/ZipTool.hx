@@ -87,7 +87,7 @@ class ZipTool extends Logable {
 	public function writeFile(file: String): ZipTool {
 		if (prefix.endsWith('/') && file.startsWith('/')) file = file.substr(1);
 		final f: String = prefix + file;
-		if (allowList != null && allowList.indexOf(f) == -1) return this;
+		if (allowList != null && !allowList.contains(f)) return this;
 		log(f);
 		final stat: FileStat = FileSystem.stat(f);
 		final b: Bytes = File.getBytes(f);
@@ -110,7 +110,7 @@ class ZipTool extends Logable {
 		if (hash == null) return this;
 		for (file => value in hash) {
 			final f: String = prefix + file;
-			if (allowList != null && allowList.indexOf(f) == -1) continue;
+			if (allowList != null && !allowList.contains(f)) continue;
 			log(f);
 			final h: Array<String> = value;
 			final b: Bytes = File.getBytes(f);

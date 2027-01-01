@@ -11,7 +11,6 @@ final class MVKConnect extends ModuleConnect<MVK> {
 	public var token(get, set): String;
 
 	private inline function get_token(): String return cpq.connection.sessionStorage['vk_token'];
-
 	private inline function set_token(t: String): String return cpq.connection.sessionStorage['vk_token'] = t;
 
 	#if (haxe_ver < 4.2) override #end

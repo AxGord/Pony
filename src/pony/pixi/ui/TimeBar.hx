@@ -60,7 +60,6 @@ class TimeBar extends LabelBar {
 	}
 
 	private function progressHandler(p: Float): Void core.percent = p;
-
 	private function updateHandler(t: Time): Void text = t.showMinSec();
 
 }

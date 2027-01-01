@@ -2,7 +2,6 @@ package pony.pixi.ui;
 
 import pixi.core.graphics.Graphics;
 import pixi.core.sprites.Sprite;
-import pixi.extras.BitmapText.BitmapTextStyle;
 import pony.color.UColor;
 import pony.geom.IWH;
 import pony.geom.Point;
@@ -34,7 +33,7 @@ class TextButton extends Sprite implements IWH {
 		btext.interactive = false;
 		btext.interactiveChildren = false;
 		addChild(btext);
-		final g = new Graphics();
+		final g: Graphics = new Graphics();
 		g.lineStyle();
 		g.beginFill(0, 0);
 		g.drawRect(0, 0, size.x, size.y);
@@ -44,14 +43,13 @@ class TextButton extends Sprite implements IWH {
 		if (line > 0) {
 			lines = [];
 			for (c in color) {
-				final g = new Graphics();
+				final g: Graphics = new Graphics();
 				g.lineStyle(line, c.rgb, 1 - c.af);
 
 				var pos: Float = 0;
 				var step: Bool = false;
 				while (pos <= size.x) {
-					var end: Bool = false;
-					if (pos == size.x) end = true;
+					final end: Bool = pos == size.x;
 					if (step) {
 						g.lineTo(pos, size.y);
 						pos += 5;
@@ -86,9 +84,7 @@ class TextButton extends Sprite implements IWH {
 	private inline function set_text(t: String): String return btext.t = t;
 
 	private inline function get_size(): Point<Float> return btext.size;
-
 	public inline function wait(cb: Void -> Void): Void btext.wait(cb);
-
 	public function destroyIWH(): Void destroy();
 
 	private function imgHandler(n: Int): Void {

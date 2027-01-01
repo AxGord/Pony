@@ -13,7 +13,7 @@ using pony.text.TextTools;
  * XmlRequest
  * @author AxGord <axgord@gmail.com>
  */
-class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest> {
+class XmlRequest extends Logable implements ICanBeCopied<XmlRequest> {
 
 	public var modules: Map<String, IXRModule>;
 
@@ -27,10 +27,10 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 	): Void {
 		final xr: XmlRequest = copy();
 		if (gxr != null) gxr(xr);
-		for (m in xr.modules.mkv()) if (Std.is(m.value, ICanBeCopied)) for (im in initModules) im(Type.getClass(m.value), m.value);
-		final it: { next: () -> Access, hasNext: () -> Bool } = x.elements;
+		for (m in xr.modules) if (Std.is(m, ICanBeCopied)) for (im in initModules) im(Type.getClass(m), m);
+		final it: Iterator<Access> = x.elements;
 		if (!it.hasNext()) {
-			_error('Empty');
+			error('Empty');
 			return;
 		}
 		function next(v: Dynamic): Void
@@ -43,9 +43,8 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 
 	public function copy(): XmlRequest {
 		final o: XmlRequest = new XmlRequest([]);
-		o.modules = [ for (m in modules.mkv()) m.key => (Std.is(m.value, ICanBeCopied) ? untyped m.value.copy() : m.value) ];
-		o.error.add(error, 1);
-		o.log.add(log);
+		o.modules = [ for (name => m in modules) name => (Std.is(m, ICanBeCopied) ? untyped m.copy() : m) ];
+		listenErrorAndLog(o);
 		return o;
 	}
 
@@ -53,15 +52,15 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 		if (modules.exists(x.name))
 			modules[x.name].run(this, x, result);
 		else
-			_error('Unknown module: ${x.name}');
+			error('Unknown module: ${x.name}');
 	}
 
 	public function rf(x: Fast, result: Dynamic -> Void): Void {
-		final it: { next: () -> Access, hasNext: () -> Bool } = x.elements;
+		final it: Iterator<Access> = x.elements;
 		if (it.hasNext()) {
 			final e: Access = it.next();
 			if (it.hasNext())
-				_error('Not single node');
+				error('Not single node');
 			else
 				_run(e, result);
 		} else {
@@ -81,22 +80,22 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 					result(d);
 				}
 			} catch (e: Dynamic) {
-				_error(e);
+				error('$e');
 			}
 		}
 	}
 
 	public function ab(x: Fast, result: Dynamic -> Dynamic -> Void): Void {
-		final it: { next: () -> Access, hasNext: () -> Bool } = x.elements;
+		final it: Iterator<Access> = x.elements;
 		if (it.hasNext()) {
 			final e: Access = it.next();
 			if (!it.hasNext()) {
-				_error('Not two node');
+				error('Not two node');
 				return;
 			}
 			final e2: Access = it.next();
 			if (it.hasNext()) {
-				_error('Not two node');
+				error('Not two node');
 			} else {
 				var ready: Bool = false;
 				var r: Dynamic = null;
@@ -118,7 +117,7 @@ class XmlRequest extends Logable<XmlRequest> implements ICanBeCopied<XmlRequest>
 				});
 			}
 		} else {
-			_error('Not two node');
+			error('Not two node');
 		}
 	}
 

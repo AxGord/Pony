@@ -8,19 +8,6 @@ import flash.Lib;
 
 using pony.flash.FLTools;
 
-/**
- * Windows
- * @author AxGord <axgord@gmail.com>
- */
-@:forward(blurOn, blurOff)
-abstract Windows(WindowsImpl) {
-
-	public inline function new(st: MovieClip) this = new WindowsImpl(st);
-
-	@:op(a.b) public inline function fieldRead(name: String): Window return this.resolve(name);
-
-}
-
 @:nullSafety(Strict) private class WindowsImpl {
 
 	private final map: Map<String, Window> = [];
@@ -41,7 +28,7 @@ abstract Windows(WindowsImpl) {
 	@:nullSafety(Off) public inline function resolve(field: String): Window return map[field];
 
 	public function blurOn(): Void {
-		final filter = new BlurFilter();
+		final filter: BlurFilter = new BlurFilter();
 		filter.quality = 3;
 		switch st.stage.quality {
 			case StageQuality.LOW:
@@ -61,5 +48,17 @@ abstract Windows(WindowsImpl) {
 		Lib.current.mouseEnabled = true;
 		Lib.current.mouseChildren = true;
 	}
+
+}
+
+/**
+ * Windows
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward(blurOn, blurOff)
+abstract Windows(WindowsImpl) {
+
+	public inline function new(st: MovieClip) this = new WindowsImpl(st);
+	@:op(a.b) public inline function fieldRead(name: String): Window return this.resolve(name);
 
 }

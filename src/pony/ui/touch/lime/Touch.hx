@@ -81,6 +81,7 @@ class Touch implements Declarator implements HasSignal {
 	}
 
 	#if js
+
 	private static function handleTouchEvent(event: TouchEvent): Void {
 		for (t in event.changedTouches) eCancle.dispatch(t.identifier);
 	}

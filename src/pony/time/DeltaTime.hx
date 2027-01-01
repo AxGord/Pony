@@ -20,14 +20,18 @@ class DeltaTime implements HasSignal {
 	public static var nowDate(get, never): Date;
 
 	#if (HUGS && !WITHOUTUNITY)
+
 	public static var fixedValue(get, never): Float;
 
 	private static inline function get_fixedValue(): Float return unityengine.Time.deltaTime;
+
 	#else
+
 	public static var fixedValue: Float = 0;
 	#end
 
 	#if !((flash || openfl) || HUGS)
+
 	public static inline function init(?signal: Signal0): Void {
 		set();
 		if (signal != null) signal.add(tick);
@@ -35,6 +39,7 @@ class DeltaTime implements HasSignal {
 	#end
 
 	#if openfl
+
 	public static function tick(): Void {
 		fixedValue = get();
 		set();
@@ -51,8 +56,11 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static inline function get(): Float return (openfl.Lib.getTimer() - t) / 1000;
+
 	#elseif !HUGS
+
 	#if sys
+
 	public static inline function tick(): Void {
 		final time: Float = Sys.time();
 		fixedValue = time - t;
@@ -61,9 +69,10 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static inline function get_nowDate(): Date return Date.now();
-
 	private static inline function set(): Void t = Sys.time();
+
 	#else
+
 	public static inline function tick(): Void {
 		lastNow = Date.now();
 		final time: Float = lastNow.getTime();
@@ -81,13 +90,16 @@ class DeltaTime implements HasSignal {
 		t = lastNow.getTime();
 	}
 	#end
+
 	#else
+
 	private static inline function get_nowDate(): Date return Date.now();
 	#end
 
 	public static inline function fixedDispatch(): Void eFixedUpdate.dispatch(fixedValue);
 
 	#if ((flash || openfl) && !munit)
+
 	private static var addListenerTimer: haxe.Timer;
 
 	private static function __init__(): Void {
@@ -116,9 +128,10 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static function _tick(_): Void tick();
-
 	private static inline function _set(): Void set();
+
 	#elseif (nodejs && nodedt)
+
 	private static var imm: Dynamic;
 
 	private static function __init__(): Void {
@@ -133,7 +146,9 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static function _flostListeners(): Void js.Node.clearInterval(imm);
+
 	#else
+
 	private static function __init__(): Void {
 		createSignals();
 		#if jsdt
@@ -157,9 +172,7 @@ class DeltaTime implements HasSignal {
 	}
 
 	private static function _takeListeners(): Void fixedUpdate.add(updateHandler);
-
 	private static function _lostListeners(): Void fixedUpdate.remove(updateHandler);
-
 	public static function skipUpdate(f: Void -> Void): Void DeltaTime.fixedUpdate < function() DeltaTime.fixedUpdate < f;
 
 	public static function skipFrames(n: Int, f: Void -> Void): Void {
@@ -176,6 +189,7 @@ class DeltaTime implements HasSignal {
 	}
 
 	#if (munit || dox || tink_unittest)
+
 	/**
 	 * For unit tests
 	 * @see pony.time.Time
@@ -183,12 +197,7 @@ class DeltaTime implements HasSignal {
 	@SuppressWarnings('checkstyle:MagicNumber')
 	public static function testRun(time: Time = 60000): Void {
 		var sec: Float = time / 1000;
-		final d: Int = if (sec < 100)
-			10
-		else if (sec < 1000)
-			50
-		else
-			100; // d > 100 sec - not normal lag
+		final d: Int = if (sec < 100) 10 else if (sec < 1000) 50 else 100; // d > 100 sec - not normal lag
 		while (sec > 0) {
 			var r: Float = Math.random() * d;
 			if (sec >= r) {

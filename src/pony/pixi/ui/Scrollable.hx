@@ -38,6 +38,8 @@ class Scrollable extends Touchable {
 		return pos;
 	}
 
+	public inline function scroll(delta: Int): Void pos += delta;
+
 	public function updateContent(obj: Container): Void {
 		_updateContent(vert ? obj.height : obj.width);
 	}
@@ -54,8 +56,6 @@ class Scrollable extends Touchable {
 	}
 
 	public dynamic function onChangePosition(v: Int): Void {}
-
-	public inline function scroll(delta: Int): Void pos += delta;
 
 	public function scrollToEnd(): Void {
 		pos = Std.int(totalSize - contentSize);

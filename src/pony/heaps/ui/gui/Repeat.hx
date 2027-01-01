@@ -69,7 +69,7 @@ import pony.ui.xml.RepeatObject;
 	}
 
 	private function create(o: RepeatObject): Object {
-		return @:privateAccess ui.createUIElement(o.name, o.attrs, [ for (c in o.content) create(c) ], o.textContent);
+		return @:privateAccess ui.createUIElement(o.name, o.attrs, o.content.map(create), o.textContent);
 	}
 
 	override private function onAdd(): Void {
@@ -84,13 +84,11 @@ import pony.ui.xml.RepeatObject;
 	}
 
 	private function update(): Void {
-		if (parent != null) {
-			if (count < targetCount) {
-				while (count < targetCount) add();
-			} else {
-				while (count > targetCount) rm();
-			}
-		}
+		if (parent == null) return;
+		if (count < targetCount)
+			while (count < targetCount) add();
+		else
+			while (count > targetCount) rm();
 	}
 
 }

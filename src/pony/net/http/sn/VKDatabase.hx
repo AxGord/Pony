@@ -24,17 +24,17 @@ abstract VKDBMethod(String) from String to String {
 class VKDatabase {
 
 	public static function vkRequest(
-		method: VKDBMethod, ?lang: String, ?country_id: Null<Int>, ?region_id: Null<Int>, ?code: String, cb: VKDB -> Void, offset: Int = 0
+		method: VKDBMethod, ?lang: String, ?countryId: Null<Int>, ?regionId: Null<Int>, ?code: String, cb: VKDB -> Void, offset: Int = 0
 	): Void {
 		var url: String = 'http://api.vk.com/method/database.$method?v=5.30&need_all=1&count=1000';
 		if (lang != null) url += '&lang=$lang';
-		if (country_id != null) url += '&country_id=$country_id';
-		if (region_id != null) url += '&region_id=$region_id';
+		if (countryId != null) url += '&country_id=$countryId';
+		if (regionId != null) url += '&region_id=$regionId';
 		if (offset > 0) url += '&offset=$offset';
 		if (code != null) url += '&code=$code';
 		HttpTools.getJson(url, function(r: VKDBResponse): Void {
 			if (r.response.count - offset > 1000)
-				vkRequest(method, lang, country_id, region_id, function(nr: VKDB) {
+				vkRequest(method, lang, countryId, regionId, function(nr: VKDB) {
 					cb({ count: r.response.count, items: r.response.items.concat(nr.items) });
 				}, offset + 1000);
 			else
@@ -47,8 +47,8 @@ class VKDatabase {
 		HttpTools.getJson(url, function(r: VKDBShortResponse) cb(r.response[0].title));
 	}
 
-	public static function getRegion(country_id: Int, id: Int, cb: String -> Void): Void {
-		VKDatabase.vkRequest(VKDBMethod.getRegions, country_id, function(r: VKDB) {
+	public static function getRegion(countryId: Int, id: Int, cb: String -> Void): Void {
+		VKDatabase.vkRequest(VKDBMethod.getRegions, countryId, function(r: VKDB) {
 			for (item in r.items) if (item.id == id) {
 				cb(item.title);
 				return;

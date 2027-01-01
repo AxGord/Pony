@@ -16,6 +16,7 @@ typedef TouchObj = { x: Float, y: Float, id: UInt }
  */
 class Touch implements Declarator implements HasSignal {
 
+	public static var inited(default, null): Bool = false;
 	@:auto public static var onMove: Signal1<TouchObj>;
 	@:auto public static var onStart: Signal1<TouchObj>;
 	@:auto public static var onEnd: Signal1<TouchObj>;
@@ -24,10 +25,7 @@ class Touch implements Declarator implements HasSignal {
 	private static var tMove: Map<String, TouchObj> = [];
 	private static var startStack: Array<TouchObj> = [];
 	private static var endStack: Array<TouchObj> = [];
-
 	private static var obj: Container;
-
-	public static var inited(default, null): Bool = false;
 
 	public static function reg(obj: Container): Void {
 		if (Touch.obj != null) return;
@@ -57,15 +55,17 @@ class Touch implements Declarator implements HasSignal {
 		eCancle.onLost << function() obj.removeListener('touchendoutside', handleTouchEvent);
 	}
 
-	private static function handleTouchEvent(e: InteractionEvent): Void {
-		eCancle.dispatch(untyped e.data.identifier);
-	}
+	public static dynamic function correction(x: Float, y: Float): Point<Float> return new Point(x, y);
 
 	@SuppressWarnings('checkstyle:MagicNumber')
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	private static inline function pack(e: InteractionEvent): TouchObj {
 		final p: Point<Float> = correction(e.data.global.x, e.data.global.y);
 		return { id: untyped e.data.identifier, x: p.x, y: p.y };
+	}
+
+	private static function handleTouchEvent(e: InteractionEvent): Void {
+		eCancle.dispatch(untyped e.data.identifier);
 	}
 
 	private static function moveHandler(e: InteractionEvent): Void {
@@ -97,7 +97,5 @@ class Touch implements Declarator implements HasSignal {
 		for (t in endStack) eEnd.dispatch(t);
 		endStack = [];
 	}
-
-	public static dynamic function correction(x: Float, y: Float): Point<Float> return new Point(x, y);
 
 }

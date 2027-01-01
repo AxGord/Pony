@@ -12,11 +12,8 @@ class Stream<T> {
 	private var result(default, null): List<T>;
 
 	public inline function new() result = new List<T>();
-
 	public inline function dataListener(v: T): Void data(v);
-
 	public inline function endListener(): Void end();
-
 	public inline function errorListener(v: Dynamic): Void error(v);
 
 	public function map<R>(f: T -> R): Stream<R> {
@@ -80,7 +77,6 @@ class Stream<T> {
 	}
 
 	dynamic private function error(v: Dynamic): Void fail = v;
-
 	private function locked(d: T -> Void, ?compl: Void -> Void, ?err: Dynamic -> Void): Void throw 'Stream locked';
 
 	public static inline function fromArray<T>(a: Array<T>): Stream<T> return new Stream().putIterable(a);

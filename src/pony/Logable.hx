@@ -3,7 +3,6 @@ package pony;
 import haxe.Log;
 import haxe.PosInfos;
 import haxe.Timer;
-import pony.ILogable;
 import pony.SPair;
 import pony.events.Listener2;
 import pony.events.Signal2;
@@ -42,19 +41,11 @@ using pony.text.TextTools;
 	}
 
 	private inline function get_logActive(): Bool {
-		#if disableLogs
-		return false;
-		#else
-		return eLog != null && !eLog.empty;
-		#end
+		return #if disableLogs false #else eLog != null && !eLog.empty #end;
 	}
 
 	private inline function get_errorActive(): Bool {
-		#if disableErrors
-		return false;
-		#else
-		return eError != null && !eError.empty;
-		#end
+		return #if disableErrors false #else eError != null && !eError.empty #end;
 	}
 
 	public inline function listenErrorAndLog(l: ILogable, ?id: String): Void {
@@ -97,13 +88,23 @@ using pony.text.TextTools;
 
 	public inline function traceLogs(time: Bool = true, date: Bool = false): Void {
 		#if !disableLogs
-		onLog << (date ? traceWithDate : time ? traceWithTime : Log.trace);
+		onLog << (if (date)
+			traceWithDate
+		else if (time)
+			traceWithTime
+		else
+			Log.trace);
 		#end
 	}
 
 	public inline function traceErrors(time: Bool = true, date: Bool = false): Void {
 		#if !disableErrors
-		onError << (date ? traceErrorWithDate : time ? traceErrorWithTime : traceError);
+		onError << (if (date)
+			traceErrorWithDate
+		else if (time)
+			traceErrorWithTime
+		else
+			traceError);
 		#end
 	}
 
@@ -135,14 +136,14 @@ using pony.text.TextTools;
 
 	public inline function bench(?name: String, f: Void -> Void, ?p: PosInfos): Void {
 		#if !disableLogs
-		if (!logActive) {
-			f();
-		} else {
+		if (logActive) {
 			name = name != null ? ': $name' : '';
 			log('Begin bench$name', p);
 			final time: Float = Timer.stamp();
 			f();
 			log('End bench$name ${l_benchTime(time)}$MS', p);
+		} else {
+			f();
 		}
 		#else
 		f();
@@ -151,13 +152,13 @@ using pony.text.TextTools;
 
 	public inline function benchAsync(?name: String, f: (Void -> Void) -> Void, ?p: PosInfos): Void {
 		#if !disableLogs
-		if (!logActive) {
-			f(Tools.nullFunction0);
-		} else {
+		if (logActive) {
 			name = name != null ? ': $name' : '';
 			log('Begin async bench$name', p);
 			final time: Float = Timer.stamp();
 			f(() -> log('End async bench$name ${l_benchTime(time)}$MS', p));
+		} else {
+			f(Tools.nullFunction0);
 		}
 		#else
 		f(Tools.nullFunction0);
@@ -220,16 +221,6 @@ using pony.text.TextTools;
 
 	public function destroy(): Void destroySignals();
 
-	private function l_pathErrorPosInfos(p: Null<PosInfos>): Null<PosInfos> {
-		return if (p != null) {
-			final params: Array<Dynamic> = ['color: darkred'];
-			if (p.customParams != null) params.concat(p.customParams);
-			{ fileName: p.fileName, customParams: params, methodName: p.methodName, className: p.className, lineNumber: p.lineNumber };
-		} else {
-			null;
-		}
-	}
-
 	public static inline function addDateToPosInfosFileName(p: Null<PosInfos>): Null<PosInfos> {
 		return addToPosInfosFileName(Date.now().toString() + Timer.stamp()._toFixed(3, -1), p);
 	}
@@ -239,19 +230,16 @@ using pony.text.TextTools;
 	}
 
 	public static inline function addToPosInfosFileName(v: String, p: Null<PosInfos>): Null<PosInfos> {
-		return p == null
-			? null
-			: {
-				fileName: '$v ${p.fileName}',
-				customParams: p.customParams,
-				methodName: p.methodName,
-				className: p.className,
-				lineNumber: p.lineNumber
-			};
+		return p == null ? null : {
+			fileName: '$v ${p.fileName}',
+			customParams: p.customParams,
+			methodName: p.methodName,
+			className: p.className,
+			lineNumber: p.lineNumber
+		};
 	}
 
 	public static inline function formatPos(p: Null<PosInfos>): String return p != null ? '${p.fileName}:${p.lineNumber}:' : '';
-
 	public static inline function formatPosWithSpace(p: Null<PosInfos>): String return p != null ? '${formatPos(p)} ' : '';
 
 	public static inline function debugGetObjectId(obj: {}): UInt {
@@ -260,9 +248,7 @@ using pony.text.TextTools;
 	}
 
 	public static inline function debugClearObjectsId(): Void l_debugObjects.resize(0);
-
 	public static function traceWithDate(v: String, ?p: PosInfos): Void Log.trace(v, addDateToPosInfosFileName(p));
-
 	public static function traceWithTime(v: String, ?p: PosInfos): Void Log.trace(v, addTimeToPosInfosFileName(p));
 
 	public static function traceErrorWithDate(v: String, ?p: PosInfos): Void {
@@ -323,7 +309,7 @@ using pony.text.TextTools;
 		} else {
 			final r: SPair<String> = p.fileName.lastSplit(' ');
 			{
-				fileName: r.b != '' ? r.a + ' ' + l_replaceLibPath(r.b) : l_replaceLibPath(r.a),
+				fileName: r.b != '' ? '${r.a} ${l_replaceLibPath(r.b)}' : l_replaceLibPath(r.a),
 				customParams: p.customParams,
 				methodName: p.methodName,
 				className: p.className,
@@ -346,6 +332,7 @@ using pony.text.TextTools;
 	}
 
 	#if js
+
 	private static function l_vscodeTraceBase(method: haxe.extern.Rest<Dynamic> -> Void, value: Dynamic, ?p: PosInfos): Void {
 		final p: Null<PosInfos> = l_patchFileName(p);
 		var place: String = '';

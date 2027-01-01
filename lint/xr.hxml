@@ -1,0 +1,11 @@
+# Compiler oracle entry for `hxq lint` (apqlint.json -> compilerOracle): pony.xr on nodejs, which the
+# other entries leave out. Typecheck only (--no-output).
+-cp src
+--no-output
+-lib hxbitmini
+-lib continuation
+-lib hxnodejs
+-D nodejs
+-js bin/lint-oracle-xr.js
+--macro allowPackage('sys')
+--macro include('pony.xr', true)

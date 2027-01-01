@@ -6,7 +6,6 @@ import haxe.io.BytesOutput;
 import pony.events.Signal0;
 import pony.events.Signal1;
 import pony.events.Signal2;
-import pony.Logable;
 
 /**
  * SocketServerBase
@@ -70,7 +69,6 @@ class SocketServerBase extends Logable {
 	}
 
 	private function beginString(): Void for (c in clients) c.onString << eString;
-
 	private function endString(): Void for (c in clients) c.onString >> eString;
 
 	private function addClient(): ISocketClient {

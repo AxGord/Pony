@@ -59,14 +59,14 @@ import pony.events.Listener0;
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert1<ST1>(f: Event1<ST1> -> Void): Signal1<ST1> {
-		final ns = new Event1();
+		final ns: Event1<ST1> = new Event1();
 		add(Listener0.f0(f.bind(ns)));
 		return ns;
 	}
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert2<ST1, ST2>(f: Event2<ST1, ST2> -> Void): Signal2<ST1, ST2> {
-		final ns = new Event2();
+		final ns: Event2<ST1, ST2> = new Event2();
 		add(Listener0.f0(f.bind(ns)));
 		return ns;
 	}
@@ -152,7 +152,7 @@ import pony.events.Listener0;
 				return cast sig;
 			case _:
 		}
-		final s = new Event1();
+		final s: Event1<T1> = new Event1();
 		this.add({ once: once, listener: LBind1(s, a1) }, priority);
 		return s;
 	}
@@ -164,21 +164,19 @@ import pony.events.Listener0;
 				return cast sig;
 			case _:
 		}
-		final s = new Event2();
+		final s: Event2<T1, T2> = new Event2();
 		add({ once: once, listener: LBind2(s, a1, a2) }, priority);
 		return s;
 	}
 
 	private inline function directAdd(e: Listener0): Signal0 return this.add(e);
-
 	private inline function directRemove(e: Listener0): Bool return this.remove(e);
 
 	private inline function unlistenSubChange(l: Listener0): Void {
 		final e: Null<Priority<Any>> = l.event;
-		if (e != null) {
-			@:privateAccess e.onLost.directRemove(this.changeReals);
-			@:privateAccess e.onTake.directRemove(this.changeReals);
-		}
+		if (e == null) return;
+		@:privateAccess e.onLost.directRemove(this.changeReals);
+		@:privateAccess e.onTake.directRemove(this.changeReals);
 	}
 
 	@:op(A >> B) #if (haxe_ver >= 4.2) extern #else @:extern #end

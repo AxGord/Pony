@@ -8,10 +8,12 @@ using StringTools;
  */
 class WordWrap {
 
-	public static var newLine: Int = '\n'.charCodeAt(0);
-	public static var def: Int = '-'.charCodeAt(0);
+	public static final newLine: Int = '\n'.charCodeAt(0);
+	public static final def: Int = '-'.charCodeAt(0);
+
 	public static var space: Int = ' '.charCodeAt(0);
-	public static var splitChars: Array<String> = [' ', '-', '\t'];
+
+	public static final splitChars: Array<String> = [' ', '-', '\t'];
 
 	public static function wordWrap(str: String, width: Int): String {
 		final words: Array<String> = TextTools.explode(str, splitChars);

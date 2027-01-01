@@ -110,9 +110,7 @@ enum ButtonState {
 	}
 
 	public function setLowMode(m: Int): Void lowMode = m;
-
 	public function setState(s: ButtonState): Void state = s;
-
 	public function click(m: Int): Void eClick.saveDispatch(m);
 
 	@SuppressWarnings('checkstyle:MagicNumber')
@@ -130,7 +128,6 @@ enum ButtonState {
 	}
 
 	private function allowChangeMode(): Void changeMode << changeModeHandler;
-
 	private function disallowChangeMode(): Void changeMode >> changeModeHandler;
 
 	private function changeModeHandler(v: Int): Void {

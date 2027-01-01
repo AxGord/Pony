@@ -38,7 +38,7 @@ class Button extends Sprite {
 		} else {
 			zone = new SBitmap(states[0]);
 		}
-		final z = new Sprite();
+		final z: Sprite = new Sprite();
 		z.addChild(zone);
 		z.alpha = 0;
 		z.buttonMode = true;

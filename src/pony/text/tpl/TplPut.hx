@@ -1,8 +1,6 @@
 package pony.text.tpl;
 
 import pony.magic.SuperPuper;
-import pony.text.tpl.ITplPut;
-import pony.text.tpl.Tpl;
 import pony.text.tpl.TplData.TplShortTag;
 import pony.text.tpl.TplData.TplTag;
 
@@ -25,15 +23,13 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 
 	@:async public function tplData(d: TplData): String {
 		if (d == null) return null;
-		var r: String = '', nt: String = null;
+		var r: String = '';
+		var nt: String = null;
 		if (d.length > 0) for (e in d) switch e {
 			case Text(t1):
 				if (nt != null) {
 					final tt = killSpaceLeft(t1);
-					if (tt != t1)
-						r = killSpaceRight(r) + nt + tt;
-					else
-						r = r + nt + t1;
+					r = tt != t1 ? killSpaceRight(r) + nt + tt : r + nt + t1;
 					nt = null;
 				} else {
 					r += t1;
@@ -88,7 +84,7 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 		}
 
 		var o: ITplPut = this;
-		for (i in 0...d.name.up) {
+		for (_ in 0...d.name.up) {
 			if (o.parent == null) throw 'This is root lvl, cant get up';
 			o = o.parent;
 		}
@@ -120,21 +116,15 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 		}
 
 		var o: ITplPut = this;
-		for (i in 0...d.name.up) {
+		for (_ in 0...d.name.up) {
 			if (o.parent == null) throw 'This is root lvl, cant get up';
 			o = o.parent;
 		}
-		if (content == null)
-			return @await o.shortTag(name, arg, null);
-		else
-			return @await tag(name, content, arg, new Map<String, String>());
+		return content == null ? @await o.shortTag(name, arg, null) : @await tag(name, content, arg, new Map<String, String>());
 	}
 
 	@:async @:puper public function shortTag(name: String, arg: String, ?kid: ITplPut): String {
-		if (parent == null)
-			return '%$name%';
-		else
-			return @await parentShortTag(name, arg, kid);
+		return parent == null ? '%$name%' : @await parentShortTag(name, arg, kid);
 	}
 
 	@:async public function sub(o: Dynamic, d: Dynamic, ?cl: Class<ITplPut>, ?content: TplData): String {
@@ -179,23 +169,22 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 					r += killSpaceLeft(@await func(e));
 				}
 			return r;
-		} else {
-			var r: String = '';
-			var f: Bool = true;
-			for (e in i)
-				if (f) {
-					f = false;
-					r += @await func(e);
-				} else {
-					r += delemiter + (killSpaceLeft(@await func(e)));
-				}
-			return r;
 		}
+		var r: String = '';
+		var f: Bool = true;
+		for (e in i)
+			if (f) {
+				f = false;
+				r += @await func(e);
+			} else {
+				r += delemiter + (killSpaceLeft(@await func(e)));
+			}
+		return r;
 	}
 
 	private static function tagTrim(r: String, s: String, nt: String): { r: String, f: String } {
 		if (s == '') {
-			final nr = killSpaceRight(r);
+			final nr: String = killSpaceRight(r);
 			if (nr != r) nt = s;
 		} else {
 			{
@@ -207,7 +196,7 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 						r = killSpaceRight(r);
 						s = s.substr(2);
 					} else {
-						final nr = killSpaceRight(r);
+						final nr: String = killSpaceRight(r);
 						if (nr != r) s = s.substr(1);
 						r = nr;
 					}
@@ -219,14 +208,10 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 			{
 				final ch: String = s.charAt(s.length - 1);
 				final ch2: String = s.charAt(s.length - 2);
-				if (ch == '\r') {
-					if (ch2 == '\n')
-						s = s.substr(0, s.length - 2);
-					else
-						s = killSpaceRight(s.substr(0, s.length - 1));
-				} else if (ch == '\n') {
+				if (ch == '\r')
+					s = ch2 == '\n' ? s.substr(0, s.length - 2) : killSpaceRight(s.substr(0, s.length - 1));
+				else if (ch == '\n')
 					s = s.substr(0, s.length - 1);
-				}
 			}
 		}
 		return { r: r + s, f: nt };
@@ -235,18 +220,13 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 	private static function killSpaceRight(s: String): String {
 		final n: Int = s.lastIndexOf('\n');
 		final r: Int = s.lastIndexOf('\r');
-		if (n == -1) {
-			if (r == -1)
-				return s;
-			else
-				return killSpaceRightSub(s, r);
-		} else if (r == -1) {
-			return killSpaceRightSub(s, n);
-		} else if (r + 1 == n) {
-			return killSpaceRightSub(s, n);
-		} else {
-			return s;
-		}
+		if (n != -1) return if (r == -1)
+			killSpaceRightSub(s, n)
+		else if (r + 1 == n)
+			killSpaceRightSub(s, n)
+		else
+			s;
+		return r == -1 ? s : killSpaceRightSub(s, r);
 	}
 
 	private static function killSpaceRightSub(s: String, r: Int): String {
@@ -257,21 +237,14 @@ class TplPut<T1, T2> implements ITplPut implements SuperPuper {
 	private static function killSpaceLeft(s: String): String {
 		final n: Int = s.indexOf('\n');
 		final r: Int = s.indexOf('\r');
-		if (n == -1) {
-			if (r == -1)
-				return s;
-			else
-				return killSpaceLeftSub(s, r);
-		} else if (r == -1) {
-			return killSpaceLeftSub(s, n);
-		} else if (r + 1 == n) {
-			if (r != 0)
-				return killSpaceLeftSub(s, r);
-			else
-				return killSpaceLeftSub(s, r).substr(1);
-		} else {
-			return s;
-		}
+		return if (n == -1)
+			r == -1 ? s : killSpaceLeftSub(s, r)
+		else if (r == -1)
+			killSpaceLeftSub(s, n)
+		else if (r + 1 == n)
+			r != 0 ? killSpaceLeftSub(s, r) : killSpaceLeftSub(s, r).substr(1)
+		else
+			s;
 	}
 
 	private static function killSpaceLeftSub(s: String, r: Int): String {

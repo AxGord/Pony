@@ -13,6 +13,7 @@ import pony.time.DeltaTime;
 class Bar extends MovieClip implements FLStage implements HasSignal {
 
 	#if !starling
+
 	public var value(default, set): Float = 0;
 
 	@:auto public var onComplete: Signal1<Float>;

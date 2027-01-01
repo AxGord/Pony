@@ -4,16 +4,13 @@ import openfl.Assets;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
 import openfl.display.DisplayObject;
-import openfl.display.DisplayObjectContainer;
 import openfl.display.Loader;
-import openfl.display.Sprite;
 import openfl.errors.Error;
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 import openfl.net.URLLoader;
 import openfl.net.URLLoaderDataFormat;
 import openfl.net.URLRequest;
-import openfl.system.LoaderContext;
 import openfl.utils.ByteArray;
 import pony.ui.AssetManager;
 
@@ -26,7 +23,6 @@ class OpenflAssets {
 	private static final assets: Map<String, DisplayObject> = [];
 
 	private static var loader: Loader;
-	private static var loadCompleteHandler: Void -> Void;
 	private static var assetName: String;
 
 	public static function load(asset: String, cb: Void -> Void): Void {
@@ -46,7 +42,7 @@ class OpenflAssets {
 	public static function loadBytes(url: String, ok: ByteArray -> Void, ?error: Dynamic -> Void): Void {
 		if (error == null) error = Tools.errorFunction;
 		try {
-			final loader = new URLLoader(new URLRequest(url));
+			final loader: URLLoader = new URLLoader(new URLRequest(url));
 			loader.dataFormat = URLLoaderDataFormat.BINARY;
 			var removeEvents: Void -> Void = null;
 			function errorHandler(e: IOErrorEvent): Void {
@@ -84,7 +80,7 @@ class OpenflAssets {
 			function handler(e: Event): Void {
 				try {
 					removeEvents();
-					var src: BitmapData = new BitmapData(e.target.content.width, e.target.content.height);
+					final src: BitmapData = new BitmapData(e.target.content.width, e.target.content.height);
 					src.draw(e.target.content);
 					ok(src);
 				} catch (e: Dynamic) {

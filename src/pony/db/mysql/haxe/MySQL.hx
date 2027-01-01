@@ -36,7 +36,36 @@ class MySQL extends SQLBase {
 		action('SET NAMES utf8', (b: Bool) -> if (b) action(Const.createDB + config.database, 'create database', init));
 	}
 
-	private function init(r: Bool): Void if (r) connected.ready();
+	/**
+	 * MySQL query
+	 */
+	public inline function query(q: String, ?p: PosInfos, cb: Dynamic -> Dynamic -> Array<Field> -> Void): Void {
+		log(q, p);
+		var f: Null<Array<Field>> = null;
+		var r = null;
+		var e: Null<String> = null;
+		try {
+			if (hack != null) {
+				final d = connection.request('SHOW COLUMNS FROM $hack').results().array();
+				f = parseFields(d);
+				hack = null;
+			}
+			r = connection.request(q).results().array();
+		} catch (err: Dynamic) {
+			error(e = err, p);
+		}
+		cb(e, r, f);
+	}
+
+	/**
+	 * Escape id (for fields, tables, databases)
+	 */
+	public inline function escapeId(s: String): String return '`${connection.escape(s)}`';
+
+	/**
+	 * Escape (for values)
+	 */
+	public inline function escape(s: String): String return connection.quote(s);
 
 	/**
 	 * Make action, query with boolean result
@@ -53,32 +82,29 @@ class MySQL extends SQLBase {
 	}
 
 	/**
-	 * MySQL query
+	 * Query with stream
 	 */
-	public inline function query(q: String, ?p: PosInfos, cb: Dynamic -> Dynamic -> Array<Field> -> Void): Void {
+	public function stream(q: String, ?p: PosInfos): Stream<Dynamic> {
 		log(q, p);
-		var f = null;
-		var r = null;
-		var e = null;
-		try {
-			if (hack != null) {
-				final d = connection.request('SHOW COLUMNS FROM $hack').results().array();
-				f = parseFields(d);
-				hack = null;
-			}
-			r = connection.request(q).results().array();
-		} catch (err: Dynamic) {
-			error(e = err, p);
-		}
-		cb(e, r, f);
+		final s = new Stream();
+		try
+			s.putIterable(connection.request(q).results())
+		catch (err: Dynamic)
+			s.errorListener(err);
+		return s;
 	}
 
-	private static function parseFields(a: Array<Dynamic>): Array<Field> {
-		return [ for (e in a) { name: e.Field, type: parseType(e.Type), length: parseLen(e.Type), flags: parseFlags(e) } ];
+	/**
+	 * Close connection and destroy object
+	 */
+	override public function destroy(): Void {
+		super.destroy();
+		connection.close();
 	}
+
+	private function init(r: Bool): Void if (r) connected.ready();
 
 	private static inline function parseLen(s: String): Int return Std.parseInt(s.split('(')[1].substr(0, -1));
-
 	private static inline function parseType(s: String): String return Types.fromString(s.split('(')[0]);
 
 	private static inline function parseFlags(o: Dynamic<String>): Array<Flags> {
@@ -93,36 +119,8 @@ class MySQL extends SQLBase {
 		return flags;
 	}
 
-
-	/**
-	 * Query with stream
-	 */
-	public function stream(q: String, ?p: PosInfos): Stream<Dynamic> {
-		log(q, p);
-		final s = new Stream();
-		try
-			s.putIterable(connection.request(q).results())
-		catch (err: Dynamic)
-			s.errorListener(err);
-		return s;
-	}
-
-	/**
-	 * Escape id (for fields, tables, databases)
-	 */
-	public inline function escapeId(s: String): String return '`${connection.escape(s)}`';
-
-	/**
-	 * Escape (for values)
-	 */
-	public inline function escape(s: String): String return connection.quote(s);
-
-
-	/**
-	 * Close connection and destroy object
-	 */
-	public function destroy(): Void {
-		connection.close();
+	private static function parseFields(a: Array<Dynamic>): Array<Field> {
+		return [ for (e in a) { name: e.Field, type: parseType(e.Type), length: parseLen(e.Type), flags: parseFlags(e) } ];
 	}
 
 }

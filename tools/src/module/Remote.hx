@@ -4,6 +4,33 @@ import pony.Fast;
 import types.BASection;
 import types.RemoteConfig;
 
+private class RemoteConfigReader extends BAReader<RemoteConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.host = null;
+		cfg.port = null;
+		cfg.key = null;
+		cfg.commands = [];
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'host': cfg.host = normalize(xml.innerData);
+			case 'port': cfg.port = Std.parseInt(xml.innerData);
+			case 'key': cfg.key = normalize(xml.innerData);
+
+			case 'get': cfg.commands.push(Get(normalize(xml.innerData)));
+			case 'send': cfg.commands.push(Send(normalize(xml.innerData)));
+			case 'exec': cfg.commands.push(Exec(normalize(xml.innerData)));
+			case 'command': cfg.commands.push(Command(normalize(xml.innerData)));
+
+			case _: super.readNode(xml);
+		}
+	}
+
+}
+
 /**
  * Remote module
  * @author AxGord <axgord@gmail.com>
@@ -38,33 +65,6 @@ class Remote extends NModule<RemoteConfig> {
 	#if (haxe_ver < 4.2) override #end
 	private function writeCfg(protocol: NProtocol, cfg: Array<RemoteConfig>): Void {
 		protocol.remoteRemote(cfg);
-	}
-
-}
-
-private class RemoteConfigReader extends BAReader<RemoteConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.host = null;
-		cfg.port = null;
-		cfg.key = null;
-		cfg.commands = [];
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'host': cfg.host = normalize(xml.innerData);
-			case 'port': cfg.port = Std.parseInt(xml.innerData);
-			case 'key': cfg.key = normalize(xml.innerData);
-
-			case 'get': cfg.commands.push(Get(normalize(xml.innerData)));
-			case 'send': cfg.commands.push(Send(normalize(xml.innerData)));
-			case 'exec': cfg.commands.push(Exec(normalize(xml.innerData)));
-			case 'command': cfg.commands.push(Command(normalize(xml.innerData)));
-
-			case _: super.readNode(xml);
-		}
 	}
 
 }

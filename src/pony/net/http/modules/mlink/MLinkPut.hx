@@ -20,7 +20,7 @@ final class MLinkPut extends TplPut<MLinkConnect, {}> {
 		arg = arg == null ? '' : arg;
 		if (!args.exists('a')) return @await sub(this, arg, MLinkPutSub, content);
 		final c = @await parent.tplData(content);
-		return '<a href="/$arg"' + (a.cpq.page == arg || a.cpq.page == arg + '/' ? ' class="active"' : '') + '>' + c + '</a>';
+		return '<a href="/$arg"' + (a.cpq.page == arg || a.cpq.page == '$arg/' ? ' class="active"' : '') + '>' + c + '</a>';
 	}
 
 }

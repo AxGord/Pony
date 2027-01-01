@@ -10,6 +10,61 @@ import types.BASection;
 
 using pony.text.TextTools;
 
+private typedef OggencConfig = {
+	> types.BAConfig,
+	from: String,
+	to: String,
+	dirs: Array<Pair<String, Null<String>>>,
+	units: Array<Triple<String, Null<String>, Null<String>>>,
+	hash: Bool,
+	addext: String,
+	q: UInt,
+	rm: Bool
+}
+
+@:nullSafety(Strict) private class OggencReader extends BAReader<OggencConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path':
+				selfCreate(xml);
+			case 'dir':
+				cfg.dirs.push(new Pair(normalize(xml.innerData), xml.has.filter ? normalize(xml.att.filter) : 'wav'));
+			case 'unit':
+				cfg.units.push(new Triple(
+					normalize(xml.innerData), xml.has.name ? normalize(xml.att.name) : null,
+					xml.has.hashFrom ? normalize(xml.att.hashFrom) : null
+				));
+			case _:
+				super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.dirs = [];
+		cfg.units = [];
+		cfg.to = '';
+		cfg.from = '';
+		cfg.hash = false;
+		cfg.addext = '';
+		cfg.q = 3;
+		cfg.rm = false;
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'to': cfg.to += val;
+			case 'from': cfg.from += val;
+			case 'hash': cfg.hash = val.isTrue();
+			case 'addext': cfg.addext = val;
+			case 'rm': cfg.rm = val.isTrue();
+			case 'q': @:nullSafety(Off) cfg.q = Std.parseInt(val);
+		}
+	}
+
+}
+
 /**
  * Oggenc module
  * @author AxGord <axgord@gmail.com>
@@ -62,7 +117,7 @@ using pony.text.TextTools;
 			final dir: Dir = from + d.a;
 			final filter: Null<String> = d.b;
 			log('Oggenc directory: ${d.a}');
-			if (hashModule != null && hashModule.xml != null) {
+			if (hashModule != null && hashModule.xml != null)
 				for (f in dir.contentRecursiveFiles(filter)) {
 					final w: Dir = to + f.fullDir.first.substr(dir.first.length);
 					final k: String = w + replaceExt(f.name);
@@ -70,13 +125,12 @@ using pony.text.TextTools;
 					Utils.createPath(k);
 					process(f.first, k + addext, q);
 				}
-			} else {
+			else
 				for (f in dir.contentRecursiveFiles(filter)) {
 					final w: Dir = to + f.fullDir.first.substr(dir.first.length);
 					Utils.createPath(w);
 					process(f.first, w + replaceExt(f.name) + addext, q);
 				}
-			}
 		}
 	}
 
@@ -105,61 +159,6 @@ using pony.text.TextTools;
 			} else {
 				error('Is not file!');
 			}
-		}
-	}
-
-}
-
-private typedef OggencConfig = {
-	> types.BAConfig,
-	from: String,
-	to: String,
-	dirs: Array<Pair<String, Null<String>>>,
-	units: Array<Triple<String, Null<String>, Null<String>>>,
-	hash: Bool,
-	addext: String,
-	q: UInt,
-	rm: Bool
-}
-
-@:nullSafety(Strict) private class OggencReader extends BAReader<OggencConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path':
-				selfCreate(xml);
-			case 'dir':
-				cfg.dirs.push(new Pair(normalize(xml.innerData), xml.has.filter ? normalize(xml.att.filter) : 'wav'));
-			case 'unit':
-				cfg.units.push(new Triple(
-					normalize(xml.innerData), xml.has.name ? normalize(xml.att.name) : null,
-					xml.has.hashFrom ? normalize(xml.att.hashFrom) : null
-				));
-			case _:
-				super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.dirs = [];
-		cfg.units = [];
-		cfg.to = '';
-		cfg.from = '';
-		cfg.hash = false;
-		cfg.addext = '';
-		cfg.q = 3;
-		cfg.rm = false;
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'to': cfg.to += val;
-			case 'from': cfg.from += val;
-			case 'hash': cfg.hash = val.isTrue();
-			case 'addext': cfg.addext = val;
-			case 'rm': cfg.rm = val.isTrue();
-			case 'q': @:nullSafety(Off) cfg.q = Std.parseInt(val);
 		}
 	}
 

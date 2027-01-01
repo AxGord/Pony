@@ -12,15 +12,11 @@ abstract Temp(Float) {
 	public var c(get, never): Float;
 
 	public inline function new(k: Float) this = k;
-
 	@:to private inline function get_k(): Float return this;
-
 	private inline function get_c(): Float return this - 273.15;
-
 	@:to private inline function toString(): String return '${c}C';
 
 	@:from public static inline function fromK(k: Float): Temp return new Temp(k);
-
 	public static inline function fromC(c: Float): Temp return new Temp(c + 273.15);
 
 	@:from public static function fromString(s: String): Temp {

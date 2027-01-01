@@ -25,6 +25,79 @@ typedef ElectronConfig = {
 	arch: Array<String>
 }
 
+private class ElectronReader extends BAReader<ElectronConfig> {
+
+	private static final SUPPORTED_OS: Array<String> = ['m', 'mac', 'macos', 'l', 'linux', 'w', 'win', 'windows'];
+	private static final SUPPORTED_ARCH: Array<String> = ['x64', 'ia32', 'armv7l', 'arm64', 'universal'];
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.path = 'bin/';
+		cfg.pack = false;
+		cfg.config = null;
+		cfg.name = null;
+		cfg.version = null;
+		cfg.author = null;
+		cfg.description = null;
+		cfg.artifactName = null;
+		cfg.productName = null;
+		cfg.copyright = null;
+		cfg.category = null;
+		cfg.os = [];
+		cfg.arch = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'path': cfg.path = val;
+			case 'pack': cfg.pack = TextTools.isTrue(val);
+		}
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'name':
+				var name: Null<String> = normalizeWithNull(xml.innerData);
+				if (name != null) {
+					if (xml.isTrue('rmspace')) name = name.replace(' ', '');
+					if (xml.has.replaceSpace) name = name.replace(' ', xml.att.replaceSpace);
+				}
+				cfg.name = name;
+			case 'version':
+				cfg.version = normalizeWithNull(xml.innerData);
+			case 'author':
+				cfg.author = normalizeWithNull(xml.innerData);
+			case 'description':
+				cfg.description = normalizeWithNull(xml.innerData);
+			case 'artifactName':
+				cfg.artifactName = normalizeWithNull(xml.innerData);
+			case 'productName':
+				cfg.productName = normalizeWithNull(xml.innerData);
+			case 'copyright':
+				cfg.copyright = normalizeWithNull(xml.innerData);
+			case 'category':
+				cfg.category = normalizeWithNull(xml.innerData);
+			case 'config':
+				cfg.config = normalizeWithNull(xml.innerData);
+			case 'os':
+				final os: Null<String> = normalizeWithNull(xml.innerData);
+				if (os != null) {
+					if (!SUPPORTED_OS.contains(os)) Utils.error('Unsupported OS');
+					cfg.os.push(os);
+				}
+			case 'arch':
+				final arch: Null<String> = normalizeWithNull(xml.innerData);
+				if (arch != null) {
+					if (!SUPPORTED_ARCH.contains(arch)) Utils.error('Unsupported arch');
+					cfg.arch.push(arch);
+				}
+			case _:
+				super.readNode(xml);
+		}
+	}
+
+}
+
 @:nullSafety(Strict) class Electron extends CfgModule<ElectronConfig> {
 
 	private static inline final PRIORITY: Int = 0;
@@ -125,79 +198,6 @@ typedef ElectronConfig = {
 			cwd.sw();
 		} else {
 			log('OS not set, skip');
-		}
-	}
-
-}
-
-private class ElectronReader extends BAReader<ElectronConfig> {
-
-	private static final SUPPORTED_OS: Array<String> = ['m', 'mac', 'macos', 'l', 'linux', 'w', 'win', 'windows'];
-	private static final SUPPORTED_ARCH: Array<String> = ['x64', 'ia32', 'armv7l', 'arm64', 'universal'];
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.path = 'bin/';
-		cfg.pack = false;
-		cfg.config = null;
-		cfg.name = null;
-		cfg.version = null;
-		cfg.author = null;
-		cfg.description = null;
-		cfg.artifactName = null;
-		cfg.productName = null;
-		cfg.copyright = null;
-		cfg.category = null;
-		cfg.os = [];
-		cfg.arch = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'path': cfg.path = val;
-			case 'pack': cfg.pack = TextTools.isTrue(val);
-		}
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'name':
-				var name: Null<String> = normalizeWithNull(xml.innerData);
-				if (name != null) {
-					if (xml.isTrue('rmspace')) name = name.replace(' ', '');
-					if (xml.has.replaceSpace) name = name.replace(' ', xml.att.replaceSpace);
-				}
-				cfg.name = name;
-			case 'version':
-				cfg.version = normalizeWithNull(xml.innerData);
-			case 'author':
-				cfg.author = normalizeWithNull(xml.innerData);
-			case 'description':
-				cfg.description = normalizeWithNull(xml.innerData);
-			case 'artifactName':
-				cfg.artifactName = normalizeWithNull(xml.innerData);
-			case 'productName':
-				cfg.productName = normalizeWithNull(xml.innerData);
-			case 'copyright':
-				cfg.copyright = normalizeWithNull(xml.innerData);
-			case 'category':
-				cfg.category = normalizeWithNull(xml.innerData);
-			case 'config':
-				cfg.config = normalizeWithNull(xml.innerData);
-			case 'os':
-				final os: Null<String> = normalizeWithNull(xml.innerData);
-				if (os != null) {
-					if (SUPPORTED_OS.indexOf(os) == -1) Utils.error('Unsupported OS');
-					cfg.os.push(os);
-				}
-			case 'arch':
-				final arch: Null<String> = normalizeWithNull(xml.innerData);
-				if (arch != null) {
-					if (SUPPORTED_ARCH.indexOf(arch) == -1) Utils.error('Unsupported arch');
-					cfg.arch.push(arch);
-				}
-			case _:
-				super.readNode(xml);
 		}
 	}
 

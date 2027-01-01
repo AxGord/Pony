@@ -29,6 +29,7 @@ import pony.time.DeltaTime;
  * BodyBase
  * @author AxGord <axgord@gmail.com>
  */
+#if (haxe_ver >= 4.2) abstract #end
 class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink implements pony.magic.HasAbstract {
 
 	public static var BODYMAP: Map<Int, BodyBase> = [];
@@ -254,7 +255,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 			eOut.dispatch();
 	}
 
-	private function wakeHandler(_): Void {
+	private function wakeHandler(_: BodyCallback): Void {
 		DeltaTime.update < _wake;
 	}
 
@@ -262,7 +263,7 @@ class BodyBase implements pony.magic.HasSignal implements pony.magic.HasLink imp
 		DeltaTime.update << updateHandler;
 	}
 
-	private function sleepHandler(_): Void {
+	private function sleepHandler(_: BodyCallback): Void {
 		DeltaTime.update < _sleep;
 	}
 

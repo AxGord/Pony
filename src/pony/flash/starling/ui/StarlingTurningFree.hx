@@ -35,7 +35,7 @@ class StarlingTurningFree extends Sprite {
 		_source = source;
 		this.core = core;
 
-		this.transformationMatrix = _source.transformationMatrix;
+		transformationMatrix = _source.transformationMatrix;
 
 		handle = _source.getChildByName('handle');
 		lmin = _source.getChildByName('lmin');

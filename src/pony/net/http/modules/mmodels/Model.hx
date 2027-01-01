@@ -6,7 +6,6 @@ import pony.db.mysql.Flags;
 import pony.db.mysql.Types;
 import pony.db.Table;
 import pony.magic.SuperPuper;
-import pony.net.http.CPQ;
 import pony.net.http.modules.mmodels.fields.FInt;
 import pony.net.http.WebServer.EConnect;
 import pony.Pair;
@@ -44,7 +43,7 @@ class Model implements SuperPuper {
 		this.mm = mm;
 		final n: String = '${Type.getClassName(Type.getClass(this))}Connect';
 		cl = cast Type.resolveClass(n);
-		if (cl == null) throw "Can't resolve class (dce?): " + n;
+		if (cl == null) throw 'Can\'t resolve class (dce?): $n';
 		final ma: Dynamic<Array<{ name: String, type: String }>> = untyped cl.__methoArgs__;
 
 		final o = untyped cl.__methoPathes__;
@@ -90,8 +89,8 @@ class Model implements SuperPuper {
 
 	public function connect(cpq: CPQ): EConnect {
 		final mc: ModelConnect = Type.createInstance(cl, [this, cpq]);
-		final a: Map<String, ActionConnect> = new Map<String, ActionConnect>();
-		final sub: Map<String, ISubActionConnect> = new Map<String, ISubActionConnect>();
+		final a: Map<String, ActionConnect> = [];
+		final sub: Map<String, ISubActionConnect> = [];
 		for (k => value in actions) {
 			final r: Pair<EConnect, ISubActionConnect> = value.connect(cpq, mc);
 			if (r.b != null) sub[k] = r.b;

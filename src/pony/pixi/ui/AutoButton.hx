@@ -1,6 +1,5 @@
 package pony.pixi.ui;
 
-import pixi.core.graphics.Graphics;
 import pixi.core.math.shapes.Rectangle;
 import pixi.core.renderers.webgl.filters.Filter;
 import pixi.core.sprites.Sprite;
@@ -39,9 +38,7 @@ class AutoButton extends Sprite implements IWH {
 	}
 
 	private inline function get_size(): Point<Float> return _size;
-
 	public function wait(cb: Void -> Void): Void cb();
-
 	public function destroyIWH(): Void destroy();
 
 	private function visualHandler(mode: Int, state: ButtonState): Void {
@@ -50,7 +47,6 @@ class AutoButton extends Sprite implements IWH {
 			img.filters = GRAY_FILTER;
 		} else {
 			buttonMode = true;
-
 			switch state {
 				case ButtonState.Default:
 					img.filters = null;
@@ -66,15 +62,15 @@ class AutoButton extends Sprite implements IWH {
 	}
 
 	private static function __init__(): Void {
-		final f = new ColorMatrixFilter();
+		final f: ColorMatrixFilter = new ColorMatrixFilter();
 		f.kodachrome(true);
 		LIGHT_FILTER = [f];
-		final f = new ColorMatrixFilter();
-		f.desaturate(true);
-		GRAY_FILTER = [f];
-		final f = new ColorMatrixFilter();
-		f.vintage(true);
-		DARK_FILTER = [f];
+		final colorMatrixFilter: ColorMatrixFilter = new ColorMatrixFilter();
+		colorMatrixFilter.desaturate(true);
+		GRAY_FILTER = [colorMatrixFilter];
+		final colorMatrixFilter: ColorMatrixFilter = new ColorMatrixFilter();
+		colorMatrixFilter.vintage(true);
+		DARK_FILTER = [colorMatrixFilter];
 	}
 
 }

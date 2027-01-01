@@ -20,7 +20,7 @@ class LabelButton extends BaseLayout<RubberLayoutCore<Container>> {
 
 	public var core(get, never): ButtonCore;
 
-	private var dac: Float;
+	private final dac: Float;
 
 	public function new(
 		imgs: ROArray<String>, vert: Bool = false, ?border: Border<Int>, padding: Bool = true, ?offset: Point<Float>,
@@ -61,7 +61,6 @@ class LabelButton extends BaseLayout<RubberLayoutCore<Container>> {
 	}
 
 	private function disableHandler(): Void for (o in layout.objects) o.alpha = dac;
-
 	private function enableHandler(): Void for (o in layout.objects) o.alpha = 1;
 
 }

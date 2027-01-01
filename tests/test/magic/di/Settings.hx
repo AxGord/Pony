@@ -9,7 +9,6 @@ class Settings implements DI {
 	public final path: String = PATH;
 
 	public function new() Trace.add('Settings');
-
 	public function destroy(): Void Trace.add('~Settings');
 
 }

@@ -1,7 +1,6 @@
 package pony.text.tpl;
 
 import pony.text.ParseBoy;
-import pony.text.tpl.Tpl;
 import pony.text.tpl.TplData;
 
 using StringTools;
@@ -139,7 +138,7 @@ class Parse extends ParseBoy<TplContent> {
 						r = true;
 						break;
 					}
-					pos = !r ? bef : p_sh;
+					pos = r ? p_sh : bef;
 				case 1:
 					var r: Bool = false;
 					final name: String = str().trim();
@@ -150,7 +149,7 @@ class Parse extends ParseBoy<TplContent> {
 						r = true;
 						break;
 					}
-					pos = !r ? bef : p_sh;
+					pos = r ? p_sh : bef;
 				case _:
 					beforeGoto = bef;
 					pos = p_sh;

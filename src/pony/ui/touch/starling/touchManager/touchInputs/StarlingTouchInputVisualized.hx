@@ -50,7 +50,6 @@ class StarlingTouchInputVisualized extends StarlingTouchInput {
 
 			_visualizers[touch.id] = tf;
 		}
-
 		moveVisualizer(touch);
 	}
 

@@ -19,10 +19,7 @@ class ModelPut extends TplPut<ModelConnect, Dynamic> {
 	}
 
 	@:async override public function tag(name: String, content: TplData, arg: String, args: Map<String, String>, ?kid: ITplPut): String {
-		if (list.exists(name))
-			return @await list[name].tag(name, content, arg, args, kid);
-		else
-			return @await super.tag(name, content, arg, args, kid);
+		return list.exists(name) ? @await list[name].tag(name, content, arg, args, kid) : @await super.tag(name, content, arg, args, kid);
 	}
 
 }

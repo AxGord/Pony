@@ -4,7 +4,6 @@ import haxe.Timer;
 import haxe.io.Bytes;
 import haxe.io.BytesInput;
 import haxe.io.BytesOutput;
-import pony.Logable;
 import pony.events.Event0;
 import pony.events.Event1;
 import pony.events.Event2;
@@ -21,12 +20,17 @@ import pony.magic.HasSignal;
 
 	public static inline final MIN_DATA_SIZE: Int = 4;
 
-	public var readLengthSize: UInt = 0;
+	public var opened(default, null): Bool = false;
+	public var id(default, null): Int = -1;
+	public var host(default, null): String;
+	public var port(default, null): Int;
 
 	#if (!js || nodejs)
 	public var server(default, null): Null<ISocketServer>;
 	#end
 
+	public var readLengthSize: UInt = 0;
+	public var sendTimeout: Int = -1;
 	@:auto public var onData: Signal2<BytesInput, ISocketClient>;
 	@:auto public var onString: Signal2<String, ISocketClient>;
 	@:auto public var onClose: Signal0;
@@ -35,27 +39,21 @@ import pony.magic.HasSignal;
 	@:lazy public var onReconnect: Signal0;
 	@:lazy public var onOpen: Signal0;
 	@:lazy public var onConnect: Signal1<ISocketClient>;
-
-	public var opened(default, null): Bool = false;
-	public var id(default, null): Int = -1;
-	public var host(default, null): String;
-	public var port(default, null): Int;
-
 	public var isWithLength: Bool;
 	public var tryCount: Int;
-	public var sendTimeout: Int = -1;
 
 	private var reconnectDelay: Int = -1;
-	private var maxSize: UInt;
 
 	// For big data
 	private var waitNext: UInt = 0;
 	private var waitBuf: BytesOutput = new BytesOutput();
-	private var tryCounter: Int = 0;
+
+	public var logInputData(default, set): Bool = false;
 
 	public var logOutputData: Bool = false;
 
-	public var logInputData(default, set): Bool = false;
+	private var tryCounter: Int = 0;
+	private var maxSize: UInt;
 
 	public function new(
 		?host: String, port: Int, reconnect: Int = -1, tryCount: Int = 0, isWithLength: Bool = true, maxSize: Int = 1024
@@ -72,17 +70,14 @@ import pony.magic.HasSignal;
 		reopen();
 	}
 
-	private function readString(b: BytesInput): Bool {
-		eString.dispatch(b.readString(b.length), cast this);
-		return true;
-	}
-
-	private function sharedInit(): Void {
-		readLengthSize = 4;
-		opened = false;
-		id = -1;
-		eString.onTake << function() onData.add(readString, -1);
-		eString.onLost << function() onData.remove(readString);
+	public inline function set_logInputData(v: Bool): Bool {
+		if (v == logInputData) return v;
+		logInputData = v;
+		if (v)
+			onData.add(logInputDataHandler, -1000);
+		else
+			onData >> logInputDataHandler;
+		return v;
 	}
 
 	public function tryAgain(): Void {
@@ -102,6 +97,86 @@ import pony.magic.HasSignal;
 	public function reconnect(): Void {
 		close();
 		open();
+	}
+
+	public dynamic function readLength(bi: BytesInput): UInt return bi.readInt32();
+
+	override public function destroy(): Void {
+		close();
+		super.destroy();
+	}
+
+	public function logInputDataHandler(bi: BytesInput): Void {
+		if (!logActive) return;
+		_logBytes('Get data', bi.readAll());
+		bi.position = 0;
+	}
+
+	#if (!js || nodejs)
+
+	@:access(pony.net.SocketServer) public function init(server: ISocketServer, id: Int): Void {
+		eData = new Event2<BytesInput, ISocketClient>();
+		eString = new Event2<String, ISocketClient>();
+		eClose = new Event0();
+		eDisconnect = new Event1<ISocketClient>();
+		eLostConnection = new Event0();
+		eReconnect = new Event0();
+		eOpen = new Event0();
+		eConnect = new Event1<ISocketClient>();
+
+		onData << @:privateAccess server.eData;
+		onDisconnect << @:privateAccess server.eDisconnect;
+		onConnect << @:privateAccess server.eConnect;
+
+		sharedInit();
+		this.server = server;
+		maxSize = server.maxSize;
+		isWithLength = server.isWithLength;
+		this.id = id;
+
+		waitNext = 0;
+		waitBuf = new BytesOutput();
+
+		@:privateAccess if (!server.eString.empty) onString << server.eString;
+	}
+
+	public inline function send2other(data: BytesOutput): Void if (server != null) server.send2other(data, cast this);
+	#end
+
+	private inline function logBytes(msg: String, b: Bytes): Void {
+		if (logOutputData) _logBytes(msg, b);
+	}
+
+	private inline function _logBytes(msg: String, b: Bytes): Void {
+		logf(function(): String {
+			var r: String = '';
+			var i: Int = 0;
+			for (s in b.toHex().toUpperCase().split('')) {
+				if (++i != 1) {
+					if (i % (4 * 16) == 1)
+						r += '\n';
+					else if (i % (4 * 4) == 1)
+						r += '  ';
+					else if (i % 4 == 1)
+						r += ' ';
+				}
+				r += s;
+			}
+			return '$msg (${b.length})\n$r\n';
+		});
+	}
+
+	private function readString(b: BytesInput): Bool {
+		eString.dispatch(b.readString(b.length), cast this);
+		return true;
+	}
+
+	private function sharedInit(): Void {
+		readLengthSize = 4;
+		opened = false;
+		id = -1;
+		eString.onTake << function() onData.add(readString, -1);
+		eString.onLost << function() onData.remove(readString);
 	}
 
 	private function badConnection(): Bool {
@@ -146,38 +221,6 @@ import pony.magic.HasSignal;
 		onError < tryAgain;
 	}
 
-	#if (!js || nodejs)
-	@:access(pony.net.SocketServer) public function init(server: ISocketServer, id: Int): Void {
-		eData = new Event2<BytesInput, ISocketClient>();
-		eString = new Event2<String, ISocketClient>();
-		eClose = new Event0();
-		eDisconnect = new Event1<ISocketClient>();
-		eLostConnection = new Event0();
-		eReconnect = new Event0();
-		eOpen = new Event0();
-		eConnect = new Event1<ISocketClient>();
-
-		onData << @:privateAccess server.eData;
-		onDisconnect << @:privateAccess server.eDisconnect;
-		onConnect << @:privateAccess server.eConnect;
-
-		sharedInit();
-		this.server = server;
-		maxSize = server.maxSize;
-		isWithLength = server.isWithLength;
-		this.id = id;
-
-		waitNext = 0;
-		waitBuf = new BytesOutput();
-
-		@:privateAccess if (!server.eString.empty) onString << server.eString;
-	}
-
-	public inline function send2other(data: BytesOutput): Void if (server != null) server.send2other(data, cast this);
-	#end
-
-	public dynamic function readLength(bi: BytesInput): UInt return bi.readInt32();
-
 	private function joinData(bi: BytesInput): Void {
 		if (isWithLength) {
 			var size: UInt;
@@ -207,51 +250,6 @@ import pony.magic.HasSignal;
 			}
 		} else {
 			eData.dispatch(bi, cast this);
-		}
-	}
-
-	override public function destroy(): Void {
-		close();
-		super.destroy();
-	}
-
-	private inline function logBytes(msg: String, b: Bytes): Void {
-		if (logOutputData) _logBytes(msg, b);
-	}
-
-	private inline function _logBytes(msg: String, b: Bytes): Void {
-		logf(function(): String {
-			var r: String = '';
-			var i: Int = 0;
-			for (s in b.toHex().toUpperCase().split('')) {
-				if (++i != 1) {
-					if (i % (4 * 16) == 1)
-						r += '\n';
-					else if (i % (4 * 4) == 1)
-						r += '  ';
-					else if (i % 4 == 1)
-						r += ' ';
-				}
-				r += s;
-			}
-			return '$msg (${b.length})\n$r\n';
-		});
-	}
-
-	public inline function set_logInputData(v: Bool): Bool {
-		if (v == logInputData) return v;
-		logInputData = v;
-		if (v)
-			onData.add(logInputDataHandler, -1000);
-		else
-			onData >> logInputDataHandler;
-		return v;
-	}
-
-	public function logInputDataHandler(bi: BytesInput): Void {
-		if (logActive) {
-			_logBytes('Get data', bi.readAll());
-			bi.position = 0;
 		}
 	}
 

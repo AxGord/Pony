@@ -48,11 +48,8 @@ class ServerRemoteInstanse {
 	}
 
 	public dynamic function onBeginCommand(): Void {}
-
 	public dynamic function onEndCommand(): Void {}
-
 	private function warningHandler(): Void Sys.println('Problem with connection');
-
 	private function restoreHandler(): Void Sys.println('Connection restore');
 
 	private function closeHandler(): Void {
@@ -94,7 +91,7 @@ class ServerRemoteInstanse {
 	}
 
 	private function getFileHandler(file: String): Void {
-		if (allowForGet.indexOf(file) != -1) {
+		if (allowForGet.contains(file)) {
 			Sys.println('Send file: $file');
 			protocol.file.sendFile(file);
 		} else {

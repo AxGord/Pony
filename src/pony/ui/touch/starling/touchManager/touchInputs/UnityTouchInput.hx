@@ -17,7 +17,6 @@ class UnityTouchInput {
 
 	public function update(): Void {
 		final mousePos = Input.mousePosition;
-
 		if (Input.GetMouseButtonDown(0))
 			TouchManager.down(mousePos.x, mousePos.y, false);
 		else if (Input.GetMouseButtonUp(0))

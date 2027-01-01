@@ -1,11 +1,5 @@
 package pony.text.tpl;
 
-/**
- * TplData
- * @author AxGord
- */
-typedef TplData = Array<TplContent>;
-
 enum TplContent {
 	Text(t: String);
 	Tag(t: TplTag);
@@ -46,3 +40,9 @@ typedef TplStyleArgs = {
 	qalltime: Bool,
 	nonamearg: Bool
 };
+
+/**
+ * TplData
+ * @author AxGord
+ */
+typedef TplData = Array<TplContent>;

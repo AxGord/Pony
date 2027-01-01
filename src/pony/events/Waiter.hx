@@ -6,7 +6,7 @@ package pony.events;
  */
 class Waiter {
 
-	public var ready: Bool = false;
+	public var ready(default, null): Bool = false;
 
 	private var f: List<Void -> Void> = new List<Void -> Void>();
 

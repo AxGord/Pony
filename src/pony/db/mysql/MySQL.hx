@@ -1,23 +1,5 @@
 package pony.db.mysql;
 
-import pony.db.mysql.Config;
-
-/**
- * MySQL
- * @author AxGord <axgord@gmail.com>
- */
-@:forward() abstract MySQL(CMySQL) {
-
-	public function new(config: Config): Void {
-		this = new CMySQL(config);
-	}
-
-	@:op(a.b) public inline function resolve(s: String): Table {
-		return this.resolve(s);
-	}
-
-}
-
 class CMySQL extends #if nodejs
 pony.db.mysql.nodejs.MySQL #else pony.db.mysql.haxe.MySQL #end implements IMySQL {
 
@@ -42,6 +24,22 @@ pony.db.mysql.nodejs.MySQL #else pony.db.mysql.haxe.MySQL #end implements IMySQL
 		tables = null;
 		connected = null;
 		super.destroy();
+	}
+
+}
+
+/**
+ * MySQL
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward abstract MySQL(CMySQL) {
+
+	public function new(config: Config): Void {
+		this = new CMySQL(config);
+	}
+
+	@:op(a.b) public inline function resolve(s: String): Table {
+		return this.resolve(s);
 	}
 
 }

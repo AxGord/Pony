@@ -1,6 +1,29 @@
 package pony.geom;
 
 /**
+ * Directions
+ * @author AxGord <axgord@gmail.com>
+ */
+abstract Directions(UInt) from UInt to UInt {
+
+	@:to(String) public static function toString(v: UInt): String {
+		final r: Array<String> = [];
+		if ((v & Up) != 0) r.push(Up);
+		if ((v & Down) != 0) r.push(Down);
+		if ((v & Left) != 0) r.push(Left);
+		if ((v & Right) != 0) r.push(Right);
+		return r.join(' | ');
+	}
+
+}
+
+/**
+ * DirectionContainer
+ * @author AxGord <axgord@gmail.com>
+ */
+typedef DirectionContainer<T> = { left: T, right: T, up: T, down: T }
+
+/**
  * Direction
  * @author AxGord <axgord@gmail.com>
  */
@@ -25,26 +48,3 @@ abstract Direction(Int) from Int to Int {
 	}
 
 }
-
-/**
- * Directions
- * @author AxGord <axgord@gmail.com>
- */
-abstract Directions(UInt) from UInt to UInt {
-
-	@:to(String) public static function toString(v: UInt): String {
-		final r: Array<String> = [];
-		if (v & Up != 0) r.push(Up);
-		if (v & Down != 0) r.push(Down);
-		if (v & Left != 0) r.push(Left);
-		if (v & Right != 0) r.push(Right);
-		return r.join(' | ');
-	}
-
-}
-
-/**
- * DirectionContainer
- * @author AxGord <axgord@gmail.com>
- */
-typedef DirectionContainer<T> = { left: T, right: T, up: T, down: T }

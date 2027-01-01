@@ -1,10 +1,8 @@
 package pony.midi.nodejs;
 
 import js.Node;
-import pony.midi.IMidiDevice;
 import pony.events.*;
 import pony.magic.HasSignal;
-import pony.midi.MidiMessage;
 import pony.time.DT;
 
 /**
@@ -52,7 +50,6 @@ class MidiDevice implements IMidiDevice implements HasSignal {
 	}
 
 	public static inline function count(): Int return preCore.getPortCount();
-
 	public static function list(): Array<String> return [ for (i in 0...preCore.getPortCount()) preCore.getPortName(i) ];
 
 	public static function listWithName(name: String): Map<Int, String> {

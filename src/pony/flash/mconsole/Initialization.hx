@@ -11,7 +11,7 @@ import flash.system.Capabilities;
  */
 class Initialization {
 
-	public static var mprnt: ConsoleView;
+	public static var mprnt(default, null): ConsoleView;
 
 	public static inline function rightClick(): Void {
 		if (MouseEvent.RIGHT_MOUSE_DOWN != null)

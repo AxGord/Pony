@@ -28,6 +28,7 @@ import js.lib.DataView;
 @:nullSafety(Strict) class AudioSessionKeeper {
 
 	#if js
+
 	/** The clip is silence, so its length decides only how often the loop wraps. */
 	private static inline final RATE: Int = 8000;
 

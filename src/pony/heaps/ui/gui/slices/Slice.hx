@@ -22,21 +22,20 @@ import pony.ui.gui.slices.SliceTools;
 				case 1: new NodeBitmap(tiles[0], border, parent);
 				case _: new NodeAnim(tiles, border, parent);
 			}
-		} else {
-			return switch SliceTools.getType(src) {
-				case Not() if (repeat): new NodeRepeat(tiles[0], parent);
-				case Not(): new NodeBitmap(tiles[0], border, parent);
-				case Hor2(): new Slice2H(tiles, repeat, parent);
-				case Hor3(): new Slice3H(tiles, repeat, parent);
-				case Vert2(): new Slice2V(tiles, repeat, parent);
-				case Vert3(): new Slice3V(tiles, repeat, parent);
-				case Four(): new Slice4(tiles, repeat, parent);
-				case Hor6(): new Slice6H(tiles, repeat, parent);
-				case Vert6(): new Slice6V(tiles, repeat, parent);
-				case Nine(): new Slice9(tiles, repeat, parent);
-				case Anim(speed, delay, rest, boost, maxSpeed): new NodeAnim(tiles, speed, delay, rest, boost, maxSpeed, border, parent);
-				case _: throw 'Not supported';
-			}
+		}
+		return switch SliceTools.getType(src) {
+			case Not() if (repeat): new NodeRepeat(tiles[0], parent);
+			case Not(): new NodeBitmap(tiles[0], border, parent);
+			case Hor2(): new Slice2H(tiles, repeat, parent);
+			case Hor3(): new Slice3H(tiles, repeat, parent);
+			case Vert2(): new Slice2V(tiles, repeat, parent);
+			case Vert3(): new Slice3V(tiles, repeat, parent);
+			case Four(): new Slice4(tiles, repeat, parent);
+			case Hor6(): new Slice6H(tiles, repeat, parent);
+			case Vert6(): new Slice6V(tiles, repeat, parent);
+			case Nine(): new Slice9(tiles, repeat, parent);
+			case Anim(speed, delay, rest, boost, maxSpeed): new NodeAnim(tiles, speed, delay, rest, boost, maxSpeed, border, parent);
+			case _: throw 'Not supported';
 		}
 	}
 

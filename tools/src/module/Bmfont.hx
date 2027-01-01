@@ -4,42 +4,6 @@ import pony.Fast;
 import types.BASection;
 import types.BmfontConfig;
 
-/**
- * Bmfont module
- * @author AxGord <axgord@gmail.com>
- */
-class Bmfont extends NModule<BmfontConfig> {
-
-	private static inline final PRIORITY: Int = 18;
-
-	public function new() super('bmfont');
-
-	#if (haxe_ver < 4.2) override #end
-	public function init(): Void initSections(PRIORITY, BASection.Prepare);
-
-	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new BmfontReader(xml, {
-			debug: ac.debug,
-			app: ac.app,
-			before: false,
-			section: BASection.Prepare,
-			from: '',
-			to: '',
-			type: 'sdf', // msdf | sdf | psdf | svg
-			format: 'xml', // xml | json | fnt
-			font: [],
-			distance: 2,
-			padding: -1,
-			allowCfg: true,
-			cordova: false
-		}, configHandler);
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function writeCfg(protocol: NProtocol, cfg: Array<BmfontConfig>): Void protocol.bmfontRemote(cfg);
-
-}
-
 private class BmfontReader extends BAReader<BmfontConfig> {
 
 	override private function readNode(xml: Fast): Void {
@@ -86,5 +50,41 @@ private class BmfontReader extends BAReader<BmfontConfig> {
 				cfg.padding = Std.parseInt(val);
 		}
 	}
+
+}
+
+/**
+ * Bmfont module
+ * @author AxGord <axgord@gmail.com>
+ */
+class Bmfont extends NModule<BmfontConfig> {
+
+	private static inline final PRIORITY: Int = 18;
+
+	public function new() super('bmfont');
+
+	#if (haxe_ver < 4.2) override #end
+	public function init(): Void initSections(PRIORITY, BASection.Prepare);
+
+	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
+		new BmfontReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Prepare,
+			from: '',
+			to: '',
+			type: 'sdf', // msdf | sdf | psdf | svg
+			format: 'xml', // xml | json | fnt
+			font: [],
+			distance: 2,
+			padding: -1,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function writeCfg(protocol: NProtocol, cfg: Array<BmfontConfig>): Void protocol.bmfontRemote(cfg);
 
 }

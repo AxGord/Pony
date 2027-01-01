@@ -14,6 +14,59 @@ import sys.io.FileInput;
 import sys.io.FileOutput;
 import types.BASection;
 
+private typedef ResizeUnit = {
+	input: String,
+	output: String,
+	size: Point<Int>,
+	recursive: Bool
+}
+
+private typedef ResizeConfig = {
+	> types.BAConfig,
+	from: String,
+	to: String,
+	size: Point<Int>,
+	units: Array<ResizeUnit>
+}
+
+@:nullSafety(Strict) private class ResizeReader extends BAReader<ResizeConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'path': selfCreate(xml);
+			case 'unit': addUnit(xml, false);
+			case 'dir': addUnit(xml, true);
+			case _: super.readNode(xml);
+		}
+	}
+
+	private function addUnit(xml: Fast, recursive: Bool): Void {
+		final input: String = normalize(xml.innerData);
+		cfg.units.push(
+			{ input: input, output: xml.has.to ? normalize(xml.att.to) : input, size: readSize(xml, cfg.size), recursive: recursive }
+		);
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.from = '';
+		cfg.to = '';
+		cfg.size = new Point<Int>(0, 0);
+		cfg.units = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'from': cfg.from += val;
+			case 'to': cfg.to += val;
+			case 'wh': cfg.size = BAReader.parseWh(val, name);
+			case 'w': cfg.size = new Point<Int>(BAReader.parseSide(val, name), cfg.size.y);
+			case 'h': cfg.size = new Point<Int>(cfg.size.x, BAReader.parseSide(val, name));
+		}
+	}
+
+}
+
 /**
  * Resize module
  * Rewrites images at a smaller pixel size before they are packed. TexturePacker scales a whole
@@ -128,58 +181,5 @@ import types.BASection;
 	}
 
 	private static inline function join(dir: String, path: String): String return dir == '' ? path : '$dir/$path';
-
-}
-
-private typedef ResizeUnit = {
-	input: String,
-	output: String,
-	size: Point<Int>,
-	recursive: Bool
-}
-
-private typedef ResizeConfig = {
-	> types.BAConfig,
-	from: String,
-	to: String,
-	size: Point<Int>,
-	units: Array<ResizeUnit>
-}
-
-@:nullSafety(Strict) private class ResizeReader extends BAReader<ResizeConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'path': selfCreate(xml);
-			case 'unit': addUnit(xml, false);
-			case 'dir': addUnit(xml, true);
-			case _: super.readNode(xml);
-		}
-	}
-
-	private function addUnit(xml: Fast, recursive: Bool): Void {
-		final input: String = normalize(xml.innerData);
-		cfg.units.push(
-			{ input: input, output: xml.has.to ? normalize(xml.att.to) : input, size: readSize(xml, cfg.size), recursive: recursive }
-		);
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.from = '';
-		cfg.to = '';
-		cfg.size = new Point<Int>(0, 0);
-		cfg.units = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'from': cfg.from += val;
-			case 'to': cfg.to += val;
-			case 'wh': cfg.size = BAReader.parseWh(val, name);
-			case 'w': cfg.size = new Point<Int>(BAReader.parseSide(val, name), cfg.size.y);
-			case 'h': cfg.size = new Point<Int>(cfg.size.x, BAReader.parseSide(val, name));
-		}
-	}
 
 }

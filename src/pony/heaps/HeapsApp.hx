@@ -1,6 +1,5 @@
 package pony.heaps;
 
-import h2d.Drawable;
 import h2d.Graphics;
 import h2d.Object;
 import h2d.Scene;
@@ -30,36 +29,37 @@ import pony.js.SmartCanvas;
  */
 @:nullSafety(Strict) class HeapsApp extends App implements HasSignal implements HasLink {
 
+	public static inline final FPS_COMPENSATION: Float = 1.05;
+
 	public static var instance: Null<HeapsApp>;
 	public static var s2dReady(get, never): Bool;
 	public static var fps(get, set): Float;
 
-	public static inline final FPS_COMPENSATION: Float = 1.05;
+	private static inline final renderPause: Bool = false;
 
 	private static var fpsInterval: Float = 1 / (hxd.Timer.wantedFPS * FPS_COMPENSATION);
 
-	@:auto public var onInit: Signal1<HeapsApp>;
+	public var sizeUpdate(default, set): Bool = false;
 
 	public var noScale(link, link): Bool = canvas.noScale;
 
-	public var sizeUpdate(default, set): Bool = false;
-
+	@:auto public var onInit: Signal1<HeapsApp>;
 	public var canvas: SmartCanvas;
 
 	#if debugTimes
+
 	public var heapsTime: Float = 0;
 	public var systemTime: Float = 0;
 	public var updateTime: Float = 0;
-
-	#if js
-	private var lastHashlinkTime: Float = 0;
 	#end
-	#end
-
-	private static inline final renderPause: Bool = false;
 
 	private var alignCenter: Bool = false;
 	private var border: Null<Graphics>;
+
+	#if (debugTimes && js)
+	private var lastHashlinkTime: Float = 0;
+	#end
+
 	private var lastTick: Float = Timer.stamp();
 
 	public function new(?size: Point<Int>, ?color: UColor, #if js ?parentDom: Element, #end sizeUpdate: Bool = true) {
@@ -87,12 +87,64 @@ import pony.js.SmartCanvas;
 		if (instance == null) instance = this;
 	}
 
-	private static inline function get_fps(): Float return hxd.Timer.wantedFPS;
+	private function set_sizeUpdate(b: Bool): Bool {
+		if (b != sizeUpdate) {
+			sizeUpdate = b;
+			if (!renderPause) {
+				if (b)
+					canvas.onStageResize << stageResizeHandler;
+				else
+					canvas.onStageResize >> stageResizeHandler;
+			}
+		}
+		return b;
+	}
 
-	public static inline function set_fps(value: Float): Float {
-		hxd.Timer.wantedFPS = value;
-		fpsInterval = 1 / (value * FPS_COMPENSATION);
-		return value;
+	public inline function setScalableScene(?scene: Scene, alignCenter: Bool = true, disposePrevious: Bool = true): Void {
+		noScale = false;
+		this.alignCenter = alignCenter;
+		if (scene == null) scene = new Scene();
+		setScene(scene, disposePrevious);
+	}
+
+	public inline function setFixedScene(?scene: Scene, alignCenter: Bool = false, disposePrevious: Bool = true): Void {
+		noScale = true;
+		this.alignCenter = alignCenter;
+		if (scene == null) scene = new Scene();
+		setScene(scene, disposePrevious);
+	}
+
+	public inline function localToGlobal(obj: Object, ?pos: Point<Float>): Point<Float>
+		return pos != null ? pos + obj.localToGlobal() - canvas.rect.start : obj.localToGlobal() - canvas.rect.start;
+
+	public inline function globalToLocal(x: Float, y: Float): Point<Float>
+		return @:privateAccess new Point(s2d.interactiveCamera.screenXToCamera(x, y), s2d.interactiveCamera.screenYToCamera(x, y));
+
+	override public function setScene(scene: InteractiveScene, disposePrevious: Bool = true): Void {
+		super.setScene(scene, disposePrevious);
+		if (sizeUpdate) canvas.updateSize();
+		#if !js
+		windowResizeHandler();
+		#end
+	}
+
+	public function drawBorders(?color: UInt): Void {
+		final border: Graphics = new Graphics();
+		this.border = border;
+		border.beginFill(@:nullSafety(Off) (color == null) ? engine.backgroundColor : color);
+		final w: Int = canvas.stageInitSize.x * 2;
+		final h: Int = canvas.stageInitSize.y * 2;
+		border.drawRect(-w, -h, w, h * 3);
+		border.drawRect(canvas.stageInitSize.x, -h, w, h * 3);
+		border.drawRect(-w, -h, w * 3, h);
+		border.drawRect(-w, canvas.stageInitSize.y, w * 3, h);
+		s2d.add(border, 100);
+	}
+
+	public function stageResizeHandler(ratio: Float, rect: Rect<Float>): Void {
+		if (s2d == null) return;
+		s2d.scaleMode = ScaleMode.Stretch(Std.int(rect.width), Std.int(rect.height));
+		if (alignCenter) s2d.setPosition(rect.x, rect.y);
 	}
 
 	override private function update(dt: Float): Void {
@@ -106,7 +158,10 @@ import pony.js.SmartCanvas;
 		#end
 	}
 
+	override private function init(): Void eInit.dispatch(this);
+
 	#if hl
+
 	override private function mainLoop(): Void {
 		#if debugTimes
 		systemTime = Timer.stamp() - lastTick - heapsTime - updateTime;
@@ -119,7 +174,9 @@ import pony.js.SmartCanvas;
 		heapsTime = Timer.stamp() - lastTick - updateTime;
 		#end
 	}
+
 	#elseif js
+
 	override private function mainLoop(): Void {
 		final now: Float = Timer.stamp();
 		final elapsed: Float = now - lastTick;
@@ -137,31 +194,18 @@ import pony.js.SmartCanvas;
 	}
 	#end
 
-	override private function init(): Void eInit.dispatch(this);
+	private static inline function get_fps(): Float return hxd.Timer.wantedFPS;
 
-	public inline function setScalableScene(?scene: Scene, alignCenter: Bool = true, disposePrevious: Bool = true): Void {
-		noScale = false;
-		this.alignCenter = alignCenter;
-		if (scene == null) scene = new Scene();
-		setScene(scene, disposePrevious);
+	public static inline function set_fps(value: Float): Float {
+		hxd.Timer.wantedFPS = value;
+		fpsInterval = 1 / (value * FPS_COMPENSATION);
+		return value;
 	}
 
-	public inline function setFixedScene(?scene: Scene, alignCenter: Bool = false, disposePrevious: Bool = true): Void {
-		noScale = true;
-		this.alignCenter = alignCenter;
-		if (scene == null) scene = new Scene();
-		setScene(scene, disposePrevious);
-	}
-
-	override public function setScene(scene: InteractiveScene, disposePrevious: Bool = true): Void {
-		super.setScene(scene, disposePrevious);
-		if (sizeUpdate) canvas.updateSize();
-		#if !js
-		windowResizeHandler();
-		#end
-	}
+	private static inline function get_s2dReady(): Bool return instance != null && instance.s2d != null;
 
 	#if !js
+
 	private function sdlInitHandler(): Void {
 		@:privateAccess engine.window.addResizeEvent(windowResizeHandler);
 	}
@@ -169,51 +213,9 @@ import pony.js.SmartCanvas;
 	private function windowResizeHandler(): Void {
 		@:privateAccess canvas.setSize(engine.window.window.width, engine.window.window.height);
 	}
-	#end
 
-	private function set_sizeUpdate(b: Bool): Bool {
-		if (b != sizeUpdate) {
-			sizeUpdate = b;
-			if (!renderPause) {
-				if (b)
-					canvas.onStageResize << stageResizeHandler;
-				else
-					canvas.onStageResize >> stageResizeHandler;
-			}
-		}
-		return b;
-	}
+	#else
 
-	public function drawBorders(?color: UInt): Void {
-		var border: Graphics = new Graphics();
-		this.border = border;
-		border.beginFill(@:nullSafety(Off) (color == null) ? engine.backgroundColor : color);
-		final w: Int = canvas.stageInitSize.x * 2;
-		final h: Int = canvas.stageInitSize.y * 2;
-		border.drawRect(-w, -h, w, h * 3);
-		border.drawRect(canvas.stageInitSize.x, -h, w, h * 3);
-		border.drawRect(-w, -h, w * 3, h);
-		border.drawRect(-w, canvas.stageInitSize.y, w * 3, h);
-		s2d.add(border, 100);
-	}
-
-	public function stageResizeHandler(ratio: Float, rect: Rect<Float>): Void {
-		if (s2d != null) {
-			s2d.scaleMode = ScaleMode.Stretch(Std.int(rect.width), Std.int(rect.height));
-			if (alignCenter) s2d.setPosition(rect.x, rect.y);
-		}
-	}
-
-	public inline function localToGlobal(obj: Object, ?pos: Point<Float>): Point<Float>
-		return pos != null ? pos + obj.localToGlobal() - canvas.rect.start : obj.localToGlobal() - canvas.rect.start;
-
-	public inline function globalToLocal(x: Float, y: Float): Point<Float>
-		return @:privateAccess new Point(s2d.interactiveCamera.screenXToCamera(x, y), s2d.interactiveCamera.screenYToCamera(x, y));
-
-	private static inline function get_s2dReady(): Bool return instance != null && instance.s2d != null;
-
-
-	#if js
 	/**
 	 * Safari delivers touches only to an element carrying a touch listener of its OWN, and heaps
 	 * puts every listener on the window, so the canvas needs its own three. They are not empty:

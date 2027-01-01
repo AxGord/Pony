@@ -4,7 +4,6 @@ package pony.ui.touch.heaps;
 import js.html.MouseEvent;
 import js.Browser;
 #end
-import h2d.Drawable;
 import h2d.Interactive;
 import hxd.Event;
 import hxd.Window;
@@ -21,7 +20,6 @@ import pony.time.DeltaTime;
 	public static var down(default, null): Bool = false;
 	public static var downRight(default, null): Bool = false;
 
-	private static final MOUSEMOVE: String = 'mousemove';
 	private static final MOUSEUP: String = 'mouseup';
 	private static final MOUSEDOWN: String = 'mousedown';
 	private static final MOUSELEAVE: String = 'mouseout';
@@ -97,11 +95,8 @@ import pony.time.DeltaTime;
 	}
 
 	private inline function globMouseUpLeftHandler(): Void _globUpHandler(false);
-
 	private inline function globMouseUpRightHandler(): Void _globUpHandler(true);
-
 	override private function addWheel(): Void {}
-
 	override private function removeWheel(): Void {}
 
 	private function wheelHandler(event: Event): Void {
@@ -185,7 +180,6 @@ import pony.time.DeltaTime;
 	}
 
 	private function unlockUp(): Void denyUp = false;
-
 	private function globDownHandler(): Void down = true;
 
 	private function leaveHandler(): Void {
@@ -212,6 +206,7 @@ import pony.time.DeltaTime;
 	}
 
 	#if js
+
 	private function globTapHandler(event: MouseEvent): Void {
 		if (!denyUp && !down && _down != true && over) {
 			_down = true;
@@ -241,7 +236,9 @@ import pony.time.DeltaTime;
 		else if (event.button == 2)
 			downRight = true;
 	}
+
 	#else
+
 	private function instanceMouseHandler(event: Event): Void {
 		switch event.kind {
 			case EOut: leaveHandler();
@@ -263,7 +260,6 @@ import pony.time.DeltaTime;
 		lastPos = @:nullSafety(Off) HeapsApp.instance.globalToLocal(event.relX, event.relY);
 
 	private static inline function convertWheel(event: Event): Float return event.wheelDelta * #if js 1 #else -0.1 #end;
-
 	private static inline function getTouchId(event: Event): UInt return #if js event.touchId == null ? 0 : #end event.touchId;
 
 	private static function globMouseMove(event: Event): Void {

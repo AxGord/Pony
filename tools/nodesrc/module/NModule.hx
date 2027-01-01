@@ -19,7 +19,6 @@ class NModule<T> extends Logable implements HasAbstract {
 	private final tasks: Tasks;
 
 	public function new(cfg: Array<T>) {
-		if (cfg == null) return;
 		super();
 		config = cfg;
 		tasks = new Tasks(finishTasksHandler);
@@ -27,15 +26,12 @@ class NModule<T> extends Logable implements HasAbstract {
 
 	public function start(): Void {
 		logf(() -> 'Start ${Type.getClassName(Type.getClass(this))}');
-		if (config != null) {
-			tasks.add();
-			for (e in config) run(e);
-			tasks.end();
-		}
+		tasks.add();
+		for (e in config) run(e);
+		tasks.end();
 	}
 
 	private function finishTasksHandler(): Void eFinish.dispatch();
-
 	@:abstract private function run(cfg: T): Void;
 
 }

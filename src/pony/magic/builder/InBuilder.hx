@@ -25,6 +25,7 @@ class InBuilder {
 	}
 
 	#if macro
+
 	public static function repl(e: Expr): Expr {
 		return switch e.expr {
 			#if (haxe_ver >= "4.0.0")

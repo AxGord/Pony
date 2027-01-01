@@ -20,6 +20,33 @@ typedef NpmConfig = {
 	list: Array<Triple<String, Bool, Bool>>
 }
 
+private class NpmReader extends BAReader<NpmConfig> {
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.path = null;
+		cfg.autoinstall = false;
+		cfg.list = [];
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'path': cfg.path = val;
+			case 'autoinstall': cfg.autoinstall = TextTools.isTrue(val);
+		}
+	}
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'module': cfg.list.push(new Triple(normalize(xml.innerData), xml.isTrue('dev'), !xml.isFalse('windows')));
+			case 'name': cfg.name = normalize(xml.innerData);
+			case 'main': cfg.main = normalize(xml.innerData);
+			case _: super.readNode(xml);
+		}
+	}
+
+}
+
 /**
  * Npm module
  * @author AxGord <axgord@gmail.com>
@@ -65,33 +92,6 @@ typedef NpmConfig = {
 				if (!Utils.isWindows || module.c)
 					Sys.command('npm', ['install', module.a, '--prefix', './'].concat(module.b ? ['-D'] : []));
 		cwd.sw();
-	}
-
-}
-
-private class NpmReader extends BAReader<NpmConfig> {
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.path = null;
-		cfg.autoinstall = false;
-		cfg.list = [];
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'path': cfg.path = val;
-			case 'autoinstall': cfg.autoinstall = TextTools.isTrue(val);
-		}
-	}
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'module': cfg.list.push(new Triple(normalize(xml.innerData), xml.isTrue('dev'), !xml.isFalse('windows')));
-			case 'name': cfg.name = normalize(xml.innerData);
-			case 'main': cfg.main = normalize(xml.innerData);
-			case _: super.readNode(xml);
-		}
 	}
 
 }

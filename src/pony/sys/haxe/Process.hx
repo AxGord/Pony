@@ -4,7 +4,7 @@ package pony.sys.haxe;
  * Process
  * @author AxGord <axgord@gmail.com>
  */
-class Process extends pony.Logable implements pony.sys.IProcess {
+class Process extends Logable implements IProcess {
 
 	public var runned(default, null): Bool = false;
 
@@ -17,7 +17,6 @@ class Process extends pony.Logable implements pony.sys.IProcess {
 
 	// todo
 	public function run(): Bool return false;
-
 	public function kill(): Bool return false;
 
 }

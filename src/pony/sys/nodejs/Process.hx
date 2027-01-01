@@ -7,7 +7,7 @@ import pony.events.Signal1;
  * Process
  * @author AxGord <axgord@gmail.com>
  */
-class Process extends pony.Logable implements pony.sys.IProcess implements pony.magic.HasSignal {
+class Process extends Logable implements IProcess implements pony.magic.HasSignal {
 
 	public var runned(default, null): Bool = false;
 

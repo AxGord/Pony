@@ -1,6 +1,5 @@
 package pony.magic.builder;
 
-import haxe.macro.Expr.Position;
 #if macro
 import haxe.macro.Context;
 import haxe.macro.Expr;

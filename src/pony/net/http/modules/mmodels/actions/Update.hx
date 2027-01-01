@@ -11,19 +11,6 @@ using StringTools;
 using pony.text.TextTools;
 
 /**
- * Update
- * @author AxGord <axgord@gmail.com>
- */
-class Update extends Action {
-
-	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
-		final obj: UpdateConnect = new UpdateConnect(this, cpq, modelConnect);
-		return new Pair(REG(cast obj), cast obj);
-	}
-
-}
-
-/**
  * UpdateConnect
  * @author AxGord <axgord@gmail.com>
  */
@@ -64,11 +51,11 @@ class UpdateConnect extends ActionConnect implements ISubActionConnect {
 				case 'Int':
 					ca.push(Std.parseInt(v));
 				case _:
-					cpq.connection.error('Type ' + value + ' not supported');
+					cpq.connection.error('Type $value not supported');
 					return true;
 			}
 		}
-		callCheck(ca, function(r: ActResult) {
+		callCheck(ca, (r: ActResult) -> {
 			storage[base.id] = { values: h, result: r };
 			switch r {
 				case ActResult.OK: cpq.connection.endAction();
@@ -103,14 +90,13 @@ class UpdatePut extends TplPut<UpdateConnect, Dynamic> {
 			var r: String = '';
 			final ma: Map<Int, { values: Map<String, String>, result: ActResult }> = cast a.storage;
 			final m: Null<{ values: Map<String, String>, result: ActResult }> = ma[a.base.id];
-			if (m == null) {
+			if (m == null)
 				for (k in a.base.args.keys()) r += inputE(k, Reflect.field(b, k), fixList.indexOf(k) != -1);
-			} else {
+			else
 				for (k in a.base.args.keys()) {
 					trace(m.values.get(k));
 					r += inputE(k, m.values.exists(k) ? m.values.get(k) : '', fixList.indexOf(k) != -1);
 				}
-			}
 			a.clr();
 			return '<form action="" method="POST">' + (content != null ? '<div class="capition">' + @await tplData(content) + '</div>' : '')
 				+ r + '<button>Send</button> <a href="" class="action">Clear</a></form>';
@@ -125,11 +111,11 @@ class UpdatePut extends TplPut<UpdateConnect, Dynamic> {
 	private function inputE(name: String, value: String, fix: Bool): String {
 		if (a.base.model.columns.get(name).hid) return input(name, null, value);
 		final s: String = a.st(name);
-		return s == null
-			? '<label>${name.bigFirst()}${input(name, null, value)}</label>'
-			: s == ''
-				? '<label>${name.bigFirst()}${input(name, 'ok', fix ? value : '')}</label>'
-				: '<label>${name.bigFirst()}${input(name, 'error', value)}<div>$s</div></label>';
+		return switch s {
+			case null: '<label>${name.bigFirst()}${input(name, null, value)}</label>';
+			case '': '<label>${name.bigFirst()}${input(name, 'ok', fix ? value : '')}</label>';
+			case _: '<label>${name.bigFirst()}${input(name, 'error', value)}<div>$s</div></label>';
+		};
 	}
 
 	private function input(name: String, cl: String, value: String): String {
@@ -181,13 +167,23 @@ class UpdatePutArg extends TplPut<{ o: UpdateConnect, arg: String }, String> {
 			case 'value':
 				final ma: Map<Int, Dynamic> = a.o.cpq.connection.sessionStorage.get('modelsActions');
 				final m = ma[a.o.base.id];
-				if (m == null)
-					return b;
-				else
-					return m.values.exists(a.arg) ? m.values.get(a.arg) : b;
+				return m != null && m.values.exists(a.arg) ? m.values.get(a.arg) : b;
 			case _:
 				return @await super.shortTag(name, arg, kid);
 		}
+	}
+
+}
+
+/**
+ * Update
+ * @author AxGord <axgord@gmail.com>
+ */
+class Update extends Action {
+
+	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
+		final obj: UpdateConnect = new UpdateConnect(this, cpq, modelConnect);
+		return new Pair(REG(cast obj), cast obj);
 	}
 
 }

@@ -1,6 +1,5 @@
 package pony.heaps.ui.gui;
 
-import h2d.Graphics;
 import h2d.Interactive;
 import h2d.Mask;
 import h2d.Object;
@@ -73,7 +72,6 @@ import pony.ui.touch.Touchable;
 	}
 
 	public function wait(fn: Void -> Void): Void fn();
-
 	public function destroyIWH(): Void {}
 
 }

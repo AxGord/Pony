@@ -14,7 +14,6 @@ final class MFBConnect extends ModuleConnect<MFB> {
 	private var data: FBData;
 
 	private inline function get_token(): String return cpq.connection.sessionStorage['fb_token'];
-
 	private inline function set_token(t: String): String return cpq.connection.sessionStorage['fb_token'] = t;
 
 	#if (haxe_ver < 4.2) override #end

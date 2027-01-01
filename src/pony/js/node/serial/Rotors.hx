@@ -12,23 +12,6 @@ enum abstract RotorMode(Int) to Int {
 	var Back = 3;
 }
 
-/**
- * Rotors
- * L298
- * @author AxGord <axgord@gmail.com>
- */
-@:forward(push) abstract Rotors(RotorsObj) {
-
-	public inline function new(serial: SerialPort, count: Int) {
-		this = new RotorsObj(serial, count);
-	}
-
-	@:arrayAccess public inline function get(key: Int): Rotor {
-		return this.rotors[key];
-	}
-
-}
-
 class RotorsObj {
 
 	public var rotors(default, null): ROArray<Rotor>;
@@ -70,6 +53,11 @@ class Rotor extends Tumbler {
 		(changeEnabled || changeBack || changeMax) << eUpdate;
 	}
 
+	public inline function goBack(): Void back = true;
+	public inline function goNormal(): Void back = false;
+	public inline function goMax(): Void max = true;
+	public inline function goHalf(): Void max = false;
+
 	public function writeState(bo: BytesOutput): Void {
 		bo.writeByte( switch [enabled, back] {
 			case [true, true]: Back;
@@ -79,14 +67,23 @@ class Rotor extends Tumbler {
 		bo.writeByte(max ? MAX : HALF);
 	}
 
-	public inline function goBack(): Void back = true;
-
-	public inline function goNormal(): Void back = false;
-
 	public function reverse(): Void back = !back;
 
-	public inline function goMax(): Void max = true;
+}
 
-	public inline function goHalf(): Void max = false;
+/**
+ * Rotors
+ * L298
+ * @author AxGord <axgord@gmail.com>
+ */
+@:forward(push) abstract Rotors(RotorsObj) {
+
+	public inline function new(serial: SerialPort, count: Int) {
+		this = new RotorsObj(serial, count);
+	}
+
+	@:arrayAccess public inline function get(key: Int): Rotor {
+		return this.rotors[key];
+	}
 
 }

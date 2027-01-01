@@ -25,11 +25,8 @@ typedef BaseConfig = { app: String, debug: Bool, cordova: Bool }
 	}
 
 	private inline function copyCfg(): T return pony.Tools.clone(cfg);
-
 	private function readAttr(name: String, val: String): Void {}
-
 	private function readNode(xml: Fast): Void {}
-
 	private function end(): Void {}
 
 	private function readXml(xml: Fast): Void {
@@ -68,7 +65,7 @@ typedef BaseConfig = { app: String, debug: Bool, cordova: Bool }
 
 	private function normalizeWithNull(s: String): Null<String> {
 		s = s.trim();
-		return s.startsWith('$') ? @:nullSafety(Off) Sys.getEnv(s.substr(1)) : s;
+		return #if sys s.startsWith('$') ? @:nullSafety(Off) Sys.getEnv(s.substr(1)) : s #else s #end;
 	}
 
 	private function _selfCreate<C: XmlConfigReader<T>>(xml: Fast, conf: T): C {

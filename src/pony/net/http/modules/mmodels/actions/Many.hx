@@ -2,26 +2,11 @@ package pony.net.http.modules.mmodels.actions;
 
 import pony.Pair;
 import pony.net.http.WebServer;
-import pony.net.http.modules.mmodels.Action;
-import pony.net.http.modules.mmodels.ModelConnect;
-import pony.net.http.modules.mmodels.ModelPut;
 import pony.text.tpl.ITplPut;
 import pony.text.tpl.TplData;
 import pony.text.tpl.Valuator;
 
 using pony.Tools;
-
-/**
- * Many
- * @author AxGord <axgord@gmail.com>
- */
-class Many extends Action {
-
-	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
-		return new Pair(REG(cast new ManyConnect(this, cpq, modelConnect)), null);
-	}
-
-}
 
 /**
  * ManyConnect
@@ -60,20 +45,14 @@ class ManyPut extends pony.text.tpl.TplPut<ManyConnect, CPQ> {
 	@:async private function div(arg: String, args: Map<String, String>, a: Array<Dynamic>): String {
 		final n: String = args['div'] == null ? 'many' : args['div'];
 		final na: Array<String> = [];
-		if (args.exists('cols')) {
-			for (e in a) {
-				var s: String = '<div class="$n">';
-				for (f in args['cols'].split(',').map(StringTools.trim)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
-				s += '</div>';
-				na.push(s);
-			}
-		} else {
-			for (e in a) {
-				var s: String = '<div class="$n">';
-				for (f in Reflect.fields(e)) s += '<div class="' + f + '">' + @await html(e, f) + '</div>';
-				s += '</div>';
-				na.push(s);
-			}
+		final cols: Null<String> = args['cols'];
+		final names: Null<Array<String>> = cols == null ? null : cols.split(',').map(StringTools.trim);
+		for (e in a) {
+			final fields: Array<String> = names == null ? Reflect.fields(e) : names;
+			var s: String = '<div class="$n">';
+			for (f in fields) s += '<div class="$f">' + @await html(e, f) + '</div>';
+			s += '</div>';
+			na.push(s);
 		}
 		return na.join(arg == null ? '' : arg);
 	}
@@ -123,6 +102,18 @@ final class ManyPutSub extends Valuator<ManyPut, Dynamic> {
 
 	@:async override public function valu(name: String, arg: String): String {
 		return Reflect.hasField(b, name) ? '${Reflect.field(b, name)}' : null;
+	}
+
+}
+
+/**
+ * Many
+ * @author AxGord <axgord@gmail.com>
+ */
+class Many extends Action {
+
+	override public function connect(cpq: CPQ, modelConnect: ModelConnect): Pair<EConnect, ISubActionConnect> {
+		return new Pair(REG(cast new ManyConnect(this, cpq, modelConnect)), null);
 	}
 
 }

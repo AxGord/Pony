@@ -4,49 +4,6 @@ import pony.Fast;
 import pony.ZipTool;
 import types.BASection;
 
-/**
- * Zip
- * @author AxGord <axgord@gmail.com>
- */
-class Zip extends CfgModule<ZipConfig> {
-
-	private static inline final PRIORITY: Int = 12;
-
-	public function new() super('zip');
-
-	#if (haxe_ver < 4.2) override #end
-	public function init(): Void initSections(PRIORITY, BASection.Zip);
-
-	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ZipConfigReader(xml, {
-			debug: ac.debug,
-			app: ac.app,
-			before: false,
-			section: BASection.Zip,
-			input: [],
-			output: 'app.zip',
-			prefix: 'bin/',
-			compressLvl: 9,
-			log: true,
-			hash: null,
-			allowCfg: true,
-			cordova: false
-		}, configHandler);
-	}
-
-	override private function runNode(cfg: ZipConfig): Void {
-		log('Archive name: ${cfg.output}');
-		final zip: ZipTool = new ZipTool(
-			Utils.replaceBuildDate(cfg.output), cfg.prefix, cfg.compressLvl, cfg.root == null ? null : Utils.replaceBuildDate(cfg.root)
-		);
-		if (cfg.log) zip.onLog << log;
-		zip.onError << function(err: String) throw err;
-		if (cfg.hash != null) zip.writeHash(Utils.getHashes(cfg.hash));
-		zip.writeList(cfg.input).end();
-	}
-
-}
-
 private typedef ZipConfig = {
 	> types.BAConfig,
 	input: Array<String>,
@@ -95,6 +52,49 @@ private class ZipConfigReader extends BAReader<ZipConfig> {
 		switch name {
 			case 'log': cfg.log = !pony.text.TextTools.isFalse(val);
 		}
+	}
+
+}
+
+/**
+ * Zip
+ * @author AxGord <axgord@gmail.com>
+ */
+class Zip extends CfgModule<ZipConfig> {
+
+	private static inline final PRIORITY: Int = 12;
+
+	public function new() super('zip');
+
+	#if (haxe_ver < 4.2) override #end
+	public function init(): Void initSections(PRIORITY, BASection.Zip);
+
+	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
+		new ZipConfigReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Zip,
+			input: [],
+			output: 'app.zip',
+			prefix: 'bin/',
+			compressLvl: 9,
+			log: true,
+			hash: null,
+			allowCfg: true,
+			cordova: false
+		}, configHandler);
+	}
+
+	override private function runNode(cfg: ZipConfig): Void {
+		log('Archive name: ${cfg.output}');
+		final zip: ZipTool = new ZipTool(
+			Utils.replaceBuildDate(cfg.output), cfg.prefix, cfg.compressLvl, cfg.root == null ? null : Utils.replaceBuildDate(cfg.root)
+		);
+		if (cfg.log) zip.onLog << log;
+		zip.onError << function(err: String) throw err;
+		if (cfg.hash != null) zip.writeHash(Utils.getHashes(cfg.hash));
+		zip.writeList(cfg.input).end();
 	}
 
 }

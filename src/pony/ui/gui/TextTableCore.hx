@@ -8,7 +8,6 @@ import pony.geom.Rect.IntRect;
 import pony.geom.Rect.Rect;
 import pony.magic.HasAbstract;
 import pony.math.MathTools;
-import pony.Pair.Pair;
 
 using pony.Tools;
 
@@ -33,7 +32,6 @@ class TextTableCore implements HasAbstract {
 	}
 
 	public dynamic function borderStyle(point: IntPoint, direct: Direction): Pair<Int, UColor> return new Pair(1, new UColor(0));
-
 	public dynamic function bgStyle(point: IntPoint): Pair<IntPoint, UColor> return new Pair({ x: 100, y: 20 }, new UColor(0xFFFFFFFF));
 
 	public dynamic function fontStyle(point: IntPoint): FontStyle
@@ -49,11 +47,11 @@ class TextTableCore implements HasAbstract {
 			for (c in r.value.kv()) {
 				var dy: Int = sdy;
 				final point: IntPoint = { x: c.key, y: r.key };
-				final bg: pony.Pair<IntPoint, UColor> = bgStyle(point);
-				final top: pony.Pair<Int, UColor> = borderStyle(point, Direction.Up);
-				final left: pony.Pair<Int, UColor> = borderStyle(point, Direction.Left);
-				final right: pony.Pair<Int, UColor> = borderStyle(point, Direction.Right);
-				final bottom: pony.Pair<Int, UColor> = borderStyle(point, Direction.Down);
+				final bg: Pair<IntPoint, UColor> = bgStyle(point);
+				final top: Pair<Int, UColor> = borderStyle(point, Direction.Up);
+				final left: Pair<Int, UColor> = borderStyle(point, Direction.Left);
+				final right: Pair<Int, UColor> = borderStyle(point, Direction.Right);
+				final bottom: Pair<Int, UColor> = borderStyle(point, Direction.Down);
 				drawLine({ x: dx, y: dy }, { x: dx + bg.a.x + left.a, y: dy }, top.b, top.a);
 				dy += top.a;
 				drawLine({ x: dx, y: dy }, { x: dx, y: dy + bg.a.y }, left.b, left.a);
@@ -79,9 +77,7 @@ class TextTableCore implements HasAbstract {
 	}
 
 	@:abstract private function drawBG(r: IntRect, color: UColor): Void;
-
 	@:abstract private function drawText(point: IntRect, text: String, style: FontStyle): Void;
-
 	@:abstract private function clear(): Void;
 
 }

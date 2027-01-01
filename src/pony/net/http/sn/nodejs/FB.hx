@@ -1,8 +1,6 @@
 package pony.net.http.sn.nodejs;
 
 import js.Node;
-import pony.net.http.sn.FBData;
-import pony.net.http.sn.IFB;
 
 /**
  * FB

@@ -11,47 +11,6 @@ import types.SniffConfig;
 
 using pony.text.XmlTools;
 
-/**
- * Server module
- * @author AxGord <axgord@gmail.com>
- */
-@SuppressWarnings('checkstyle:MagicNumber')
-class Server extends NModule<ServerConfig> {
-
-	private static inline final PRIORITY: Int = 0;
-
-	public function new() super('server');
-
-	#if (haxe_ver < 4.2) override #end
-	public function init(): Void {
-		if (xml == null) return;
-		initSections(PRIORITY, BASection.Server);
-	}
-
-	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
-		new ServerReader(xml, {
-			debug: ac.debug,
-			app: ac.app,
-			before: false,
-			section: BASection.Server,
-			allowCfg: true,
-			port: null,
-			path: null,
-			proxy: [],
-			haxe: null,
-			remote: null,
-			sniff: null,
-			cordova: false
-		}, configHandler);
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function writeCfg(protocol: NProtocol, cfg: Array<ServerConfig>): Void {
-		protocol.serverRemote(cfg);
-	}
-
-}
-
 @SuppressWarnings('checkstyle:MagicNumber')
 private class ServerReader extends BAReader<ServerConfig> {
 
@@ -224,6 +183,47 @@ private class SniffReader extends BAReader<BASniffConfig> {
 			case _:
 				super.readNode(xml);
 		}
+	}
+
+}
+
+/**
+ * Server module
+ * @author AxGord <axgord@gmail.com>
+ */
+@SuppressWarnings('checkstyle:MagicNumber')
+class Server extends NModule<ServerConfig> {
+
+	private static inline final PRIORITY: Int = 0;
+
+	public function new() super('server');
+
+	#if (haxe_ver < 4.2) override #end
+	public function init(): Void {
+		if (xml == null) return;
+		initSections(PRIORITY, BASection.Server);
+	}
+
+	override private function readNodeConfig(xml: Fast, ac: AppCfg): Void {
+		new ServerReader(xml, {
+			debug: ac.debug,
+			app: ac.app,
+			before: false,
+			section: BASection.Server,
+			allowCfg: true,
+			port: null,
+			path: null,
+			proxy: [],
+			haxe: null,
+			remote: null,
+			sniff: null,
+			cordova: false
+		}, configHandler);
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function writeCfg(protocol: NProtocol, cfg: Array<ServerConfig>): Void {
+		protocol.serverRemote(cfg);
 	}
 
 }

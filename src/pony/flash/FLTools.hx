@@ -42,6 +42,7 @@ using pony.Tools;
 class FLTools {
 
 	#if !macro
+
 	public static var os(get, null): String;
 	public static var version(get, null): Array<Int>;
 	public static var width: Float = -1;
@@ -52,9 +53,7 @@ class FLTools {
 	}
 
 	private static inline function get_os(): String return Capabilities.version.split(' ')[0];
-
 	private static inline function get_version(): Array<Int> return Capabilities.version.split(' ')[1].split(',').map(Std.parseInt);
-
 	public static inline function getRect(o: DisplayObject): Rectangle return new Rectangle(o.x, o.y, o.width, o.height);
 
 	public static inline function setRectP(o: DisplayObject, r: Rectangle): Void {
@@ -106,6 +105,7 @@ class FLTools {
 	}
 
 	#if !openfl
+
 	// SmartFit
 	// private static var _rect:Rectangle;
 	private static var _target: MovieClip;
@@ -172,7 +172,7 @@ class FLTools {
 				Std.isOfType(o.getChildAt(i), DisplayObjectContainer)
 			#else
 				Std.is(o.getChildAt(i), DisplayObjectContainer)
-			#end && recursiveCompare(cast(o.getChildAt(i), DisplayObjectContainer), t)
+			#end && recursiveCompare(cast o.getChildAt(i), t)
 		)
 			return true;
 		return false;
@@ -184,7 +184,7 @@ class FLTools {
 	}
 
 	public static function brightness(v: Int): ColorTransform {
-		final t = new ColorTransform();
+		final t: ColorTransform = new ColorTransform();
 		t.with(greenOffset = v, redOffset = v, blueOffset = v);
 		return t;
 	}
@@ -192,7 +192,7 @@ class FLTools {
 	public static inline function setTrace(): Void haxe.Log.trace = myTrace;
 
 	private static function myTrace(v: Dynamic, ?pos: haxe.PosInfos): Void {
-		untyped __global__['trace'](pos.className + '#' + pos.methodName + '(' + pos.lineNumber + '):', v);
+		untyped __global__['trace']('${pos.className}#${pos.methodName}(${pos.lineNumber}):', v);
 	}
 
 	public static function makeBigBorders(color: Int = 0x666666): Void {
@@ -222,11 +222,14 @@ class FLTools {
 	}
 
 	#if macro
+
 	private static function asCopy(file: String, from: String, to: String): Void {
 		file = '/$file.as';
 		if (!FileSystem.exists(to + file)) File.copy(from + file, to + file);
 	}
+
 	#else
+
 	public static function base64ToBitmapDataAsync(base64: String, ok: BitmapData -> Void, ?error: Dynamic -> Void): Void {
 		if (error == null) error = Tools.errorFunction;
 		base64 = {
@@ -252,7 +255,7 @@ class FLTools {
 			function handler(e: Event): Void {
 				try {
 					removeEvents();
-					var src: BitmapData = new BitmapData(Std.int(loader.content.width), Std.int(loader.content.height));
+					final src: BitmapData = new BitmapData(Std.int(loader.content.width), Std.int(loader.content.height));
 					src.draw(loader.content);
 					ok(src);
 				} catch (e: Dynamic) {
@@ -271,13 +274,12 @@ class FLTools {
 	}
 
 	public static inline function bytesDataToBase64(data: BytesData): String return Base64.encode(Bytes.ofData(data));
-
 	public static inline function bitmapDataToBase64(data: BitmapData): String return bytesDataToBase64(data.getPixels(data.rect));
 
 	public static function loadText(url: String, ok: String -> Void, ?error: Dynamic -> Void): Void {
 		if (error == null) error = Tools.errorFunction;
 		try {
-			final loader = new URLLoader(new URLRequest(url));
+			final loader: URLLoader = new URLLoader(new URLRequest(url));
 			loader.dataFormat = URLLoaderDataFormat.TEXT;
 			var removeEvents: Void -> Void = null;
 			function errorHandler(e: IOErrorEvent): Void {
@@ -307,7 +309,7 @@ class FLTools {
 	public static function loadBytes(url: String, ok: Bytes -> Void, ?error: Dynamic -> Void): Void {
 		if (error == null) error = Tools.errorFunction;
 		try {
-			final loader = new URLLoader(new URLRequest(url));
+			final loader: URLLoader = new URLLoader(new URLRequest(url));
 			loader.dataFormat = URLLoaderDataFormat.BINARY;
 			var removeEvents: Void -> Void = null;
 			function errorHandler(e: IOErrorEvent): Void {

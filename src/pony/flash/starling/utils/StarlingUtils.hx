@@ -23,8 +23,7 @@ using pony.flash.FLExtends;
 class StarlingUtils {
 
 	public static function largeImage(data: BitmapData, mipMaps: Bool = false): Sprite {
-		var result: Sprite = new Sprite();
-
+		final result: Sprite = new Sprite();
 		if ((data.width <= 2048) && (data.height <= 2048)) {
 			result.addChild(new Image(Texture.fromBitmapData(data, mipMaps)));
 		} else {
@@ -39,7 +38,7 @@ class StarlingUtils {
 					final textureWidth: Int = i == xTextures - 1 ? data.width - i * 2048 : 2048;
 					final textureHeight: Int = j == yTextures - 1 ? data.height - j * 2048 : 2048;
 
-					var bmpd: BitmapData = ReusableBitmapData.getPowTwo(textureWidth, textureHeight);
+					final bmpd: BitmapData = ReusableBitmapData.getPowTwo(textureWidth, textureHeight);
 
 					rect.x = i * 2048;
 					rect.y = j * 2048;
@@ -65,7 +64,6 @@ class StarlingUtils {
 				result.addChild(image);
 			}
 		}
-
 		return result;
 	}
 

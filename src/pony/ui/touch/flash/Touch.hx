@@ -16,20 +16,18 @@ typedef TO = { x: Float, y: Float, id: Int }
 @SuppressWarnings('checkstyle:MagicNumber')
 class Touch implements Declarator implements HasSignal {
 
+	@:auto public static var onMove: Signal1<TO>;
+	@:auto public static var onStart: Signal1<TO>;
+	@:auto public static var onEnd: Signal1<TO>;
+
 	private static inline final INIT_PRIORITY: Int = -2;
 	private static inline final LOCK_PRIORITY: Int = -1000;
 	private static inline final START_PRIORITY: Int = -9;
 	private static inline final MOVE_PRIORITY: Int = -8;
 	private static inline final END_PRIORITY: Int = -7;
 
-	@:auto public static var onMove: Signal1<TO>;
-	@:auto public static var onStart: Signal1<TO>;
-	@:auto public static var onEnd: Signal1<TO>;
-
 	private static var enabled: Bool = true;
-
 	private static var tMove: Map<Int, TO> = [];
-
 	private static var startStack: Array<TO> = [];
 	private static var endStack: Array<TO> = [];
 
@@ -43,21 +41,6 @@ class Touch implements Declarator implements HasSignal {
 		hackDown();
 		hackUp();
 		disableStd();
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function hackMove(): Void {
-		Lib.current.stage.addEventListener(TouchEvent.TOUCH_MOVE, moveHandler, true, LOCK_PRIORITY, true);
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function hackDown(): Void {
-		Lib.current.stage.addEventListener(TouchEvent.TOUCH_BEGIN, startHandler, true, LOCK_PRIORITY, true);
-	}
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function hackUp(): Void {
-		Lib.current.stage.addEventListener(TouchEvent.TOUCH_END, endHandler, true, LOCK_PRIORITY, true);
 	}
 
 	public static function enableStd(): Void {
@@ -77,6 +60,24 @@ class Touch implements Declarator implements HasSignal {
 		Lib.current.stage.addEventListener(TouchEvent.TOUCH_ROLL_OVER, lock, true, LOCK_PRIORITY, true);
 		Lib.current.stage.addEventListener(TouchEvent.TOUCH_TAP, lock, true, LOCK_PRIORITY, true);
 	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function hackMove(): Void {
+		Lib.current.stage.addEventListener(TouchEvent.TOUCH_MOVE, moveHandler, true, LOCK_PRIORITY, true);
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function hackDown(): Void {
+		Lib.current.stage.addEventListener(TouchEvent.TOUCH_BEGIN, startHandler, true, LOCK_PRIORITY, true);
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function hackUp(): Void {
+		Lib.current.stage.addEventListener(TouchEvent.TOUCH_END, endHandler, true, LOCK_PRIORITY, true);
+	}
+
+	#if (haxe_ver >= 4.2) extern #else @:extern #end
+	private static inline function tlock(event: TouchEvent): Void if (!enabled) event.stopImmediatePropagation();
 
 	private static function moveHandler(e: TouchEvent): Void {
 		tMove[e.touchPointID] = { x: e.stageX, y: e.stageY, id: e.touchPointID };
@@ -112,8 +113,5 @@ class Touch implements Declarator implements HasSignal {
 	}
 
 	private static function lock(event: TouchEvent): Void event.stopImmediatePropagation();
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	private static inline function tlock(event: TouchEvent): Void if (!enabled) event.stopImmediatePropagation();
 
 }

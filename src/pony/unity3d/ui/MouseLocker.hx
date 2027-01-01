@@ -18,9 +18,9 @@ import unityengine.Vector3;
 	@:meta(UnityEngine.HideInInspector) private var prevState: Bool = false;
 
 	private function Update(): Void {
-		final h = !panel
-			? guiTexture.HitTest(new Vector3(Input.mousePosition.x - Fixed2dCamera.begin, Input.mousePosition.y))
-			: guiTexture.HitTest(new Vector3(Input.mousePosition.x + (Screen.width - Fixed2dCamera.begin) / 2, Input.mousePosition.y));
+		final h = panel
+			? guiTexture.HitTest(new Vector3(Input.mousePosition.x + (Screen.width - Fixed2dCamera.begin) / 2, Input.mousePosition.y))
+			: guiTexture.HitTest(new Vector3(Input.mousePosition.x - Fixed2dCamera.begin, Input.mousePosition.y));
 		if (prevState == h) return;
 		if (h)
 			MouseHelper.lock.value++;

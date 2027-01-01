@@ -16,20 +16,17 @@ typedef ProtobufBuilder = { function new(): Void; }
  */
 @:generic class Protobuf<A: ProtobufBuilder, B: ProtobufBuilder> implements Declarator {
 
-	@:arg public var socket(default, null): INet;
-
-	@:arg private var awrite: A -> BytesOutput -> Void;
-	@:arg private var bmerge: B -> LimitableBytesInput -> Void;
-
 	public var onData(default, null): Signal2<Protobuf<A, B>, B, INet> = Signal.create(this);
 	public var onSend(default, null): Signal1<Protobuf<A, B>, A> = Signal.create(this);
+	@:arg public var socket(default, null): INet;
 
 	private var fs: List<A -> Void> = new List();
-
 	private var gonext: Int = 0;
 
 	public var sendComplite: Signal0<Protobuf<A, B>> = Signal.create(this);
 
+	@:arg private var awrite: A -> BytesOutput -> Void;
+	@:arg private var bmerge: B -> LimitableBytesInput -> Void;
 	private var _queue: Queue<(A -> Void) -> Void>;
 
 	public function new() {
@@ -39,6 +36,33 @@ typedef ProtobufBuilder = { function new(): Void; }
 	}
 
 	public inline function queue(f: A -> Void): Void _queue.call(f);
+
+	public function send(f: A -> Void): Void {
+		if (fs == null) fs = new List<A -> Void>();
+		fs.push(f);
+	}
+
+	public function sendBuilder(b: A): Void send((nb: A) -> for (f in Reflect.fields(b)) Reflect.setField(nb, f, Reflect.field(b, f)));
+
+	public function sendTo(builder: A, socket: INet): Void {
+		final output: BytesOutput = new BytesOutput();
+		awrite(builder, output);
+		socket.send(output);
+	}
+
+	public function send2Other(builder: A, socket: SocketClient): Void {
+		final output: BytesOutput = new BytesOutput();
+		awrite(builder, output);
+		socket.send2other(output);
+	}
+
+	public function destroy(): Void {
+		DeltaTime.fixedUpdate.remove(trySend);
+		socket.destroy();
+		sendComplite.destroy();
+		onData.destroy();
+		onSend.destroy();
+	}
 
 	private function __queue(f: A -> Void): Void {
 		send(f);
@@ -52,13 +76,6 @@ typedef ProtobufBuilder = { function new(): Void; }
 		bmerge(b, new LimitableBytesInput(d.readAll()));
 		onData.dispatch(b, s);
 	}
-
-	public function send(f: A -> Void): Void {
-		if (fs == null) fs = new List<A -> Void>();
-		fs.push(f);
-	}
-
-	public function sendBuilder(b: A): Void send((nb: A) -> for (f in Reflect.fields(b)) Reflect.setField(nb, f, Reflect.field(b, f)));
 
 	private function trySend(): Void {
 		if (gonext > 0) {
@@ -79,26 +96,6 @@ typedef ProtobufBuilder = { function new(): Void; }
 		// #else
 		gonext = 1;
 		// #end
-	}
-
-	public function sendTo(builder: A, socket: INet): Void {
-		final output: BytesOutput = new BytesOutput();
-		awrite(builder, output);
-		socket.send(output);
-	}
-
-	public function send2Other(builder: A, socket: SocketClient): Void {
-		final output: BytesOutput = new BytesOutput();
-		awrite(builder, output);
-		socket.send2other(output);
-	}
-
-	public function destroy(): Void {
-		DeltaTime.fixedUpdate.remove(trySend);
-		socket.destroy();
-		sendComplite.destroy();
-		onData.destroy();
-		onSend.destroy();
 	}
 
 }

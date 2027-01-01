@@ -13,11 +13,12 @@ enum TreeElement {
  */
 class TreeCore implements Declarator {
 
-	@:arg public var lvl: Int = 0;
-	@:arg private var parent: TreeCore = null;
-
-	public var opened: Bool = lvl == 0;
 	public var nodes(default, null): Array<TreeElement> = [];
+
+	@:arg public var lvl: Int = 0;
+	public var opened: Bool = lvl == 0;
+
+	@:arg private var parent: TreeCore = null;
 
 	public function addGroup(text: String): TreeCore {
 		final t: TreeCore = new TreeCore(lvl + 1, this);

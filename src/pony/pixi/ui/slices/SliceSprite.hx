@@ -14,14 +14,14 @@ class SliceSprite extends Sprite {
 	public var sliceHeight(default, set): Float;
 
 	private final creep: Float;
+	private final images: Array<Sprite>;
 
 	private var inited: Bool = false;
-	private final images: Array<Sprite>;
 
 	public function new(data: Array<String>, ?useSpriteSheet: String, creep: Float = 0) {
 		super();
 		this.creep = creep;
-		images = useSpriteSheet != null ? [ for (e in data) PixiAssets.image(useSpriteSheet, e) ] : [ for (e in data) PixiAssets.image(e) ];
+		images = useSpriteSheet != null ? data.map(e -> PixiAssets.image(useSpriteSheet, e)) : data.map(e -> PixiAssets.image(e));
 		images.loadedList(init);
 	}
 

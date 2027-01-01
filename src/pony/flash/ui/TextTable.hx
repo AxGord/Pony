@@ -48,7 +48,7 @@ class TextTable extends TextTableCore {
 
 	#if (haxe_ver < 4.2) override #end
 	private function drawText(point: IntRect, text: String, style: FontStyle): Void {
-		final tf = new TextField();
+		final tf: TextField = new TextField();
 		tf.text = text;
 		tf.selectable = false;
 		tf.setTextFormat(new TextFormat(style.font, style.size, style.color, style.bold, style.italic, style.underline));

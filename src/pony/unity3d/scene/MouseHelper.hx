@@ -23,13 +23,14 @@ using hugs.HUGSWrapper;
 	public static var globalMiddleDown: Signal = new Signal();
 	public static var globalMiddleUp: Signal = new Signal();
 	public static var lock: LV<Int> = new LV(0);
-	public static var middleMousePressed: Bool = false;
+	public static var middleMousePressed(default, null): Bool = false;
 
 	private static var inited: Bool = false;
 
+	@:meta(UnityEngine.HideInInspector) public var sub(default, null): Bool = false;
+
 	@:meta(UnityEngine.HideInInspector) @:isVar public var overed(get, never): Bool;
 
-	@:meta(UnityEngine.HideInInspector) public var sub: Bool = false;
 	@:meta(UnityEngine.HideInInspector) public var over: Signal0<MouseHelper>;
 	public var out: Signal0<MouseHelper>;
 	public var down: Signal0<MouseHelper>;
@@ -63,7 +64,6 @@ using hugs.HUGSWrapper;
 
 	public function ft(): Void {
 		if (renderer != null && collider == null) gameObject.addTypedComponent(MeshCollider);
-
 		for (e in gameObject.getComponentsInChildrenOfType(Transform)) if (e != transform) {
 			ovr = e.gameObject.getTypedComponent(MouseHelper);
 			if (ovr == null) {

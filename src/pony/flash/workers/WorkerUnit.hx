@@ -18,7 +18,7 @@ import pony.time.DeltaTime;
 #if (haxe_ver >= 4.2) abstract #end
 class WorkerUnit implements HasAbstract implements IWorkerGatePool {
 
-	private var _log: WorkerOutput<String, Void>;
+	private final _log: WorkerOutput<String, Void>;
 
 	public function new() {
 		_log = new WorkerOutput('log', this);
@@ -73,6 +73,6 @@ class WorkerUnit implements HasAbstract implements IWorkerGatePool {
 			_log.request('error!');
 		}
 	 */
-	private function log(s: String, ?p: PosInfos): Void _log.request((p != null ? p.fileName + ':' + p.lineNumber + ': ' : '') + s);
+	private function log(s: String, ?p: PosInfos): Void _log.request((p != null ? '${p.fileName}:${p.lineNumber}: ' : '') + s);
 
 }

@@ -16,10 +16,10 @@ import pony.time.Time;
  */
 @:nullSafety(Strict) class NodeAnim extends Node {
 
-	public final anim: Anim;
-
 	/** The frame a parked sheet sits on: where every spin starts and where it lands. */
 	public var restFrame(default, null): Int = 0;
+
+	public final anim: Anim;
 
 	/**
 	 * How much a spin backlog speeds the sheet up: every turn owed beyond the first adds this
@@ -30,8 +30,6 @@ import pony.time.Time;
 	/** Ceiling for that speed-up, in frames a second. Null lets it scale without bound. */
 	public final maxSpeed: Null<Float>;
 
-	private var delay: Null<DTimer>;
-
 	/** Owns the frame subscription, so parking, landing and destruction cannot fall out of sync. */
 	private var spinning(default, set): Bool = false;
 
@@ -41,6 +39,7 @@ import pony.time.Time;
 	private var turned: Float = 0;
 
 	private var target: Float = 0;
+	private var delay: Null<DTimer>;
 
 	public function new(
 		tiles: Array<Tile>, speed: Float = 15, ?delay: Time, ?rest: Int, ?boost: Float, ?maxSpeed: Float, ?border: Border<Int>,

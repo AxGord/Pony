@@ -8,26 +8,6 @@ import pony.text.tpl.ITplPut;
 import pony.text.tpl.TplData;
 
 /**
- * FDate
- * @author AxGord <axgord@gmail.com>
- */
-class FDate extends Field {
-
-	public function new(nn: Bool = true) {
-		super();
-		type = Types.INT;
-		len = 10;
-		notnull = nn;
-		tplPut = CDatePut;
-	}
-
-	override public function create(): pony.db.mysql.Field {
-		return { name: name, length: len, type: type, flags: notnull ? [Flags.UNSIGNED, Flags.NOT_NULL] : [Flags.UNSIGNED] };
-	}
-
-}
-
-/**
  * CDatePut
  * @author AxGord <axgord@gmail.com>
  */
@@ -52,6 +32,26 @@ class FDate extends Field {
 	@:async public function html(f: String): String {
 		final v = Date.fromTime(Std.int(Reflect.field(b, f)) * 1000);
 		return v.toString();
+	}
+
+}
+
+/**
+ * FDate
+ * @author AxGord <axgord@gmail.com>
+ */
+class FDate extends Field {
+
+	public function new(nn: Bool = true) {
+		super();
+		type = Types.INT;
+		len = 10;
+		notnull = nn;
+		tplPut = CDatePut;
+	}
+
+	override public function create(): pony.db.mysql.Field {
+		return { name: name, length: len, type: type, flags: notnull ? [Flags.UNSIGNED, Flags.NOT_NULL] : [Flags.UNSIGNED] };
 	}
 
 }

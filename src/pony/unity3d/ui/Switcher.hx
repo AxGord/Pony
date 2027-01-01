@@ -12,9 +12,10 @@ using hugs.HUGSWrapper;
  */
 @:nativeGen class Switcher extends MonoBehaviour {
 
+	public var core(default, null): SwitchableList;
+	public var names(default, null): Array<String>;
+
 	public var select: Signal;
-	public var core: SwitchableList;
-	public var names: Array<String>;
 
 	public function new() {
 		super();

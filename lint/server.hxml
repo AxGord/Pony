@@ -1,0 +1,20 @@
+# Compiler oracle entry for `hxq lint` (apqlint.json -> compilerOracle): the server part on nodejs
+# (pony.net.http, pony.db, pony.text.tpl), which lint/common.hxml leaves out. Typecheck only (--no-output).
+#
+# Left out, because they do not type on nodejs:
+#   pony.net.http.platform.php / .js  - other targets
+#   pony.net.http.SimpleWeb           - reads fields of pony.Config, which a project's own config declares
+#   pony.db.mysql.haxe                - the non-node MySQL client
+-cp src
+--no-output
+-lib hxbitmini
+-lib continuation
+-lib hxnodejs
+-D nodejs
+-js bin/lint-oracle-server.js
+--macro allowPackage('sys')
+--macro include('pony.net.http', true, ['pony.net.http.platform.php', 'pony.net.http.platform.js', 'pony.net.http.SimpleWeb'])
+--macro include('pony.db', true, ['pony.db.mysql.haxe'])
+--macro include('pony.text.tpl', true)
+pony.LangTable
+pony.net.rpc.RPCFileTransport

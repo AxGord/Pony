@@ -6,6 +6,50 @@ import pony.fs.Unit;
 import pony.text.TextTools;
 import types.BASection;
 
+private typedef CleanConfig = {
+	> types.BAConfig,
+	dirs: Array<String>,
+	empty: Array<String>,
+	units: Array<String>,
+	keepFiles: Array<String>,
+	rimraf: Bool,
+	md: Bool,
+	keepHashed: Bool
+}
+
+private class CleanReader extends BAReader<CleanConfig> {
+
+	override private function readNode(xml: Fast): Void {
+		switch xml.name {
+			case 'dir': cfg.dirs.push(normalize(xml.innerData));
+			case 'empty': cfg.empty.push(normalize(xml.innerData));
+			case 'unit': cfg.units.push(normalize(xml.innerData));
+			case 'keep': cfg.keepFiles.push(normalize(xml.innerData));
+			case _: super.readNode(xml);
+		}
+	}
+
+	#if (haxe_ver < 4.2) override #end
+	private function clean(): Void {
+		cfg.dirs = [];
+		cfg.empty = [];
+		cfg.units = [];
+		cfg.keepFiles = [];
+		cfg.rimraf = false;
+		cfg.md = false;
+		cfg.keepHashed = false;
+	}
+
+	override private function readAttr(name: String, val: String): Void {
+		switch name {
+			case 'rimraf': cfg.rimraf = TextTools.isTrue(val);
+			case 'md': cfg.md = TextTools.isTrue(val);
+			case 'keepHashed': cfg.keepHashed = TextTools.isTrue(val);
+		}
+	}
+
+}
+
 /**
  * Clean module
  * @author AxGord <axgord@gmail.com>
@@ -94,50 +138,6 @@ final class Clean extends CfgModule<CleanConfig> {
 					dir.delete();
 				}
 			}
-		}
-	}
-
-}
-
-private typedef CleanConfig = {
-	> types.BAConfig,
-	dirs: Array<String>,
-	empty: Array<String>,
-	units: Array<String>,
-	keepFiles: Array<String>,
-	rimraf: Bool,
-	md: Bool,
-	keepHashed: Bool
-}
-
-private class CleanReader extends BAReader<CleanConfig> {
-
-	override private function readNode(xml: Fast): Void {
-		switch xml.name {
-			case 'dir': cfg.dirs.push(normalize(xml.innerData));
-			case 'empty': cfg.empty.push(normalize(xml.innerData));
-			case 'unit': cfg.units.push(normalize(xml.innerData));
-			case 'keep': cfg.keepFiles.push(normalize(xml.innerData));
-			case _: super.readNode(xml);
-		}
-	}
-
-	#if (haxe_ver < 4.2) override #end
-	private function clean(): Void {
-		cfg.dirs = [];
-		cfg.empty = [];
-		cfg.units = [];
-		cfg.keepFiles = [];
-		cfg.rimraf = false;
-		cfg.md = false;
-		cfg.keepHashed = false;
-	}
-
-	override private function readAttr(name: String, val: String): Void {
-		switch name {
-			case 'rimraf': cfg.rimraf = TextTools.isTrue(val);
-			case 'md': cfg.md = TextTools.isTrue(val);
-			case 'keepHashed': cfg.keepHashed = TextTools.isTrue(val);
 		}
 	}
 

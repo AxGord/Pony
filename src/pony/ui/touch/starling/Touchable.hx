@@ -3,7 +3,6 @@ package pony.ui.touch.starling;
 import pony.ui.touch.starling.touchManager.TouchEventType;
 import pony.ui.touch.starling.touchManager.TouchManager;
 import pony.ui.touch.starling.touchManager.TouchManagerEvent;
-import pony.ui.touch.TouchableBase;
 
 /**
  * Toucheble

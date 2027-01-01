@@ -2,12 +2,8 @@ package pony.midi.devices;
 
 import pony.events.Signal2;
 import pony.geom.Point.IntPoint;
-import pony.Logable;
 import pony.math.Matrix;
 import pony.midi.devices.LaunchpadColor;
-import pony.midi.MidiCode;
-import pony.midi.MidiDevice;
-import pony.midi.MidiMessage;
 
 /**
  * Launchpad
@@ -25,6 +21,7 @@ class Launchpad extends Logable implements ILaunchpad {
 		[ for (i in 96...104) i ],
 		[ for (i in 112...120) i ]
 	];
+
 	private static var rightBlock(default, never): Array<MidiCode> = [8, 24, 40, 56, 72, 88, 104, 120];
 	private static var topBlock(default, never): Array<MidiCode> = [ for (i in 104...112) i ];
 
@@ -107,9 +104,7 @@ class Launchpad extends Logable implements ILaunchpad {
 	}
 
 	public static inline function list(): Map<Int, String> return MidiDevice.listWithName('Launchpad');
-
 	public static inline function count(): Int return MidiDevice.countWithName('Launchpad');
-
 	public static function createAll(): Array<Launchpad> return [ for (i in 0...count()) new Launchpad(i) ];
 
 }

@@ -7,6 +7,21 @@ import pony.ui.keyboard.IKeyboard;
 import pony.ui.keyboard.Key;
 import pony.ui.keyboard.Keyboard;
 
+class KeyboardTestHelper implements IKeyboard implements HasSignal {
+
+	public var preventDefault: Bool = true;
+	@:auto public var down: Signal1<Key>;
+	@:auto public var up: Signal1<Key>;
+	@:auto public var input: Signal1<UInt>;
+
+	public function new() disable();
+	public inline function _up(k: Key): Void eUp.dispatch(k);
+	public inline function _down(k: Key): Void eDown.dispatch(k);
+	public function enable(): Void {} // down.silent = false;
+	public function disable(): Void {} // down.silent = true;
+
+}
+
 class KeyboardTest {
 
 	private var helper: KeyboardTestHelper;
@@ -64,24 +79,5 @@ class KeyboardTest {
 		Assert.isTrue(kb);
 		Assert.isTrue(kc);
 	}
-
-}
-
-class KeyboardTestHelper implements IKeyboard implements HasSignal {
-
-	public var preventDefault: Bool = true;
-	@:auto public var down: Signal1<Key>;
-	@:auto public var up: Signal1<Key>;
-	@:auto public var input: Signal1<UInt>;
-
-	public function new() disable();
-
-	public inline function _up(k: Key): Void eUp.dispatch(k);
-
-	public inline function _down(k: Key): Void eDown.dispatch(k);
-
-	public function enable(): Void {} // down.silent = false;
-
-	public function disable(): Void {} // down.silent = true;
 
 }

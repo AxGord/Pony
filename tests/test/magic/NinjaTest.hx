@@ -4,6 +4,23 @@ import magic.NinjaTest.NinjaClass;
 import massive.munit.Assert;
 import pony.magic.Ninja;
 
+class NinjaClass implements Ninja {
+
+	public var _number: Int = 0;
+	public var _text: String;
+	public var def: Int;
+
+	public function new(def) this.def = def;
+
+	@:n public function number(n: Int): NinjaClass {
+		_number = n;
+	}
+
+	@:n public function text(s: String): NinjaClass _text = s;
+	public function ninjaCreate(): NinjaClass return new NinjaClass(1);
+
+}
+
 class NinjaTest {
 
 	@Test public function test(): Void {
@@ -18,23 +35,5 @@ class NinjaTest {
 		Assert.areEqual(n._number, 5);
 		Assert.areEqual(n._text, 'hello');
 	}
-
-}
-
-class NinjaClass implements Ninja {
-
-	public var _number: Int = 0;
-	public var _text: String;
-	public var def: Int;
-
-	public function new(def) this.def = def;
-
-	@:n public function number(n: Int): NinjaClass {
-		_number = n;
-	}
-
-	@:n public function text(s: String): NinjaClass _text = s;
-
-	public function ninjaCreate(): NinjaClass return new NinjaClass(1);
 
 }
