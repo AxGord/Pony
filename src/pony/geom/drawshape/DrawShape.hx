@@ -13,7 +13,7 @@ import pony.ui.touch.Touch;
  * DrawShape
  * @author AxGord <axgord@gmail.com>
  */
-class DrawShape extends Logable #if pony_experimental implements pony.magic.HasListener #end {
+class DrawShape extends Logable implements pony.magic.HasListener {
 
 	private static inline var PRIORITY: Int = -8;
 
@@ -32,28 +32,13 @@ class DrawShape extends Logable #if pony_experimental implements pony.magic.HasL
 	private var targetPointData: DrawShapePointerData;
 	private var targetPointTouch: Touch;
 
-	#if pony_experimental
-
 	@:auto public var onDrawFinishShape: Signal1<Array<Point<Float>>>;
 	@:auto public var onDrawFinishPolygon: Signal1<Array<Float>>;
 	@:auto public var onFinishBinary: Signal1<Bytes>;
 
-	#else
-
-	public var onDrawFinishShape(default, null): Signal1<Array<Point<Float>>>;
-	public var onDrawFinishPolygon(default, null): Signal1<Array<Float>>;
-
-	public var onFinishBinary: Signal1<Bytes>;
-	#end
-
 	public function new(pointer: DrawShapePointer) {
 		super();
 		this.pointer = pointer;
-		#if !pony_experimental
-		onDrawFinishShape = onFinishShape.convert1(convertPoints);
-		onDrawFinishPolygon = onDrawFinishShape.convert1(pointsToPolygon);
-		onFinishBinary = onFinishShape.convert1(shapeToBytes);
-		#end
 	}
 
 	public function reset(): Void {
@@ -73,13 +58,10 @@ class DrawShape extends Logable #if pony_experimental implements pony.magic.HasL
 		removeStartListeners();
 	}
 
-	#if pony_experimental
-
 	override public function destroy(): Void {
 		unlisten();
 		super.destroy();
 	}
-	#end
 
 	private inline function eq3<T>(a: T, b: T, c: T): Bool return a == b && b == c;
 
@@ -245,8 +227,6 @@ class DrawShape extends Logable #if pony_experimental implements pony.magic.HasL
 		shape.push(p);
 	}
 
-	#if pony_experimental
-
 	@:listen(onFinishShape, eDrawFinishShape.empty == false)
 	private function drawFinishShape(points: Array<IntPoint>): Void {
 		eDrawFinishShape.dispatch(points.map(pointer.convertPoint));
@@ -271,30 +251,5 @@ class DrawShape extends Logable #if pony_experimental implements pony.magic.HasL
 		log('Bytes size: ${b.length}');
 		eFinishBinary.dispatch(b.getBytes());
 	}
-
-	#else
-
-	private function convertPoints(e: Event1<Array<Point<Float>>>, p: Array<IntPoint>): Void {
-		e.dispatch(p.map(pointer.convertPoint));
-	}
-
-	private function pointsToPolygon(e: Event1<Array<Float>>, p: Array<Point<Float>>): Void {
-		final r: Array<Float> = [];
-		for (v in p) {
-			r.push(v.x);
-			r.push(v.y);
-		}
-		r.push(p[0].x);
-		r.push(p[0].y);
-		e.dispatch(r);
-	}
-
-	private function shapeToBytes(e: Event1<Bytes>, p: Array<IntPoint>): Void {
-		final b: BytesOutput = new BytesOutput();
-		for (v in p) b.writeByte(Byte.create(v.x, v.y));
-		log('Bytes size: ${b.length}');
-		e.dispatch(b.getBytes());
-	}
-	#end
 
 }

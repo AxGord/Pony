@@ -54,7 +54,7 @@ import pony.time.DeltaTime;
 	}
 
 	public function needUpdate(): Void {
-		if (_needUpdate) return;
+		if (objects == null || _needUpdate) return;
 		_needUpdate = true;
 		tasks.add();
 		DeltaTime.fixedUpdate < endUpdate;
@@ -68,6 +68,7 @@ import pony.time.DeltaTime;
 	public dynamic function setYpos(o: T, v: Float): Void {}
 
 	public function wait(cb: Void -> Void): Void {
+		if (objects == null) return;
 		if (ready) {
 			cb();
 		} else if (tasks.ready) {
@@ -125,11 +126,13 @@ import pony.time.DeltaTime;
 	}
 
 	private function endUpdate(): Void {
+		if (objects == null) return;
 		tasks.end();
 		_needUpdate = false;
 	}
 
 	private function tasksReady(): Void {
+		if (objects == null) return;
 		if (ready) {
 			update();
 		} else {

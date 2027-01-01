@@ -189,8 +189,6 @@ import pony.events.Listener1;
 		return ns;
 	}
 
-	#if pony_experimental
-
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert1<ST1>(f: Event1<ST1> -> T1 -> Void): Pair<Signal1<ST1>, () -> Void> {
 		final event: Event1<ST1> = new Event1<ST1>();
@@ -212,16 +210,6 @@ import pony.events.Listener1;
 	public inline function mod1<ST1>(f: T1 -> ST1): Pair<Signal1<ST1>, () -> Void> {
 		return convert1((event: Event1<ST1>, v1: T1) -> event.dispatch(f(v1)));
 	}
-
-	#else
-
-	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public inline function convert1<ST1>(f: Event1<ST1> -> T1 -> Void): Signal1<ST1> {
-		final ns = new Event1();
-		add({ once: false, listener: Listener1.Listener1Type.LFunction1(f.bind(ns)) });
-		return ns;
-	}
-	#end
 
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
 	public inline function convert2<ST1, ST2>(f: Event2<ST1, ST2> -> T1 -> Void): Signal2<ST1, ST2> {

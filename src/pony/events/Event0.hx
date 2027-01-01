@@ -7,7 +7,7 @@ import pony.Priority;
  * @author AxGord <axgord@gmail.com>
  */
 @SuppressWarnings('checkstyle:MagicNumber')
-@:forward(empty, #if pony_experimental changeEmpty, #end onTake, onLost)
+@:forward(empty, changeEmpty, onTake, onLost)
 @:nullSafety(Strict) abstract Event0(Priority<Listener0>) from Priority<Listener0> to Priority<Listener0> {
 
 	public var self(get, never): Event0;

@@ -46,11 +46,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	/**
 	 * True if priority list not have element and false if have.
 	 */
-	#if pony_experimental
 	@:bindable public var empty: Bool = true;
-	#else
-	public var empty(default, null): Bool = true;
-	#end
 
 	/**
 	 * if true: [[1, 1, 3]] - normal. Default false.
@@ -132,6 +128,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	}
 
 	private function set_lock(v: Bool): Bool {
+		if (data == null) return v;
 		if (lock != v) {
 			lock = v;
 			if (!v) {
@@ -167,7 +164,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 		final i: Int = 0;
 		return {
 			hasNext: function(): Bool {
-				// if destroy in iteration
+				if (counters == null) return false; // if destroy in iteration
 				if (counters.length < n) counters.push(i);
 				if (data.length > counters[n]) return true;
 				counters.splice(n, 1);
@@ -189,7 +186,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	 * stays.
 	 */
 	#if (haxe_ver >= 4.2) extern #else @:extern #end
-	public inline function brk(): Void if (counters.length > 1) counters.pop();
+	public inline function brk(): Void if (counters != null && counters.length > 1) counters.pop();
 
 	/**
 	 * Remove all elements
@@ -223,6 +220,7 @@ typedef PriorityIds = Priority<{ id: Int, name: String }>;
 	 * Destroy this object
 	 */
 	public function destroy(): Void {
+		if (hash == null) return;
 		clear();
 		@:nullSafety(Off) hash = null;
 		@:nullSafety(Off) data = null;
